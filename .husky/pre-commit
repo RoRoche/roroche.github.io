@@ -1,4 +1,4 @@
 set -eu
 
-git diff --cached --check
-npm run validate
+git --no-pager diff --cached --check
+npm run check:staged --silent
