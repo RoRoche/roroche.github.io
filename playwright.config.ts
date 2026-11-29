@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const precommitPort = process.env.PLAYWRIGHT_PRECOMMIT_PORT;
+const baseURL = `http://127.0.0.1:${precommitPort ?? '4321'}`;
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -7,7 +10,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:4321',
+    baseURL,
     trace: 'retain-on-failure',
     ...devices['Desktop Chrome'],
   },
@@ -18,9 +21,9 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: 'npm run preview -- --host 127.0.0.1',
-    url: 'http://127.0.0.1:4321',
-    reuseExistingServer: !process.env.CI,
+    command: `npm run preview -- --host 127.0.0.1 --port ${precommitPort ?? '4321'}`,
+    url: baseURL,
+    reuseExistingServer: !process.env.CI && !precommitPort,
     timeout: 30_000,
   },
 });

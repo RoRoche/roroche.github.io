@@ -2,3 +2,4 @@ set -eu
 
 git --no-pager diff --cached --check
 npm run check:staged --silent
+npm run test:staged --silent

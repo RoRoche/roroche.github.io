@@ -32,6 +32,8 @@ npm run preview
 
 `npm ci` installs the Husky pre-commit hook through the `prepare` script. It checks staged whitespace, formatting and applicable ESLint and Stylelint rules using the staged file contents and the local tool configuration. Unstaged edits to the checked files are not validated or modified. The complete validation runs separately in CI and can also be run locally:
 
+The hook also runs relevant unit tests for staged scripts, and builds and runs the complete Playwright suite when site sources, assets, browser tests or their configuration change. Tests run from an isolated snapshot of the index using locally installed dependencies, so partially staged edits do not affect them. Browser tests use a small published-article fixture because imported articles are not tracked; CI tests the actual imported articles. Browser tests require the local Playwright Chromium installation.
+
 1. **ESLint and Stylelint**: JavaScript, TypeScript, Astro accessibility rules and the global stylesheet. Warnings fail validation.
 2. **Editorial contract**: article import tests verify publication metadata, permanent source links, categories, draft privacy and rewritten assets. `textlint`/`write-good` checks published articles for repeated words, sentence-initial “So” and clichés; subjective style checks are disabled to avoid false positives in technical prose.
 3. **Prettier and Astro Check**: check formatting, Astro components and TypeScript types.

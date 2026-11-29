@@ -1,0 +1,37 @@
+export function stagedTestPlan(files) {
+  const browser = files.some(
+    (file) =>
+      /^(src|public|tests\/e2e|tests\/fixtures)\//.test(file) ||
+      [
+        'astro.config.mjs',
+        'playwright.config.ts',
+        'tsconfig.json',
+        'package.json',
+        'package-lock.json',
+      ].includes(file),
+  );
+  const unitTests = new Set();
+  for (const file of files) {
+    if (/^scripts\/.*\.test\.mjs$/.test(file)) unitTests.add(file);
+    if (file === 'src/scripts/analytics.mjs') {
+      unitTests.add('scripts/analytics.test.mjs');
+    }
+    if (file === 'scripts/sync-articles.mjs') {
+      unitTests.add('scripts/sync-articles.test.mjs');
+    }
+    if (
+      [
+        'scripts/check-staged.mjs',
+        'scripts/test-staged.mjs',
+        'scripts/staged-test-plan.mjs',
+      ].includes(file)
+    ) {
+      unitTests.add('scripts/check-staged.test.mjs');
+      unitTests.add('scripts/staged-test-plan.test.mjs');
+    }
+    if (['package.json', 'package-lock.json'].includes(file)) {
+      unitTests.add('scripts/*.test.mjs');
+    }
+  }
+  return { browser, unitTests: [...unitTests] };
+}
