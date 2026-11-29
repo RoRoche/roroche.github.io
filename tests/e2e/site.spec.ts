@@ -4,6 +4,10 @@ import { expect, test } from '@playwright/test';
 const basePath = (process.env.BASE_PATH ?? '/').replace(/\/+$/, '');
 const sitePath = (path: string) => `${basePath}${path}`;
 
+test.beforeEach(async ({ page }) => {
+  await page.route('https://noti.st/**', (route) => route.abort());
+});
+
 test('main navigation works and marks the current page', async ({ page }) => {
   await page.goto(sitePath('/'));
 
