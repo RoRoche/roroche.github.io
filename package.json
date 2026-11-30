@@ -14,7 +14,8 @@
     "check:staged": "node scripts/check-staged.mjs",
     "test:staged": "node scripts/test-staged.mjs",
     "test": "node --test scripts/*.test.mjs",
-    "test:coverage": "node --experimental-test-coverage --test-coverage-lines=85 --test-coverage-branches=70 --test-coverage-functions=85 --test scripts/*.test.mjs",
+    "test:mutation": "stryker run",
+    "test:coverage": "node --experimental-test-coverage --test-coverage-exclude='scripts/fixtures/**' --test-coverage-exclude='**/*.test.mjs' --test-coverage-lines=85 --test-coverage-branches=70 --test-coverage-functions=85 --test scripts/*.test.mjs",
     "sync:articles": "node scripts/sync-articles.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -44,6 +45,7 @@
     "@eslint/js": "^10.0.1",
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.1",
+    "@stryker-mutator/core": "^10.1.1",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-astro": "^3.2.1",
@@ -63,13 +65,22 @@
   },
   "knip": {
     "entry": [
-      "lighthouserc.cjs"
+      "lighthouserc.cjs",
+      "scripts/fixtures/fake-git.mjs",
+      "scripts/run-mutation-tests.mjs"
     ],
     "ignoreDependencies": [
-      "textlint"
+      "textlint",
+      "@stryker-mutator/command-runner"
     ]
   },
   "overrides": {
+    "@stryker-mutator/core": {
+      "minimatch": "11.0.10"
+    },
+    "typed-rest-client": {
+      "qs": "6.17.1"
+    },
     "textlint": {
       "glob": "14.0.6"
     },

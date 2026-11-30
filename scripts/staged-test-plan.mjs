@@ -13,6 +13,14 @@ export function stagedTestPlan(files) {
   const unitTests = new Set();
   for (const file of files) {
     if (/^scripts\/.*\.test\.mjs$/.test(file)) unitTests.add(file);
+    const fixture =
+      /^scripts\/fixtures\/(analytics|check-staged|staged-test-plan|sync-articles)\.mjs$/.exec(
+        file,
+      );
+    if (fixture) unitTests.add(`scripts/${fixture[1]}.test.mjs`);
+    if (file === 'scripts/fixtures/fake-git.mjs') {
+      unitTests.add('scripts/sync-articles.test.mjs');
+    }
     if (file === 'src/scripts/analytics.mjs') {
       unitTests.add('scripts/analytics.test.mjs');
     }

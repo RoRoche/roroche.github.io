@@ -11,6 +11,7 @@ export default [
       'dist/**',
       '.astro/**',
       '.external/**',
+      '.stryker-tmp/**',
       '.husky/_/**',
       'src/content/articles/**',
       'public/article-assets/**',

@@ -38,6 +38,7 @@ The hook also runs relevant unit tests for staged scripts, and builds and runs t
 2. **Editorial contract**: article import tests verify publication metadata, permanent source links, categories, draft privacy and rewritten assets. `textlint`/`write-good` checks published articles for repeated words, sentence-initial “So” and clichés; subjective style checks are disabled to avoid false positives in technical prose.
 3. **Prettier and Astro Check**: check formatting, Astro components and TypeScript types.
 4. **Unit tests, V8 coverage and Knip**: Node's built-in test runner covers article import and analytics with minimum 85% line/function and 70% branch coverage; Knip detects unused files, exports and dependencies.
+   Stryker mutation testing runs in the validation workflow against the tested analytics, article import and staged-test selection modules. CI requires a mutation score of at least 90% and publishes an HTML/JSON report as the `mutation-report` artifact, including when the threshold fails.
 5. **Dependency security**: CI runs `npm audit` and blocks high/critical advisories. OSV-Scanner checks new vulnerabilities on pull requests and performs a scheduled full scan; CodeQL analyzes JavaScript/TypeScript; Gitleaks scans repository history for secrets.
 6. **Build and generated HTML**: generates the static site, then `html-validate` checks the HTML Astro actually emits.
 7. **Browser, SEO and performance**: Playwright tests UI, internal links, canonical/Open Graph metadata and the sitemap; axe checks WCAG A/AA; screenshot baselines catch visual regressions; Lighthouse CI runs three audits per representative page with minimum scores of 85 performance, 95 accessibility, 95 SEO and 90 best practices.
@@ -45,9 +46,11 @@ The hook also runs relevant unit tests for staged scripts, and builds and runs t
 
 Run `npm run sync:articles` before `npm run lint:prose` or `npm run quality` to validate the latest published articles. `npm run quality` runs local source checks and tests; `npm run audit:dependencies` runs the npm registry audit separately. `npm run validate` runs the complete local sequence including the production build, generated HTML, browser checks and Lighthouse. To run browser tests separately, build the site first and install the browser with `npx playwright install chromium`, then run `npm run test:e2e`. Review screenshot changes and update baselines intentionally with `npx playwright test --update-snapshots`. Use `npm run format` and `npm run lint:fix` to apply supported fixes, review them and stage the resulting changes before committing again. Full validation checks the entire working tree, including unstaged changes; it does not automatically stage or rewrite files.
 
+Run `npm run test:mutation` separately to execute Stryker locally and inspect `reports/mutation/mutation.html`. Mutation testing is not part of the pre-commit hook or `npm run validate`.
+
 The hook does not fetch content or require network access. Run `npm run sync:articles` first when you want to validate the latest published content. Generated content, dependencies and build output are excluded from source linting and formatting; Astro Check and the build still validate imported articles.
 
-Both GitHub Actions workflows retrieve articles and run the same required checks in the pinned Playwright container. This keeps Chromium and system-font rendering consistent with the Linux screenshot baselines. Separate security workflows run CodeQL, OSV-Scanner and Gitleaks; a scheduled Lychee workflow checks external references. Husky installation is disabled in CI with `HUSKY=0`; the checks run directly in the workflows.
+Both GitHub Actions workflows retrieve articles and run the main quality checks in the pinned Playwright container; mutation testing runs in the validation workflow. This keeps Chromium and system-font rendering consistent with the Linux screenshot baselines. Separate security workflows run CodeQL, OSV-Scanner and Gitleaks; a scheduled Lychee workflow checks external references. Husky installation is disabled in CI with `HUSKY=0`; the checks run directly in the workflows.
 
 ## Article source contract
 

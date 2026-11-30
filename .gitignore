@@ -4,6 +4,8 @@ dist/
 playwright-report/
 test-results/
 .lighthouseci/
+.stryker-tmp/
+reports/mutation/
 .idea/
 .DS_Store
 .external/

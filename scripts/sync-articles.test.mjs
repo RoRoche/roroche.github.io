@@ -1,118 +1,675 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  mkdtemp,
-  mkdir,
-  writeFile,
-  readFile,
-  access,
-  rm,
-} from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { readFile, access, mkdir, realpath, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import matter from 'gray-matter';
 import sharp from 'sharp';
 import { normalize, syncArticles } from './sync-articles.mjs';
+import {
+  createArticleRepository,
+  createCliEnvironment,
+  animatedGif,
+  categorizedTags,
+  markAsDraft,
+  privateMetadata,
+  publishedMetadata,
+  writePost,
+} from './fixtures/sync-articles.mjs';
 
-test('drafts stay private; publication requires a date and a permanent slug', () => {
-  assert.equal(normalize({ status: 'draft' }, 'example'), null);
+for (const metadata of privateMetadata) {
+  test(`keeps ${JSON.stringify(metadata)} private`, () => {
+    // Arrange
+    const slug = 'example';
+
+    // Act
+    const result = normalize(metadata, slug);
+
+    // Assert
+    assert.equal(result, null);
+  });
+}
+
+test('publication requires a date', () => {
+  // Arrange
+  const metadata = { title: 'Title', description: 'Text', status: 'published' };
+
+  // Act
+  const act = () => normalize(metadata, 'example');
+
+  // Assert
+  assert.throws(act, /valid published_at/);
+});
+
+test('publication requires a permanent slug', () => {
+  // Arrange
+  const metadata = publishedMetadata;
+
+  // Act
+  const act = () => normalize(metadata, '../escape');
+
+  // Assert
+  assert.throws(act, /slug/);
+});
+
+test('normalizes the category of a published article', () => {
+  // Arrange
+  const metadata = publishedMetadata;
+
+  // Act
+  const result = normalize(metadata, 'example');
+
+  // Assert
+  assert.equal(result.category, 'testing');
+});
+
+for (const [tags, expected] of categorizedTags) {
+  test(`classifies ${tags.join(', ')} as ${expected}`, () => {
+    // Arrange
+    const metadata = { ...publishedMetadata, tags };
+
+    // Act
+    const result = normalize(metadata, 'example');
+
+    // Assert
+    assert.equal(result.category, expected);
+    assert.deepEqual(result.tags, tags);
+  });
+}
+
+test('preserves metadata and normalizes explicit categories and tags', () => {
+  // Arrange
+  const metadata = {
+    ...publishedMetadata,
+    category: 'LeAdErShIp',
+    tags: [1, 'quality'],
+  };
+
+  // Act
+  const result = normalize(metadata, 'example');
+
+  // Assert
+  assert.deepEqual(result, {
+    title: 'Title',
+    description: 'Text',
+    date: '2026-10-27T00:00:00.000Z',
+    tags: ['1', 'quality'],
+    category: 'leadership',
+    draft: false,
+  });
+});
+
+for (const category of ['architecture', 'testing', 'devops', 'leadership']) {
+  test(`accepts explicit category ${category}`, () => {
+    // Arrange
+    const metadata = { ...publishedMetadata, category };
+
+    // Act
+    const result = normalize(metadata, 'example');
+
+    // Assert
+    assert.equal(result.category, category);
+  });
+}
+
+test('rejects unsupported category', () => {
+  // Arrange
+  const metadata = { ...publishedMetadata, category: 'unknown' };
+
+  // Act
+  const act = () => normalize(metadata, 'example');
+
+  // Assert
+  assert.throws(act, /unsupported category unknown/);
+});
+
+for (const key of ['title', 'description']) {
+  test(`requires ${key}`, () => {
+    // Arrange
+    const metadata = { ...publishedMetadata, [key]: '' };
+
+    // Act
+    const act = () => normalize(metadata, 'example');
+
+    // Assert
+    assert.throws(act, /example: title and description are required/);
+  });
+}
+
+test('allows an included draft without a publication date', () => {
+  // Arrange
+  const metadata = { title: 'Draft', description: 'Private', status: 'draft' };
+
+  // Act
+  const result = normalize(metadata, 'draft', { includeDrafts: true });
+
+  // Assert
+  assert.equal(result.draft, true);
+  assert.equal(result.date, '1970-01-01T00:00:00.000Z');
+  assert.deepEqual(result.tags, []);
+});
+
+test('defaults to private when neither status nor draft is specified', () => {
+  // Arrange
+  const metadata = { title: 'Unspecified', description: 'Private' };
+
+  // Act
+  const result = normalize(metadata, 'example');
+
+  // Assert
+  assert.equal(result, null);
+});
+
+test('explicitly public content without status uses date fallback', () => {
+  // Arrange
+  const metadata = {
+    title: 'Title',
+    description: 'Text',
+    draft: false,
+    date: '2025-01-01',
+  };
+
+  // Act
+  const result = normalize(metadata, 'example');
+
+  // Assert
+  assert.equal(result.draft, false);
+  assert.equal(result.date, '2025-01-01T00:00:00.000Z');
+});
+
+test('rejects invalid dates even for included drafts', () => {
+  // Arrange
+  const metadata = {
+    title: 'Draft',
+    description: 'Private',
+    status: 'draft',
+    date: 'invalid',
+  };
+
+  // Act
+  const act = () => normalize(metadata, 'draft', { includeDrafts: true });
+
+  // Assert
+  assert.throws(act, /valid published_at or date/);
+});
+
+test('rejects an invalid publication date', () => {
+  // Arrange
+  const metadata = { ...publishedMetadata, published_at: 'invalid' };
+
+  // Act
+  const act = () => normalize(metadata, 'example');
+
+  // Assert
+  assert.throws(act, /valid published_at or date/);
+});
+
+for (const slug of ['hello!', 'hello-', '-hello', 'Hello', 'hello/world']) {
+  test(`rejects invalid slug ${slug}`, () => {
+    // Arrange
+    const metadata = publishedMetadata;
+
+    // Act
+    const act = () => normalize(metadata, slug);
+
+    // Assert
+    assert.throws(act, /Invalid permanent slug/);
+  });
+}
+
+test('imports source layout, assets and base-aware links', async (t) => {
+  // Arrange
+  const { source, target } = await createArticleRepository(t);
+
+  // Act
+  const imported = await syncArticles(source, target, { base: '/website/' });
+
+  // Assert
+  const result = await readFile(
+    join(target, 'src/content/articles/an-article.md'),
+    'utf8',
+  );
+  const { data, content } = matter(result);
+  assert.equal(imported, 1);
+  assert.equal(data.title, 'A useful test');
+  assert.equal(data.description, 'A description');
+  assert.equal(data.category, 'testing');
+  assert.equal(data.draft, false);
+  assert.equal(data.image, '/article-covers/an-article.webp');
   assert.equal(
-    normalize({ status: 'published', draft: true }, 'example'),
-    null,
+    data.source,
+    'https://github.com/RoRoche/articles/blob/main/an-article/post.md',
   );
-  assert.equal(normalize({ status: 'draft', draft: false }, 'example'), null);
-  assert.throws(
-    () =>
-      normalize(
-        { title: 'Title', description: 'Text', status: 'published' },
-        'example',
-      ),
-    /valid published_at/,
+  assert.match(content, /Example/);
+  assert.match(content, /External/);
+  assert.match(result, /\/website\/article-assets\/an-article\/header.png/);
+  assert.match(result, /https:\/\/example.com/);
+  await access(join(target, 'public/article-assets/an-article/header.png'));
+  const coverMetadata = await sharp(
+    join(target, 'public/article-covers/an-article.webp'),
+  ).metadata();
+  assert.equal(coverMetadata.format, 'webp');
+  assert.ok(coverMetadata.width <= 1200);
+  assert.ok(coverMetadata.height <= 630);
+});
+
+test('removes previously published content and cover when the article becomes a draft', async (t) => {
+  // Arrange
+  const { source, target, article } = await createArticleRepository(t);
+  await syncArticles(source, target, { base: '/website/' });
+  await markAsDraft(article);
+  const articlePath = join(target, 'src/content/articles/an-article.md');
+  const coverPath = join(target, 'public/article-covers/an-article.webp');
+
+  // Act
+  const imported = await syncArticles(source, target);
+
+  // Assert
+  assert.equal(imported, 0);
+  await assert.rejects(access(articlePath));
+  await assert.rejects(access(coverPath));
+});
+
+test('ignores hidden and dependency directories and files other than post.md', async (t) => {
+  // Arrange
+  const { source, target } = await createArticleRepository(t);
+  for (const directory of [
+    '.hidden',
+    'node_modules',
+    'vendor',
+    'sub/.hidden',
+  ]) {
+    await writePost(
+      source,
+      directory,
+      'Must not be imported.',
+      'image: https://example.com/image.png\n',
+    );
+  }
+  await writeFile(join(source, 'an-article', 'other.md'), 'Not a post');
+  await mkdir(join(source, 'empty'));
+
+  // Act
+  const imported = await syncArticles(source, target);
+
+  // Assert
+  assert.equal(imported, 1);
+});
+
+test('rejects duplicate slugs before replacing existing output', async (t) => {
+  // Arrange
+  const { source, target } = await createArticleRepository(t);
+  await syncArticles(source, target);
+  await writePost(
+    source,
+    'other',
+    'Another post',
+    'slug: an-article\nimage: https://example.com/image.png\n',
   );
-  assert.throws(
-    () =>
-      normalize(
-        {
-          title: 'Title',
-          description: 'Text',
-          status: 'published',
-          published_at: '2026-10-27',
-        },
-        '../escape',
-      ),
-    /slug/,
+  const output = join(target, 'src/content/articles/an-article.md');
+  const original = await readFile(output, 'utf8');
+
+  // Act
+  const act = syncArticles(source, target);
+
+  // Assert
+  await assert.rejects(act, /Duplicate article slug: an-article/);
+  assert.equal(await readFile(output, 'utf8'), original);
+});
+
+for (const image of [
+  'https://example.com/image.png',
+  'http://example.com/image.png',
+  '//example.com/image.png',
+]) {
+  test(`preserves remote cover ${image}`, async (t) => {
+    // Arrange
+    const { source, target } = await createArticleRepository(t);
+    await writePost(source, 'remote', 'Remote image', `image: ${image}\n`);
+
+    // Act
+    await syncArticles(source, target);
+
+    // Assert
+    const { data } = matter(
+      await readFile(join(target, 'src/content/articles/remote.md'), 'utf8'),
+    );
+    assert.equal(data.image, image);
+  });
+}
+
+test('rewrites local links and images while preserving external, root and fragment links', async (t) => {
+  // Arrange
+  const { source, target } = await createArticleRepository(t);
+  await writePost(
+    source,
+    'links',
+    '[local](./docs/guide.pdf "guide") ![image](./image.png) [root](/page) [fragment](#section) [mail](mailto:a@example.com) [external](https://example.com)',
+    'image: https://example.com/cover.png\n',
   );
+
+  // Act
+  await syncArticles(source, target, { base: '/site/' });
+
+  // Assert
+  const { content } = matter(
+    await readFile(join(target, 'src/content/articles/links.md'), 'utf8'),
+  );
+  assert.match(
+    content,
+    /\[local\]\(\/site\/article-assets\/links\/docs\/guide\.pdf "guide"\)/,
+  );
+  assert.match(
+    content,
+    /!\[image\]\(\/site\/article-assets\/links\/image\.png\)/,
+  );
+  assert.match(content, /\[root\]\(\/page\)/);
+  assert.match(content, /\[fragment\]\(#section\)/);
+  assert.match(content, /\[mail\]\(mailto:a@example\.com\)/);
+  assert.match(content, /\[external\]\(https:\/\/example\.com\)/);
+});
+
+test('rejects asset paths outside the article directory', async (t) => {
+  // Arrange
+  const { source, target } = await createArticleRepository(t);
+  await writePost(
+    source,
+    'bad',
+    '[file](../outside.pdf)',
+    'image: https://example.com/cover.png\n',
+  );
+
+  // Act
+  const act = syncArticles(source, target);
+
+  // Assert
+  await assert.rejects(act, /bad: assets must stay in article directory/);
+});
+
+test('rejects cover paths outside the article directory', async (t) => {
+  // Arrange
+  const { source, target } = await createArticleRepository(t);
+  await writePost(source, 'bad', 'Text', 'image: ../outside.png\n');
+
+  // Act
+  const act = syncArticles(source, target);
+
+  // Assert
+  await assert.rejects(act, /bad: image must stay in article directory/);
+});
+
+test('copies article assets without private files or source markdown', async (t) => {
+  // Arrange
+  const { source, target, article } = await createArticleRepository(t);
+  await writeFile(join(article, '.private'), 'private');
+  await mkdir(join(article, '.hidden'));
+  await writeFile(join(article, '.hidden', 'secret.txt'), 'private');
+  await writeFile(join(article, 'public.txt'), 'public');
+
+  // Act
+  await syncArticles(source, target);
+
+  // Assert
+  const assets = join(target, 'public/article-assets/an-article');
+  assert.equal(await readFile(join(assets, 'public.txt'), 'utf8'), 'public');
   assert.equal(
-    normalize(
-      {
-        title: 'Title',
-        description: 'Text',
-        status: 'published',
-        published_at: '2026-10-27',
-        tags: ['mutation-testing'],
-      },
-      'example',
-    ).category,
-    'testing',
+    await readFile(join(target, 'src/content/articles/.gitkeep'), 'utf8'),
+    '',
+  );
+  await assert.rejects(access(join(assets, '.private')));
+  await assert.rejects(access(join(assets, '.hidden')));
+  await assert.rejects(access(join(assets, 'post.md')));
+});
+
+test('does not enlarge small cover images', async (t) => {
+  // Arrange
+  const { source, target } = await createArticleRepository(t);
+  const article = await writePost(source, 'small', 'Text');
+  await sharp({
+    create: { width: 20, height: 10, channels: 3, background: '#ffffff' },
+  })
+    .png()
+    .toFile(join(article, 'header.png'));
+
+  // Act
+  await syncArticles(source, target);
+
+  // Assert
+  const metadata = await sharp(
+    join(target, 'public/article-covers/small.webp'),
+  ).metadata();
+  assert.equal(metadata.width, 20);
+  assert.equal(metadata.height, 10);
+});
+
+test('preserves animated covers instead of converting them to still images', async (t) => {
+  // Arrange
+  const { source, target } = await createArticleRepository(t);
+  const article = await writePost(
+    source,
+    'animated',
+    'Text',
+    'image: animation.webp\n',
+  );
+  await sharp(animatedGif, { animated: true })
+    .webp()
+    .toFile(join(article, 'animation.webp'));
+
+  // Act
+  await syncArticles(source, target);
+
+  // Assert
+  const { data } = matter(
+    await readFile(join(target, 'src/content/articles/animated.md'), 'utf8'),
+  );
+  assert.equal(data.image, '/article-assets/animated/animation.webp');
+  assert.equal(
+    (await sharp(join(article, 'animation.webp')).metadata()).pages,
+    2,
+  );
+  await assert.rejects(
+    access(join(target, 'public/article-covers/animated.webp')),
   );
 });
 
-test('imports source layout, assets and base-aware links; removes stale publications', async () => {
-  const temp = await mkdtemp(join(tmpdir(), 'articles-test-'));
-  try {
-    const source = join(temp, '.external/source');
-    const target = join(temp, 'site');
-    const article = join(source, 'an-article');
-    await mkdir(article, { recursive: true });
+for (const [filename, format] of [
+  ['cover.jpg', 'jpeg'],
+  ['cover.tif', 'tiff'],
+]) {
+  test(`optimizes ${filename} covers`, async (t) => {
+    // Arrange
+    const { source, target } = await createArticleRepository(t);
+    const article = await writePost(
+      source,
+      'photo',
+      'Text',
+      `image: ${filename}\n`,
+    );
     await sharp({
-      create: {
-        width: 1600,
-        height: 900,
-        channels: 3,
-        background: '#ffffff',
-      },
+      create: { width: 20, height: 10, channels: 3, background: '#ffffff' },
     })
-      .png()
-      .toFile(join(article, 'header.png'));
-    await writeFile(
-      join(article, 'post.md'),
-      '---\ntitle: A useful test\ndescription: A description\nstatus: published\npublished_at: 2026-10-27\ntags: [testing]\n---\n![Example](header.png)\n[External](https://example.com)',
+      .toFormat(format)
+      .toFile(join(article, filename));
+
+    // Act
+    await syncArticles(source, target);
+
+    // Assert
+    const { data } = matter(
+      await readFile(join(target, 'src/content/articles/photo.md'), 'utf8'),
     );
-    assert.equal(await syncArticles(source, target, { base: '/website/' }), 1);
-    const result = await readFile(
-      join(target, 'src/content/articles/an-article.md'),
-      'utf8',
-    );
-    const { data, content } = matter(result);
-    assert.equal(data.title, 'A useful test');
-    assert.equal(data.description, 'A description');
-    assert.equal(data.category, 'testing');
-    assert.equal(data.draft, false);
-    assert.equal(data.image, '/article-covers/an-article.webp');
+    assert.equal(data.image, '/article-covers/photo.webp');
     assert.equal(
-      data.source,
-      'https://github.com/RoRoche/articles/blob/main/an-article/post.md',
+      (await sharp(join(target, 'public/article-covers/photo.webp')).metadata())
+        .format,
+      'webp',
     );
-    assert.match(content, /Example/);
-    assert.match(content, /External/);
-    assert.match(result, /\/website\/article-assets\/an-article\/header.png/);
-    assert.match(result, /https:\/\/example.com/);
-    await access(join(target, 'public/article-assets/an-article/header.png'));
-    const coverPath = join(target, 'public/article-covers/an-article.webp');
-    const coverMetadata = await sharp(coverPath).metadata();
-    assert.equal(coverMetadata.format, 'webp');
-    assert.ok(coverMetadata.width <= 1200);
-    assert.ok(coverMetadata.height <= 630);
-    await writeFile(
-      join(article, 'post.md'),
-      '---\nstatus: draft\n---\nPrivate',
-    );
-    assert.equal(await syncArticles(source, target), 0);
-    await assert.rejects(
-      access(join(target, 'src/content/articles/an-article.md')),
-    );
-    await assert.rejects(access(coverPath));
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
+  });
+}
+
+test('does not treat an image extension in the middle of a filename as an image', async (t) => {
+  // Arrange
+  const { source, target } = await createArticleRepository(t);
+  const article = await writePost(
+    source,
+    'file',
+    'Text',
+    'image: cover.png.txt\n',
+  );
+  await writeFile(join(article, 'cover.png.txt'), 'not an image');
+
+  // Act
+  await syncArticles(source, target);
+
+  // Assert
+  const { data } = matter(
+    await readFile(join(target, 'src/content/articles/file.md'), 'utf8'),
+  );
+  assert.equal(data.image, '/article-assets/file/cover.png.txt');
+});
+
+test('preserves interior relative path segments in a local cover', async (t) => {
+  // Arrange
+  const { source, target } = await createArticleRepository(t);
+  const article = await writePost(
+    source,
+    'file',
+    'Text',
+    'image: assets/./cover.svg\n',
+  );
+  await mkdir(join(article, 'assets'));
+  await writeFile(join(article, 'assets/cover.svg'), '<svg/>');
+
+  // Act
+  await syncArticles(source, target);
+
+  // Assert
+  const { data } = matter(
+    await readFile(join(target, 'src/content/articles/file.md'), 'utf8'),
+  );
+  assert.equal(data.image, '/article-assets/file/assets/./cover.svg');
+});
+
+test('rejects a local image containing an embedded URL', async (t) => {
+  // Arrange
+  const { source, target } = await createArticleRepository(t);
+  await writePost(
+    source,
+    'bad',
+    'Text',
+    'image: missing/https://example.com/image.png\n',
+  );
+
+  // Act
+  const act = syncArticles(source, target);
+
+  // Assert
+  await assert.rejects(act, /ENOENT/);
+});
+
+test('uses a non-image cover as an unoptimized article asset', async (t) => {
+  // Arrange
+  const { source, target } = await createArticleRepository(t);
+  const article = await writePost(
+    source,
+    'svg',
+    'Text',
+    'image: ./cover.svg\n',
+  );
+  await writeFile(join(article, 'cover.svg'), '<svg/>');
+
+  // Act
+  await syncArticles(source, target);
+
+  // Assert
+  const { data } = matter(
+    await readFile(join(target, 'src/content/articles/svg.md'), 'utf8'),
+  );
+  assert.equal(data.image, '/article-assets/svg/cover.svg');
+  await assert.rejects(access(join(target, 'public/article-covers/svg.webp')));
+});
+
+test('CLI imports an explicit source and applies environment options', async (t) => {
+  // Arrange
+  const { source, target, article, env, log } = await createCliEnvironment(t);
+  await writeFile(
+    join(article, 'post.md'),
+    '---\ntitle: Draft\ndescription: Private\nstatus: draft\n---\nPrivate',
+  );
+  const script = resolve('scripts/sync-articles.mjs');
+  env.INCLUDE_DRAFTS = 'true';
+  env.BASE_PATH = '/preview/';
+
+  // Act
+  const result = spawnSync(process.execPath, [script, source], {
+    cwd: target,
+    env,
+    encoding: 'utf8',
+  });
+
+  // Assert
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(
+    result.stdout,
+    /Imported 1 article\(s\); skipped 0 unpublished article\(s\)/,
+  );
+  const { data } = matter(
+    await readFile(join(target, 'src/content/articles/an-article.md'), 'utf8'),
+  );
+  assert.equal(data.draft, true);
+  await assert.rejects(access(log));
+});
+
+test('CLI clones the default source and uses the configured base path', async (t) => {
+  // Arrange
+  const { target, env, log } = await createCliEnvironment(t);
+  const script = resolve('scripts/sync-articles.mjs');
+  env.BASE_PATH = '/preview/';
+
+  // Act
+  const result = spawnSync(process.execPath, [script], {
+    cwd: target,
+    env,
+    encoding: 'utf8',
+  });
+
+  // Assert
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Fake clone completed/);
+  const args = JSON.parse(await readFile(log, 'utf8'));
+  assert.deepEqual(args.slice(0, 3), [
+    'clone',
+    '--depth=1',
+    'https://github.com/RoRoche/articles.git',
+  ]);
+  assert.equal(args[3], join(await realpath(target), '.external/articles'));
+  const article = await readFile(
+    join(target, 'src/content/articles/an-article.md'),
+    'utf8',
+  );
+  assert.match(article, /\/preview\/article-assets\/an-article\/header.png/);
+});
+
+test('CLI excludes drafts by default', async (t) => {
+  // Arrange
+  const { source, target, article, env } = await createCliEnvironment(t);
+  await markAsDraft(article);
+  const script = resolve('scripts/sync-articles.mjs');
+
+  // Act
+  const result = spawnSync(process.execPath, [script, source], {
+    cwd: target,
+    env,
+    encoding: 'utf8',
+  });
+
+  // Assert
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(
+    result.stdout,
+    /Imported 0 article\(s\); skipped 1 unpublished article\(s\)/,
+  );
+  await assert.rejects(
+    access(join(target, 'src/content/articles/an-article.md')),
+  );
 });
