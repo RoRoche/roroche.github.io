@@ -11,12 +11,16 @@ export const categories = [
   'testing',
   'devops',
   'leadership',
+  'software-engineering',
+  'ai',
 ] as const;
 export const labels: Record<string, string> = {
   architecture: 'Architecture',
   testing: 'Testing',
   devops: 'DevOps',
   leadership: 'Leadership',
+  'software-engineering': 'Software Engineering',
+  ai: 'AI',
 };
 export const expertise = [
   {
