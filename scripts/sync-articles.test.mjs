@@ -99,7 +99,14 @@ test('preserves metadata and normalizes explicit categories and tags', () => {
   });
 });
 
-for (const category of ['architecture', 'testing', 'devops', 'leadership']) {
+for (const category of [
+  'architecture',
+  'testing',
+  'devops',
+  'leadership',
+  'software-engineering',
+  'ai',
+]) {
   test(`accepts explicit category ${category}`, () => {
     // Arrange
     const metadata = { ...publishedMetadata, category };
@@ -111,6 +118,27 @@ for (const category of ['architecture', 'testing', 'devops', 'leadership']) {
     assert.equal(result.category, category);
   });
 }
+
+test('imports a software engineering article without reclassifying its tags', async (t) => {
+  // Arrange
+  const { source, target } = await createArticleRepository(t);
+  await writePost(
+    source,
+    'quality',
+    'Quality makes you faster.',
+    'category: software-engineering\ntags: [Testing, Technical Leadership]\nimage: https://example.com/image.png\n',
+  );
+
+  // Act
+  await syncArticles(source, target);
+
+  // Assert
+  const { data } = matter(
+    await readFile(join(target, 'src/content/articles/quality.md'), 'utf8'),
+  );
+  assert.equal(data.category, 'software-engineering');
+  assert.deepEqual(data.tags, ['Testing', 'Technical Leadership']);
+});
 
 test('rejects unsupported category', () => {
   // Arrange

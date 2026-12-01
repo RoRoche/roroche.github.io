@@ -76,6 +76,20 @@ test('article topic filters navigate without JavaScript', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Testing.' })).toBeVisible();
 });
 
+test('software engineering has a topic filter', async ({ page }) => {
+  await page.goto(sitePath('/articles/'));
+
+  await page
+    .getByRole('navigation', { name: 'Filter articles by topic' })
+    .getByRole('link', { name: /Software Engineering/ })
+    .click();
+
+  await expect(page).toHaveURL(/\/articles\/category\/software-engineering\/$/);
+  await expect(
+    page.getByRole('heading', { name: 'Software Engineering.' }),
+  ).toBeVisible();
+});
+
 test('skip link is the first keyboard stop and targets main content', async ({
   page,
 }) => {
