@@ -30,7 +30,13 @@ export function normalize(data, slug, { includeDrafts = false } = {}) {
     throw new Error(`Invalid permanent slug: ${slug}`);
   const tags = Array.isArray(data.tags) ? data.tags.map(String) : [];
   const explicit = data.category?.toLowerCase();
-  const categories = ['architecture', 'testing', 'devops', 'leadership'];
+  const categories = [
+    'architecture',
+    'testing',
+    'devops',
+    'leadership',
+    'software-engineering',
+  ];
   if (explicit && !categories.includes(explicit))
     throw new Error(`${slug}: unsupported category ${explicit}`);
   const category =
