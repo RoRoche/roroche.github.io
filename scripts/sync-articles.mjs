@@ -36,6 +36,7 @@ export function normalize(data, slug, { includeDrafts = false } = {}) {
     'devops',
     'leadership',
     'software-engineering',
+    'ai',
   ];
   if (explicit && !categories.includes(explicit))
     throw new Error(`${slug}: unsupported category ${explicit}`);
