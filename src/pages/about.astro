@@ -30,6 +30,28 @@ const journey = [
     'Java web development and mobile prototyping at Sopra Steria gave me my first professional grounding in building and maintaining software.',
   ],
 ];
+const strengths = [
+  [
+    'Restorative',
+    'I naturally focus on solving problems, fixing what is broken and restoring momentum when situations become unclear or stuck.',
+  ],
+  [
+    'Empathy',
+    'I quickly sense how people feel, which helps me adapt communication and create a climate where collaboration stays respectful and productive.',
+  ],
+  [
+    'Individualization',
+    'I pay attention to each person’s unique strengths and ways of working, then adapt roles and support so everyone can contribute at their best.',
+  ],
+  [
+    'Harmony',
+    'I look for common ground and practical alignment, helping teams move forward by reducing unnecessary friction.',
+  ],
+  [
+    'Strategic',
+    'I can spot patterns and alternative paths early, then choose a clear direction that balances long-term outcomes with present constraints.',
+  ],
+];
 ---
 
 <Layout title="About">
@@ -114,6 +136,52 @@ const journey = [
     </div>
   </section>
   <section class="container section">
+    <p class="eyebrow">Clifton StrengthsFinder™</p>
+    <div class="strengths-layout">
+      <div class="strengths-dial" aria-label="Core strengths">
+        {strengths.map(([name], index) => (
+          <button
+            type="button"
+            class="strength-node"
+            data-strength-trigger
+            data-index={index}
+            aria-pressed="false"
+            style={`--angle: ${index * 72 - 90}deg;`}
+          >
+            <span>{name}</span>
+          </button>
+        ))}
+        <div class="strengths-core" aria-hidden="true">
+          <span>Top 5 strengths</span>
+        </div>
+      </div>
+      <div class="strength-panels">
+        <p>Click a strength on the dial to reveal its definition.</p>
+        <article
+          class="strength-panel strength-panel-default"
+          data-strength-default
+        >
+          <h3>Choose a strength</h3>
+          <p>
+            Start with any node to explore the way each strength shows up in my
+            work.
+          </p>
+        </article>
+        {strengths.map(([name, text], index) => (
+          <article
+            class="strength-panel strength-panel-target"
+            data-strength-panel
+            data-index={index}
+            hidden
+          >
+            <h3>{name}</h3>
+            <p>{text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="container section">
     <p class="eyebrow">My journey</p>
     <div class="timeline">
       {journey.map(([date, title, text]) => (
@@ -127,6 +195,49 @@ const journey = [
       ))}
     </div>
   </section>
+  <script>
+    (() => {
+      const wrappers = document.querySelectorAll('.strengths-layout');
+      wrappers.forEach((wrapper) => {
+        const triggers = Array.from(
+          wrapper.querySelectorAll('[data-strength-trigger]'),
+        );
+        const panels = Array.from(
+          wrapper.querySelectorAll('[data-strength-panel]'),
+        );
+        const defaultPanel = wrapper.querySelector('[data-strength-default]');
+
+        triggers.forEach((trigger) => {
+          trigger.addEventListener('click', () => {
+            const index = Number(trigger.getAttribute('data-index'));
+            if (Number.isNaN(index)) {
+              return;
+            }
+            if (defaultPanel) {
+              defaultPanel.setAttribute('hidden', '');
+            }
+            triggers.forEach((otherTrigger) => {
+              const isSelected =
+                otherTrigger.getAttribute('data-index') === String(index);
+              otherTrigger.setAttribute(
+                'aria-pressed',
+                isSelected ? 'true' : 'false',
+              );
+            });
+            panels.forEach((panel) => {
+              const isSelected =
+                panel.getAttribute('data-index') === String(index);
+              if (isSelected) {
+                panel.removeAttribute('hidden');
+              } else {
+                panel.setAttribute('hidden', '');
+              }
+            });
+          });
+        });
+      });
+    })();
+  </script>
 </Layout>
 
 <style>
@@ -215,6 +326,123 @@ const journey = [
     stroke: var(--bg);
     stroke-width: 2;
   }
+  .strengths-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(24px, 5vw, 56px);
+    align-items: center;
+  }
+  .strengths-dial {
+    --radius: clamp(96px, 13vw, 150px);
+    position: relative;
+    width: min(100%, 390px);
+    aspect-ratio: 1;
+    margin: 0 auto;
+  }
+  .strengths-dial::before,
+  .strengths-dial::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .strengths-dial::before {
+    inset: 14%;
+    border: 1px solid var(--line);
+    background: radial-gradient(circle, var(--portrait-glow), transparent 70%);
+  }
+  .strengths-dial::after {
+    inset: 3%;
+    border: 1px dashed color-mix(in srgb, var(--line) 75%, transparent);
+  }
+  .strength-node {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(var(--angle))
+      translateY(calc(var(--radius) * -1)) rotate(calc(var(--angle) * -1));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 124px;
+    padding: 0.65rem 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--secondary-text);
+    background: color-mix(in srgb, var(--panel) 84%, transparent);
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color 180ms ease,
+      color 180ms ease,
+      background 180ms ease,
+      transform 180ms ease;
+  }
+  .strength-node span {
+    display: block;
+    width: 100%;
+  }
+  .strength-node:hover,
+  .strength-node:focus-visible {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .strength-node[aria-pressed='true'] {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 18%, var(--panel));
+    color: var(--text);
+  }
+  .strengths-core {
+    position: absolute;
+    inset: 31%;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: radial-gradient(
+      circle at 30% 25%,
+      color-mix(in srgb, var(--accent) 18%, transparent),
+      var(--panel)
+    );
+    color: var(--subtle-text);
+    text-align: center;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+  .strength-panels {
+    display: grid;
+    gap: 16px;
+  }
+  .strength-panels > p {
+    margin: 0;
+  }
+  .strength-panel {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--panel) 88%, transparent);
+    padding: 1.25rem 1.35rem;
+  }
+  .strength-panel h3 {
+    margin-bottom: 0.7rem;
+    color: var(--text);
+  }
+  .strength-panel p {
+    margin-bottom: 0;
+    color: var(--secondary-text);
+  }
+  @media (max-width: 960px) {
+    .strengths-layout {
+      grid-template-columns: 1fr;
+    }
+    .strengths-panels {
+      max-width: 680px;
+    }
+  }
   @media (max-width: 700px) {
     .about-intro {
       grid-template-columns: 1fr;
@@ -225,6 +453,19 @@ const journey = [
     }
     .portrait-composition {
       width: min(100%, 280px);
+    }
+    .strengths-dial {
+      --radius: clamp(86px, 30vw, 112px);
+      width: min(100%, 320px);
+    }
+    .strength-node {
+      min-width: 102px;
+      font-size: 0.84rem;
+      padding: 0.52rem 0.72rem;
+    }
+    .strengths-core {
+      inset: 34%;
+      font-size: 0.82rem;
     }
   }
 </style>
