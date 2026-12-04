@@ -1,5 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { Image } from 'astro:assets';
+import devFestLyon2026 from '../assets/events/devfest-lyon-2026.jpg';
+import isimaGraduation2026 from '../assets/events/isima-graduation-2026.jpg';
 ---
 
 <Layout title="Talks & Teaching">
@@ -100,6 +103,47 @@ import Layout from '../layouts/Layout.astro';
       </div>
     </div>
   </section>
+  <section class="container section">
+    <p class="eyebrow">Event moments</p>
+    <div class="section-heading">
+      <div>
+        <h2>Events I join and share.</h2>
+        <p>
+          A visual log of conferences and community gatherings, with context for
+          each moment.
+        </p>
+      </div>
+    </div>
+    <div class="event-gallery" aria-label="Event photo gallery">
+      <figure class="event-photo">
+        <Image
+          src={devFestLyon2026}
+          alt="Romain Rochegude in front of the DevFest Lyon backdrop at Palais de la Bourse."
+          widths={[420, 640, 900]}
+          sizes="(max-width: 700px) 100vw, (max-width: 1100px) 70vw, 560px"
+          format="webp"
+          loading="lazy"
+        />
+        <figcaption>
+          DevFest Lyon — Palais de la Bourse, Lyon · 4 December 2026
+        </figcaption>
+      </figure>
+      <figure class="event-photo">
+        <Image
+          src={isimaGraduation2026}
+          alt="Romain Rochegude at the ISIMA graduation ceremony at the Clermont-Ferrand Opera House."
+          widths={[420, 640, 900]}
+          sizes="(max-width: 700px) 100vw, (max-width: 1100px) 70vw, 560px"
+          format="webp"
+          loading="lazy"
+        />
+        <figcaption>
+          ISIMA Graduation Ceremony — 21 November 2026, Clermont-Ferrand Opera
+          House
+        </figcaption>
+      </figure>
+    </div>
+  </section>
 </Layout>
 
 <style>
@@ -130,10 +174,46 @@ import Layout from '../layouts/Layout.astro';
     color: var(--accent);
     font-size: 1rem;
   }
+  .event-gallery {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(220px, 320px);
+    gap: 16px;
+    overflow-x: auto;
+    padding: 4px 2px 6px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  .event-photo {
+    margin: 0;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--panel) 92%, transparent);
+    scroll-snap-align: start;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--bg) 70%, transparent);
+  }
+  .event-photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center;
+  }
+  .event-photo figcaption {
+    border-top: 1px solid var(--line);
+    padding: 0.7rem 0.85rem;
+    color: var(--secondary-text);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
   @media (max-width: 700px) {
     .event-card {
       margin-top: 28px;
       min-width: 0;
+    }
+    .event-gallery {
+      grid-auto-columns: minmax(210px, 260px);
     }
   }
 </style>
