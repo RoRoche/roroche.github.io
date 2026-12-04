@@ -12,6 +12,8 @@ export async function getStaticPaths() {
 }
 const { article } = Astro.props;
 const { Content, headings } = await render(article);
+const articleUrl = new URL(Astro.url.pathname, Astro.site).toString();
+const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(articleUrl)}`;
 ---
 
 <Layout
@@ -45,6 +47,35 @@ const { Content, headings } = await render(article);
               aria-live="polite"
             ></span>
           )}
+      </div>
+      <div
+        class="article-share"
+        data-article-share
+        data-share-url={articleUrl}
+        data-share-title={article.data.title}
+        data-share-text={article.data.description}
+      >
+        <div class="article-share-actions">
+          <button type="button" class="share-chip" data-share-button hidden>
+            Share article
+          </button>
+          <button type="button" class="share-chip" data-copy-button hidden>
+            Copy article URL
+          </button>
+          <a
+            href={linkedInShareUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="share-chip share-chip-link"
+          >
+            Share on LinkedIn ↗
+          </a>
+        </div>
+        <p
+          class="small-label article-share-status"
+          data-share-status
+          aria-live="polite"
+        ></p>
       </div>
       <div class="tags">
         {article.data.tags.map((tag) => (
@@ -83,3 +114,7 @@ const { Content, headings } = await render(article);
     </div>
   </article>
 </Layout>
+<script>
+  import { initializeArticleShare } from '../../scripts/share.mjs';
+  initializeArticleShare();
+</script>

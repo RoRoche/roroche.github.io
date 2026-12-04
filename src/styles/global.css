@@ -732,6 +732,45 @@ h3 {
 .article-header .tags {
   margin-top: 20px;
 }
+.article-share {
+  margin-top: 18px;
+}
+.article-share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.share-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  color: var(--secondary-text);
+  font: inherit;
+  font-size: 0.73rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    background 180ms ease;
+}
+.share-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.share-chip-link {
+  text-decoration: none;
+}
+.article-share-status {
+  min-height: 1.2em;
+  margin: 8px 0 0;
+}
 .article-cover {
   width: 100%;
   aspect-ratio: 1.9;
@@ -1031,6 +1070,12 @@ hr {
   }
   .article-header h1 {
     font-size: 2.5rem;
+  }
+  .article-share-actions {
+    gap: 8px;
+  }
+  .share-chip {
+    font-size: 0.7rem;
   }
   .prose h2 {
     font-size: 1.7rem;
