@@ -3,6 +3,22 @@ import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import devFestLyon2026 from '../assets/events/devfest-lyon-2026.jpg';
 import isimaGraduation2026 from '../assets/events/isima-graduation-2026.jpg';
+
+const eventPhotos = [
+  {
+    date: '2026-12-04',
+    image: devFestLyon2026,
+    alt: 'Romain Rochegude in front of the DevFest Lyon backdrop at Palais de la Bourse.',
+    caption: 'DevFest Lyon — Palais de la Bourse, Lyon · 4 December 2026',
+  },
+  {
+    date: '2026-11-21',
+    image: isimaGraduation2026,
+    alt: 'Romain Rochegude at the ISIMA graduation ceremony at the Clermont-Ferrand Opera House.',
+    caption:
+      'ISIMA Graduation Ceremony — Clermont-Ferrand Opera House, Clermont-Ferrand · 21 November 2026',
+  },
+].sort((a, b) => a.date.localeCompare(b.date));
 ---
 
 <Layout title="Talks & Teaching">
@@ -115,33 +131,19 @@ import isimaGraduation2026 from '../assets/events/isima-graduation-2026.jpg';
       </div>
     </div>
     <div class="event-gallery">
-      <figure class="event-photo">
-        <Image
-          src={devFestLyon2026}
-          alt="Romain Rochegude in front of the DevFest Lyon backdrop at Palais de la Bourse."
-          widths={[420, 640, 900]}
-          sizes="(max-width: 700px) 100vw, (max-width: 1100px) 70vw, 560px"
-          format="webp"
-          loading="lazy"
-        />
-        <figcaption>
-          DevFest Lyon — Palais de la Bourse, Lyon · 4 December 2026
-        </figcaption>
-      </figure>
-      <figure class="event-photo">
-        <Image
-          src={isimaGraduation2026}
-          alt="Romain Rochegude at the ISIMA graduation ceremony at the Clermont-Ferrand Opera House."
-          widths={[420, 640, 900]}
-          sizes="(max-width: 700px) 100vw, (max-width: 1100px) 70vw, 560px"
-          format="webp"
-          loading="lazy"
-        />
-        <figcaption>
-          ISIMA Graduation Ceremony — 21 November 2026, Clermont-Ferrand Opera
-          House
-        </figcaption>
-      </figure>
+      {eventPhotos.map((event) => (
+        <figure class="event-photo">
+          <Image
+            src={event.image}
+            alt={event.alt}
+            widths={[420, 640, 900]}
+            sizes="(max-width: 700px) 100vw, (max-width: 1100px) 70vw, 560px"
+            format="webp"
+            loading="lazy"
+          />
+          <figcaption>{event.caption}</figcaption>
+        </figure>
+      ))}
     </div>
   </section>
 </Layout>
