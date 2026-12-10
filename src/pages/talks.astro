@@ -304,7 +304,12 @@ const eventMoments = [
                 >
                   ×
                 </button>
-                <img data-lightbox-image alt="" />
+                <img
+                  data-lightbox-image
+                  src={event.photos[0].image.src}
+                  alt={event.photos[0].alt}
+                  loading="lazy"
+                />
                 <p
                   class="event-stack-lightbox-caption"
                   data-lightbox-caption

@@ -149,6 +149,46 @@ test('embedded talk slides have an accessible title', async ({ page }) => {
   }
 });
 
+test('talk photo lightbox has a valid image and follows the selected photo', async ({
+  page,
+  request,
+}) => {
+  await page.goto(sitePath('/talks/'));
+  const stack = page.locator('[data-photo-stack="true"]').first();
+  const image = stack.locator('[data-lightbox-image]');
+  const initialSrc = await image.getAttribute('src');
+
+  expect(initialSrc).toBeTruthy();
+  expect((await request.get(new URL(initialSrc!, page.url()).href)).ok()).toBe(
+    true,
+  );
+
+  await stack.getByRole('button', { name: /Next photo/ }).click();
+  const selectedPhoto = stack.locator('.event-photo[data-state="active"] img');
+  await stack
+    .getByRole('button', { name: /Open .* photos in fullscreen/ })
+    .click();
+
+  await expect(image).toBeVisible();
+  await expect(image).toHaveAttribute(
+    'alt',
+    (await selectedPhoto.getAttribute('alt'))!,
+  );
+  await expect(image).toHaveJSProperty(
+    'src',
+    await selectedPhoto.evaluate(
+      (photo: HTMLImageElement) => photo.currentSrc || photo.src,
+    ),
+  );
+  await stack.getByRole('button', { name: /Next fullscreen photo/ }).click();
+  await expect(image).toHaveAttribute(
+    'alt',
+    (await stack
+      .locator('.event-photo[data-state="active"] img')
+      .getAttribute('alt'))!,
+  );
+});
+
 test('public pages expose consistent SEO metadata', async ({ page }) => {
   for (const path of [
     '/',
