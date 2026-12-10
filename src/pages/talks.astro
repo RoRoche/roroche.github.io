@@ -3,20 +3,51 @@ import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import devFestLyon2026 from '../assets/events/devfest-lyon-2026.jpg';
 import isimaGraduation2026 from '../assets/events/isima-graduation-2026.jpg';
+import lavaJug2026Photo1 from '../assets/events/lava-jug-2026-1.jpg';
+import lavaJug2026Photo2 from '../assets/events/lava-jug-2026-2.jpg';
+import lavaJug2026Photo3 from '../assets/events/lava-jug-2026-3.jpg';
 
-const eventPhotos = [
+const eventMoments = [
+  {
+    date: '2026-12-10',
+    title: 'Lava JUG — Du Java',
+    location: 'Clermont-Ferrand',
+    photos: [
+      {
+        image: lavaJug2026Photo3,
+        alt: 'Romain Rochegude opening the Lava JUG talk in Clermont-Ferrand in front of the talk title slide.',
+      },
+      {
+        image: lavaJug2026Photo2,
+        alt: 'Romain Rochegude presenting at Lava JUG with his profile slide projected behind him.',
+      },
+      {
+        image: lavaJug2026Photo1,
+        alt: 'Romain Rochegude presenting the Java testing toolbox slide during the Lava JUG talk.',
+      },
+    ],
+  },
   {
     date: '2026-12-04',
-    image: devFestLyon2026,
-    alt: 'Romain Rochegude in front of the DevFest Lyon backdrop at Palais de la Bourse.',
-    caption: 'DevFest Lyon — Palais de la Bourse, Lyon · 4 December 2026',
+    title: 'DevFest Lyon',
+    location: 'Palais de la Bourse, Lyon',
+    photos: [
+      {
+        image: devFestLyon2026,
+        alt: 'Romain Rochegude in front of the DevFest Lyon backdrop at Palais de la Bourse.',
+      },
+    ],
   },
   {
     date: '2026-11-21',
-    image: isimaGraduation2026,
-    alt: 'Romain Rochegude at the ISIMA graduation ceremony at the Clermont-Ferrand Opera House.',
-    caption:
-      'ISIMA Graduation Ceremony — Clermont-Ferrand Opera House, Clermont-Ferrand · 21 November 2026',
+    title: 'ISIMA Graduation Ceremony',
+    location: 'Clermont-Ferrand Opera House, Clermont-Ferrand',
+    photos: [
+      {
+        image: isimaGraduation2026,
+        alt: 'Romain Rochegude at the ISIMA graduation ceremony at the Clermont-Ferrand Opera House.',
+      },
+    ],
   },
 ].sort((a, b) => a.date.localeCompare(b.date));
 ---
@@ -175,22 +206,285 @@ const eventPhotos = [
       </div>
     </div>
     <div class="event-gallery">
-      {eventPhotos.map((event) => (
-        <figure class="event-photo">
-          <Image
-            src={event.image}
-            alt={event.alt}
-            widths={[420, 640, 900]}
-            sizes="(max-width: 700px) 100vw, (max-width: 1100px) 70vw, 560px"
-            format="webp"
-            loading="lazy"
-          />
-          <figcaption>{event.caption}</figcaption>
-        </figure>
+      {eventMoments.map((event) => (
+        <article
+          class="event-stack"
+          data-photo-stack={event.photos.length > 1 ? 'true' : undefined}
+          data-photo-count={event.photos.length}
+          data-event-name={event.title}
+          style="--active-index: 0;"
+        >
+          <div
+            class="event-stack-photos"
+            tabindex={event.photos.length > 1 ? 0 : undefined}
+            role={event.photos.length > 1 ? 'group' : undefined}
+            aria-label={
+              event.photos.length > 1
+                ? `Photo stack for ${event.title}`
+                : undefined
+            }
+          >
+            {event.photos.map((photo, index) => (
+              <figure
+                class="event-photo"
+                style={`--offset: ${index};`}
+                data-photo-index={index}
+              >
+                <Image
+                  src={photo.image}
+                  alt={photo.alt}
+                  widths={[420, 640, 900]}
+                  sizes="(max-width: 700px) 100vw, (max-width: 1100px) 70vw, 560px"
+                  format="webp"
+                  loading="lazy"
+                />
+              </figure>
+            ))}
+          </div>
+          {event.photos.length > 1 && (
+            <div class="event-stack-controls">
+              <button
+                type="button"
+                class="event-stack-nav"
+                data-direction="prev"
+                aria-label={`Previous photo from ${event.title}`}
+              >
+                ←
+              </button>
+              <p class="event-stack-status" aria-live="polite">
+                <span data-current-index>1</span> / {event.photos.length}
+              </p>
+              <button
+                type="button"
+                class="event-stack-nav"
+                data-direction="next"
+                aria-label={`Next photo from ${event.title}`}
+              >
+                →
+              </button>
+              <button
+                type="button"
+                class="event-stack-nav"
+                data-action="fullscreen"
+                aria-label={`Open ${event.title} photos in fullscreen`}
+              >
+                ⤢
+              </button>
+            </div>
+          )}
+          <p class="event-stack-caption">
+            <strong>{event.title}</strong> — {event.location} ·{' '}
+            <time datetime={event.date}>
+              {new Date(event.date).toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })}
+            </time>
+          </p>
+          {event.photos.length > 1 && (
+            <dialog class="event-stack-lightbox" data-lightbox>
+              <div class="event-stack-lightbox-frame">
+                <button
+                  type="button"
+                  class="event-stack-lightbox-close"
+                  data-action="close-lightbox"
+                  aria-label={`Close ${event.title} fullscreen view`}
+                >
+                  ×
+                </button>
+                <img data-lightbox-image alt="" />
+                <p
+                  class="event-stack-lightbox-caption"
+                  data-lightbox-caption
+                ></p>
+                <div class="event-stack-lightbox-controls">
+                  <button
+                    type="button"
+                    class="event-stack-nav"
+                    data-action="lightbox-prev"
+                    aria-label={`Previous fullscreen photo from ${event.title}`}
+                  >
+                    ←
+                  </button>
+                  <p class="event-stack-status">
+                    <span data-lightbox-index>1</span> / {event.photos.length}
+                  </p>
+                  <button
+                    type="button"
+                    class="event-stack-nav"
+                    data-action="lightbox-next"
+                    aria-label={`Next fullscreen photo from ${event.title}`}
+                  >
+                    →
+                  </button>
+                </div>
+              </div>
+            </dialog>
+          )}
+        </article>
       ))}
     </div>
   </section>
 </Layout>
+
+<script is:inline>
+  for (const stack of document.querySelectorAll('[data-photo-stack="true"]')) {
+    const photos = Array.from(stack.querySelectorAll('.event-photo'));
+    const photosContainer = stack.querySelector('.event-stack-photos');
+    const previousButton = stack.querySelector('[data-direction="prev"]');
+    const nextButton = stack.querySelector('[data-direction="next"]');
+    const fullscreenButton = stack.querySelector('[data-action="fullscreen"]');
+    const currentIndexLabel = stack.querySelector('[data-current-index]');
+    const lightbox = stack.querySelector('[data-lightbox]');
+    const lightboxImage = stack.querySelector('[data-lightbox-image]');
+    const lightboxCaption = stack.querySelector('[data-lightbox-caption]');
+    const lightboxIndexLabel = stack.querySelector('[data-lightbox-index]');
+    const lightboxPreviousButton = stack.querySelector(
+      '[data-action="lightbox-prev"]',
+    );
+    const lightboxNextButton = stack.querySelector(
+      '[data-action="lightbox-next"]',
+    );
+    const closeLightboxButton = stack.querySelector(
+      '[data-action="close-lightbox"]',
+    );
+
+    if (
+      photos.length < 2 ||
+      !photosContainer ||
+      !previousButton ||
+      !nextButton ||
+      !currentIndexLabel ||
+      !fullscreenButton ||
+      !lightbox ||
+      !lightboxImage ||
+      !lightboxCaption ||
+      !lightboxIndexLabel ||
+      !lightboxPreviousButton ||
+      !lightboxNextButton ||
+      !closeLightboxButton
+    ) {
+      continue;
+    }
+
+    stack.classList.add('is-interactive');
+    let activeIndex = 0;
+    const photoCount = photos.length;
+    const isLightboxOpen = () => lightbox.hasAttribute('open');
+    const updateLightboxContent = () => {
+      const activeImage = photos[activeIndex]?.querySelector('img');
+      if (!activeImage) {
+        return;
+      }
+
+      lightboxImage.src = activeImage.currentSrc || activeImage.src;
+      lightboxImage.alt = activeImage.alt;
+      lightboxIndexLabel.textContent = String(activeIndex + 1);
+      lightboxCaption.textContent = `${stack.dataset.eventName} · photo ${
+        activeIndex + 1
+      }/${photoCount}`;
+    };
+
+    const applyState = (nextActiveIndex) => {
+      activeIndex = ((nextActiveIndex % photoCount) + photoCount) % photoCount;
+      stack.style.setProperty('--active-index', String(activeIndex));
+      currentIndexLabel.textContent = String(activeIndex + 1);
+
+      for (let index = 0; index < photos.length; index += 1) {
+        const photo = photos[index];
+        const position = (index - activeIndex + photoCount) % photoCount;
+        const state =
+          position === 0
+            ? 'active'
+            : position === 1
+              ? 'next'
+              : position === 2
+                ? 'later'
+                : 'hidden';
+
+        photo.dataset.state = state;
+        photo.setAttribute(
+          'aria-hidden',
+          state === 'active' ? 'false' : 'true',
+        );
+      }
+
+      if (isLightboxOpen()) {
+        updateLightboxContent();
+      }
+    };
+    const closeLightbox = () => {
+      if (typeof lightbox.close === 'function') {
+        lightbox.close();
+      } else {
+        lightbox.removeAttribute('open');
+      }
+    };
+    const openLightbox = () => {
+      updateLightboxContent();
+
+      if (typeof lightbox.showModal === 'function') {
+        lightbox.showModal();
+      } else {
+        lightbox.setAttribute('open', 'true');
+      }
+      closeLightboxButton.focus();
+    };
+
+    previousButton.addEventListener('click', () => applyState(activeIndex - 1));
+    nextButton.addEventListener('click', () => applyState(activeIndex + 1));
+    lightboxPreviousButton.addEventListener('click', () =>
+      applyState(activeIndex - 1),
+    );
+    lightboxNextButton.addEventListener('click', () =>
+      applyState(activeIndex + 1),
+    );
+    fullscreenButton.addEventListener('click', openLightbox);
+    closeLightboxButton.addEventListener('click', closeLightbox);
+    photosContainer.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
+      }
+      const activePhoto = target.closest('.event-photo[data-state="active"]');
+      if (activePhoto) {
+        openLightbox();
+      }
+    });
+    photosContainer.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        applyState(activeIndex - 1);
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        applyState(activeIndex + 1);
+      }
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openLightbox();
+      }
+    });
+    lightbox.addEventListener('click', (event) => {
+      if (event.target === lightbox) {
+        closeLightbox();
+      }
+    });
+    lightbox.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        applyState(activeIndex - 1);
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        applyState(activeIndex + 1);
+      }
+    });
+
+    applyState(0);
+  }
+</script>
 
 <style>
   .event-card {
@@ -224,34 +518,188 @@ const eventPhotos = [
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(220px, 320px);
-    gap: 16px;
+    gap: 20px;
     overflow-x: auto;
-    padding: 4px 2px 6px;
+    padding: 6px 6px 12px;
     scroll-snap-type: x mandatory;
     scrollbar-width: thin;
   }
+  .event-stack {
+    margin: 0;
+    scroll-snap-align: start;
+    display: grid;
+    gap: 0.8rem;
+  }
+  .event-stack-photos {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    padding-right: 20px;
+    padding-bottom: 20px;
+    outline: none;
+  }
   .event-photo {
     margin: 0;
+    position: absolute;
+    inset: 0 20px 20px 0;
     border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--panel) 92%, transparent);
-    scroll-snap-align: start;
     border-radius: 14px;
     overflow: hidden;
+    transform: translate(calc(var(--offset) * 10px), calc(var(--offset) * 8px))
+      rotate(calc(var(--offset) * -0.8deg));
+    transform-origin: center;
+    z-index: calc(20 - var(--offset));
     box-shadow: 0 10px 24px color-mix(in srgb, var(--bg) 70%, transparent);
+    background: color-mix(in srgb, var(--panel) 92%, transparent);
+    transition:
+      transform 380ms cubic-bezier(0.2, 0.75, 0.25, 1),
+      opacity 280ms ease,
+      filter 280ms ease;
   }
   .event-photo img {
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 5;
+    height: 100%;
     object-fit: cover;
     object-position: center;
   }
-  .event-photo figcaption {
-    border-top: 1px solid var(--line);
-    padding: 0.7rem 0.85rem;
+  .event-stack-caption {
+    margin: 0;
+    padding: 0 0.25rem;
     color: var(--secondary-text);
     font-size: 0.82rem;
     line-height: 1.45;
+  }
+  .event-stack-caption strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .event-stack-controls {
+    display: none;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0 0.25rem;
+  }
+  .event-stack.is-interactive .event-stack-controls {
+    display: flex;
+  }
+  .event-stack-nav {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--panel) 88%, transparent);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+  }
+  .event-stack-nav:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .event-stack-status {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    min-width: 2.8rem;
+    text-align: center;
+  }
+  .event-stack.is-interactive .event-photo {
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+    filter: brightness(0.75);
+  }
+  .event-stack.is-interactive .event-photo[data-state='active'] {
+    z-index: 4;
+    opacity: 1;
+    filter: brightness(1);
+    transform: translate(0, 0) rotate(0deg) scale(1);
+    pointer-events: auto;
+    cursor: zoom-in;
+  }
+  .event-stack.is-interactive .event-photo[data-state='next'] {
+    z-index: 3;
+    opacity: 0.9;
+    transform: translate(12px, 10px) rotate(-1deg) scale(0.988);
+  }
+  .event-stack.is-interactive .event-photo[data-state='later'] {
+    z-index: 2;
+    opacity: 0.7;
+    transform: translate(22px, 18px) rotate(-1.7deg) scale(0.976);
+  }
+  .event-stack.is-interactive .event-photo[data-state='hidden'] {
+    transform: translate(30px, 22px) rotate(-2.2deg) scale(0.965);
+  }
+  .event-stack.is-interactive .event-photo img {
+    object-fit: contain;
+    background: color-mix(in srgb, var(--bg) 82%, #000 18%);
+  }
+  .event-stack-lightbox {
+    width: min(96vw, 1280px);
+    border: 0;
+    padding: 0;
+    background: transparent;
+  }
+  .event-stack-lightbox::backdrop {
+    background: color-mix(in srgb, var(--bg) 86%, #000 14%);
+  }
+  .event-stack-lightbox-frame {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.9rem;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--panel) 95%, transparent);
+    border: 1px solid var(--line);
+    box-shadow: 0 18px 44px color-mix(in srgb, var(--bg) 72%, transparent);
+  }
+  .event-stack-lightbox-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--panel) 90%, transparent);
+    color: var(--text);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
+  .event-stack-lightbox-close:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .event-stack-lightbox img {
+    width: 100%;
+    max-height: min(82vh, 980px);
+    object-fit: contain;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 86%, #000 14%);
+  }
+  .event-stack-lightbox-caption {
+    margin: 0;
+    text-align: center;
+    color: var(--secondary-text);
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+  .event-stack-lightbox-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .event-stack.is-interactive .event-stack-photos:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 6px;
+    border-radius: 18px;
   }
   @media (max-width: 700px) {
     .event-card {
@@ -260,6 +708,34 @@ const eventPhotos = [
     }
     .event-gallery {
       grid-auto-columns: minmax(210px, 260px);
+    }
+    .event-stack-photos {
+      padding-right: 14px;
+      padding-bottom: 14px;
+    }
+    .event-photo {
+      inset: 0 14px 14px 0;
+      transform: translate(calc(var(--offset) * 8px), calc(var(--offset) * 6px))
+        rotate(calc(var(--offset) * -0.7deg));
+    }
+    .event-stack.is-interactive .event-photo[data-state='next'] {
+      transform: translate(8px, 7px) rotate(-0.9deg) scale(0.988);
+    }
+    .event-stack.is-interactive .event-photo[data-state='later'] {
+      transform: translate(14px, 12px) rotate(-1.4deg) scale(0.978);
+    }
+    .event-stack.is-interactive .event-photo[data-state='hidden'] {
+      transform: translate(18px, 14px) rotate(-1.8deg) scale(0.968);
+    }
+    .event-stack-lightbox {
+      width: 98vw;
+    }
+    .event-stack-lightbox-frame {
+      padding: 0.65rem;
+      border-radius: 14px;
+    }
+    .event-stack-lightbox img {
+      max-height: 74vh;
     }
   }
 </style>
