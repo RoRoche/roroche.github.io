@@ -140,7 +140,13 @@ test('light theme has no axe WCAG A/AA violations', async ({ page }) => {
 
 test('embedded talk slides have an accessible title', async ({ page }) => {
   await page.goto(sitePath('/talks/'));
-  await expect(page.locator('iframe')).toHaveAttribute('title', /slides/);
+  const slideEmbeds = page.locator('.slides-embed iframe');
+  const slidesCount = await slideEmbeds.count();
+
+  expect(slidesCount).toBeGreaterThan(0);
+  for (let index = 0; index < slidesCount; index += 1) {
+    await expect(slideEmbeds.nth(index)).toHaveAttribute('title', /slides/i);
+  }
 });
 
 test('public pages expose consistent SEO metadata', async ({ page }) => {
