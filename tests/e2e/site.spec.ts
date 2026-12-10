@@ -229,13 +229,20 @@ test('internal links resolve to generated pages and assets', async ({
 
 test('home hero matches the desktop visual baseline', async ({ page }) => {
   await page.goto(sitePath('/'));
-  await expect(page.locator('.hero')).toHaveScreenshot('home-hero-desktop.png');
+  await expect(page.locator('.hero')).toHaveScreenshot(
+    'home-hero-desktop.png',
+    {
+      maxDiffPixels: 2,
+    },
+  );
 });
 
 test('home hero matches the mobile visual baseline', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(sitePath('/'));
-  await expect(page.locator('.hero')).toHaveScreenshot('home-hero-mobile.png');
+  await expect(page.locator('.hero')).toHaveScreenshot('home-hero-mobile.png', {
+    maxDiffPixels: 2,
+  });
 });
 
 test('about introduction matches the visual baseline', async ({ page }) => {

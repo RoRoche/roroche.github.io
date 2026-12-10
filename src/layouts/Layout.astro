@@ -65,7 +65,7 @@ const nav = [
       !noindex &&
       process.env.INCLUDE_DRAFTS !== 'true' && <Analytics />}
   </head>
-  <body>
+  <body id="top">
     <a class="skip-link" href="#main">
       Skip to content
     </a>
@@ -150,6 +150,19 @@ const nav = [
         <span>Thoughtfully built with Astro.</span>
       </div>
     </footer>
+    <a class="back-to-top" href="#top" aria-label="Back to top">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m6 14 6-6 6 6" />
+      </svg>
+    </a>
     <script>
       import { initializeThemeToggle } from '../scripts/theme.mjs';
       initializeThemeToggle();
