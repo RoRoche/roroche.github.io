@@ -50,6 +50,42 @@ const eventMoments = [
     ],
   },
 ].sort((a, b) => a.date.localeCompare(b.date));
+
+const talks = [
+  {
+    title: 'Your Java tests deserve better than `assertEquals()` 🧪',
+    organizer: 'Lava JUG',
+    event: 'Community session',
+    date: '2026-12-10',
+    lead: 'A practical session on writing stronger Java tests with richer assertions and better feedback loops than plain equality checks.',
+    details:
+      'Talk delivered in French at Clermont-Ferrand for the Lava JUG community.',
+    officialUrl: 'https://www.lavajug.org/2026/12/10/du-java.html',
+    officialLabel: 'Official talk page (in French)',
+    officialLang: 'fr',
+    slidesUrl:
+      'https://noti.st/romain-rochegude/JWfqY8/your-java-tests-deserve-better-than-assertequals',
+    embedUrl: 'https://noti.st/romain-rochegude/JWfqY8/embed',
+    embedTitle: 'Your Java tests deserve better than assertEquals() — slides',
+  },
+  {
+    title: 'Your tests are lying to you.',
+    organizer: 'Clermont’ech',
+    event: 'API Hour #72',
+    date: '2026-06-16',
+    lead: 'A practical introduction to mutation testing: what happens when we deliberately change production code to find out whether our tests notice?',
+    details:
+      'The talk explores the gap between executing code and checking its behavior, and how mutation testing can make that gap visible.',
+    officialUrl:
+      'https://www.clermontech.org/talks/api-hour-72/romain-rochegude-mutation-testing-quand-vos-tests-sont-mis-a-lepreuve.html',
+    officialLabel: 'Official talk page (in French)',
+    officialLang: 'fr',
+    slidesUrl: 'https://noti.st/romain-rochegude/P4T8gB',
+    embedUrl: 'https://noti.st/romain-rochegude/P4T8gB/embed',
+    embedTitle:
+      'Your tests are lying to you: A practical introduction to mutation testing — slides',
+  },
+];
 ---
 
 <Layout title="Talks & Teaching">
@@ -66,114 +102,97 @@ const eventMoments = [
     </p>
   </section>
   <section class="container section">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">On stage</p>
-        <h2>Your Java tests deserve better than `assertEquals()` 🧪</h2>
-      </div>
-      <div class="event-card" role="group">
-        <span class="event-organizer">Lava JUG</span>
-        <strong>Your Java tests deserve better than `assertEquals()` 🧪</strong>
-        <time datetime="2026-12-10">10 December 2026</time>
-      </div>
-    </div>
-    <div class="two-columns">
-      <p class="lead">
-        A practical session on writing stronger Java tests with richer
-        assertions and better feedback loops than plain equality checks.
-      </p>
-      <div>
-        <p>
-          Talk delivered in French at Clermont-Ferrand for the Lava JUG
-          community.
-        </p>
-        <div class="actions">
-          <a
-            class="text-link"
-            href="https://www.lavajug.org/2026/12/10/du-java.html"
-            hreflang="fr"
-            target="_blank"
-            rel="noreferrer"
+    <p class="eyebrow">On stage</p>
+    <div class="talks-tabs-shell" data-talks-tabs>
+      <div class="talks-tabs" role="tablist" aria-label="Talks">
+        {talks.map((talk, index) => (
+          <button
+            type="button"
+            class="talk-tab"
+            id={`talk-tab-${index}`}
+            role="tab"
+            data-talk-tab={index}
+            aria-selected={index === 0 ? 'true' : 'false'}
+            aria-controls={`talk-panel-${index}`}
+            tabindex={index === 0 ? 0 : -1}
           >
-            Official talk page (in French) ↗
-          </a>
-          <a
-            class="text-link"
-            href="https://noti.st/romain-rochegude/JWfqY8/your-java-tests-deserve-better-than-assertequals"
-            target="_blank"
-            rel="noreferrer"
+            <span class="talk-tab-title">{talk.title}</span>
+            <span class="talk-tab-meta">
+              {talk.organizer} ·{' '}
+              {new Date(talk.date).toLocaleDateString('en-GB', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              })}
+            </span>
+          </button>
+        ))}
+      </div>
+      <div class="talks-panels">
+        {talks.map((talk, index) => (
+          <article
+            class={`talk-panel${index === 0 ? ' is-active' : ''}`}
+            id={`talk-panel-${index}`}
+            role="tabpanel"
+            aria-labelledby={`talk-tab-${index}`}
+            data-talk-panel={index}
+            hidden={index !== 0}
           >
-            View slides ↗
-          </a>
-        </div>
+            <div class="section-heading">
+              <div>
+                <h2>{talk.title}</h2>
+              </div>
+              <div class="event-card" role="group">
+                <span class="event-organizer">{talk.organizer}</span>
+                <strong>{talk.event}</strong>
+                <time datetime={talk.date}>
+                  {new Date(talk.date).toLocaleDateString('en-GB', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                  })}
+                </time>
+              </div>
+            </div>
+            <div class="two-columns">
+              <p class="lead">{talk.lead}</p>
+              <div>
+                <p>{talk.details}</p>
+                <div class="actions">
+                  <a
+                    class="text-link"
+                    href={talk.officialUrl}
+                    hreflang={talk.officialLang}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {talk.officialLabel} ↗
+                  </a>
+                  <a
+                    class="text-link"
+                    href={talk.slidesUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    View slides ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="slides-embed">
+              <iframe
+                src={talk.embedUrl}
+                title={talk.embedTitle}
+                width="960"
+                height="540"
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+              ></iframe>
+            </div>
+          </article>
+        ))}
       </div>
-    </div>
-    <div class="slides-embed">
-      <iframe
-        src="https://noti.st/romain-rochegude/JWfqY8/embed"
-        title="Your Java tests deserve better than assertEquals() — slides"
-        width="960"
-        height="540"
-        loading="lazy"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
-      ></iframe>
-    </div>
-  </section>
-  <section class="container section">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">On stage / Earlier talk</p>
-        <h2>Your tests are lying to you.</h2>
-      </div>
-      <div class="event-card" role="group">
-        <span class="event-organizer">Clermont’ech</span>
-        <strong>API Hour #72</strong>
-        <time datetime="2026-06-16">16 June 2026</time>
-      </div>
-    </div>
-    <div class="two-columns">
-      <p class="lead">
-        A practical introduction to mutation testing: what happens when we
-        deliberately change production code to find out whether our tests
-        notice?
-      </p>
-      <div>
-        <p>
-          The talk explores the gap between executing code and checking its
-          behavior, and how mutation testing can make that gap visible.
-        </p>
-        <div class="actions">
-          <a
-            class="text-link"
-            href="https://www.clermontech.org/talks/api-hour-72/romain-rochegude-mutation-testing-quand-vos-tests-sont-mis-a-lepreuve.html"
-            hreflang="fr"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Official talk page (in French) ↗
-          </a>
-          <a
-            class="text-link"
-            href="https://noti.st/romain-rochegude/P4T8gB"
-            target="_blank"
-            rel="noreferrer"
-          >
-            View slides ↗
-          </a>
-        </div>
-      </div>
-    </div>
-    <div class="slides-embed">
-      <iframe
-        src="https://noti.st/romain-rochegude/P4T8gB/embed"
-        title="Your tests are lying to you: A practical introduction to mutation testing — slides"
-        width="960"
-        height="540"
-        loading="lazy"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
-      ></iframe>
     </div>
   </section>
   <section class="container section">
@@ -345,6 +364,52 @@ const eventMoments = [
 </Layout>
 
 <script is:inline>
+  for (const container of document.querySelectorAll('[data-talks-tabs]')) {
+    const tabs = Array.from(container.querySelectorAll('[data-talk-tab]'));
+    const panels = Array.from(container.querySelectorAll('[data-talk-panel]'));
+
+    if (tabs.length < 2 || tabs.length !== panels.length) {
+      continue;
+    }
+
+    let activeIndex = 0;
+    const setActiveTalk = (nextIndex, { focusTab = false } = {}) => {
+      activeIndex = ((nextIndex % tabs.length) + tabs.length) % tabs.length;
+      tabs.forEach((tab, index) => {
+        const selected = index === activeIndex;
+        tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+        tab.setAttribute('tabindex', selected ? '0' : '-1');
+        if (selected && focusTab) {
+          tab.focus();
+        }
+      });
+      panels.forEach((panel, index) => {
+        const selected = index === activeIndex;
+        panel.hidden = !selected;
+        panel.classList.toggle('is-active', selected);
+      });
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => setActiveTalk(index));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          setActiveTalk(index + 1, { focusTab: true });
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          setActiveTalk(index - 1, { focusTab: true });
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          setActiveTalk(0, { focusTab: true });
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          setActiveTalk(tabs.length - 1, { focusTab: true });
+        }
+      });
+    });
+  }
+
   for (const stack of document.querySelectorAll('[data-photo-stack="true"]')) {
     const photos = Array.from(stack.querySelectorAll('.event-photo'));
     const photosContainer = stack.querySelector('.event-stack-photos');
@@ -503,6 +568,93 @@ const eventMoments = [
 </script>
 
 <style>
+  .talks-tabs-shell {
+    display: grid;
+    gap: 1rem;
+  }
+  .talks-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.6rem;
+  }
+  .talk-tab {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--panel) 90%, transparent);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    padding: 0.8rem 0.9rem;
+    display: grid;
+    gap: 0.28rem;
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      transform 180ms ease;
+  }
+  .talk-tab:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .talk-tab[aria-selected='true'] {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--panel) 78%, var(--accent) 22%);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  .talk-tab-title {
+    font-size: 0.95rem;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .talk-tab-meta {
+    font-size: 0.76rem;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  .talk-tab[aria-selected='true'] .talk-tab-meta {
+    color: var(--text);
+  }
+  .talk-panel {
+    display: grid;
+    gap: 1.2rem;
+    padding: clamp(1.05rem, 1.8vw, 1.4rem);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--panel) 95%, transparent),
+      color-mix(in srgb, var(--panel) 88%, var(--accent) 12%)
+    );
+    box-shadow: 0 18px 34px color-mix(in srgb, var(--bg) 72%, transparent);
+  }
+  .talk-panel[hidden],
+  .talk-panel:not(.is-active) {
+    display: none;
+  }
+  .talk-panel.is-active {
+    animation: talk-panel-fade-in 260ms ease both;
+  }
+  @keyframes talk-panel-fade-in {
+    from {
+      transform: translateY(8px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+  .talk-panel .section-heading {
+    margin-bottom: 0;
+  }
+  .talk-panel h2 {
+    font-size: clamp(1.8rem, 3.2vw, 3rem);
+  }
+  .talk-panel .slides-embed {
+    margin-top: 0.6rem;
+    border-radius: 16px;
+    overflow: hidden;
+  }
   .event-card {
     flex-shrink: 0;
     min-width: 240px;
@@ -718,6 +870,13 @@ const eventMoments = [
     border-radius: 18px;
   }
   @media (max-width: 700px) {
+    .talk-tab {
+      padding: 0.7rem 0.75rem;
+    }
+    .talk-panel {
+      border-radius: 18px;
+      gap: 1rem;
+    }
     .event-card {
       margin-top: 28px;
       min-width: 0;
