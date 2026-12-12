@@ -208,6 +208,7 @@ const talks = [
                       loading="lazy"
                       referrerpolicy="strict-origin-when-cross-origin"
                       allowfullscreen
+                      data-talk-slides-embed
                       data-fullscreen-target
                     ></iframe>
                   </div>
@@ -489,6 +490,45 @@ const talks = [
     });
 
     setActiveTalk(0);
+  }
+
+  const slidesEmbeds = Array.from(
+    document.querySelectorAll('[data-talk-slides-embed]'),
+  );
+  const refreshSlidesEmbedsForTheme = () => {
+    const siteTheme =
+      document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+
+    for (const iframe of slidesEmbeds) {
+      if (!(iframe instanceof HTMLIFrameElement)) {
+        continue;
+      }
+
+      const baseSrc = iframe.dataset.baseSrc ?? iframe.src;
+      iframe.dataset.baseSrc = baseSrc;
+      const nextSrc = new URL(baseSrc, window.location.href);
+      nextSrc.searchParams.set('siteTheme', siteTheme);
+      iframe.src = nextSrc.toString();
+    }
+  };
+
+  if (slidesEmbeds.length > 0) {
+    const rootObserver = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (
+          mutation.type === 'attributes' &&
+          mutation.attributeName === 'data-theme'
+        ) {
+          refreshSlidesEmbedsForTheme();
+          break;
+        }
+      }
+    });
+
+    rootObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
   }
 
   for (const button of document.querySelectorAll(
@@ -837,6 +877,16 @@ const talks = [
     border-radius: 16px;
     overflow: hidden;
   }
+  .slides-embed iframe {
+    display: block;
+    width: calc(100% + 18px);
+    height: 100%;
+    max-width: none;
+    margin-right: -18px;
+    border: 0;
+    background: color-mix(in srgb, var(--bg) 88%, #000 12%);
+    color-scheme: dark;
+  }
   .media-frame {
     position: relative;
     border-radius: 12px;
@@ -895,6 +945,7 @@ const talks = [
     width: 100%;
     height: 100%;
     border: 0;
+    display: block;
   }
   .talk-video-placeholder {
     margin: 0;
