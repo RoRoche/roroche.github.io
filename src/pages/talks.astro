@@ -67,6 +67,9 @@ const talks = [
       'https://noti.st/romain-rochegude/JWfqY8/your-java-tests-deserve-better-than-assertequals',
     embedUrl: 'https://noti.st/romain-rochegude/JWfqY8/embed',
     embedTitle: 'Your Java tests deserve better than assertEquals() — slides',
+    videoUrl: null,
+    videoTitle:
+      'Your Java tests deserve better than assertEquals() — talk recording',
   },
   {
     title: 'Your tests are lying to you.',
@@ -84,8 +87,11 @@ const talks = [
     embedUrl: 'https://noti.st/romain-rochegude/P4T8gB/embed',
     embedTitle:
       'Your tests are lying to you: A practical introduction to mutation testing — slides',
+    videoUrl: null,
+    videoTitle:
+      'Your tests are lying to you: A practical introduction to mutation testing — talk recording',
   },
-];
+].sort((a, b) => b.date.localeCompare(a.date));
 ---
 
 <Layout title="Talks & Teaching">
@@ -103,40 +109,42 @@ const talks = [
   </section>
   <section class="container section">
     <p class="eyebrow">On stage</p>
-    <div class="talks-tabs-shell" data-talks-tabs>
-      <div class="talks-tabs" role="tablist" aria-label="Talks">
+    <div class="talks-showcase" data-talks-timeline>
+      <div class="talks-timeline" role="tablist" aria-label="Talks timeline">
         {talks.map((talk, index) => (
           <button
             type="button"
-            class="talk-tab"
-            id={`talk-tab-${index}`}
+            class="talk-timeline-item"
+            id={`talk-timeline-item-${index}`}
             role="tab"
-            data-talk-tab={index}
+            data-talk-timeline-item={index}
             aria-selected={index === 0 ? 'true' : 'false'}
-            aria-controls={`talk-panel-${index}`}
+            aria-controls={`talk-detail-panel-${index}`}
             tabindex={index === 0 ? 0 : -1}
           >
-            <span class="talk-tab-title">{talk.title}</span>
-            <span class="talk-tab-meta">
-              {talk.organizer} ·{' '}
+            <span class="talk-timeline-dot" aria-hidden="true"></span>
+            <span class="talk-timeline-date">
               {new Date(talk.date).toLocaleDateString('en-GB', {
                 day: 'numeric',
                 month: 'short',
                 year: 'numeric',
               })}
             </span>
+            <span class="talk-timeline-title">{talk.title}</span>
+            <span class="talk-timeline-meta">
+              {talk.organizer} · {talk.event}
+            </span>
           </button>
         ))}
       </div>
-      <div class="talks-panels">
+      <div class="talks-detail-panels">
         {talks.map((talk, index) => (
           <article
-            class={`talk-panel${index === 0 ? ' is-active' : ''}`}
-            id={`talk-panel-${index}`}
+            class={`talk-detail-panel${index === 0 ? ' is-active' : ''}`}
+            id={`talk-detail-panel-${index}`}
             role="tabpanel"
-            aria-labelledby={`talk-tab-${index}`}
-            data-talk-panel={index}
-            hidden={index !== 0}
+            aria-labelledby={`talk-timeline-item-${index}`}
+            data-talk-detail-panel={index}
           >
             <div class="section-heading">
               <div>
@@ -179,16 +187,76 @@ const talks = [
                 </div>
               </div>
             </div>
-            <div class="slides-embed">
-              <iframe
-                src={talk.embedUrl}
-                title={talk.embedTitle}
-                width="960"
-                height="540"
-                loading="lazy"
-                referrerpolicy="strict-origin-when-cross-origin"
-                allowfullscreen
-              ></iframe>
+            <div class="talk-media-grid">
+              <section class="talk-media-card">
+                <h3>Slides</h3>
+                <div class="media-frame">
+                  <button
+                    type="button"
+                    class="media-fullscreen-btn"
+                    data-action="media-fullscreen"
+                    aria-label="Open slides in fullscreen"
+                  >
+                    ⤢
+                  </button>
+                  <div class="slides-embed">
+                    <iframe
+                      src={talk.embedUrl}
+                      title={talk.embedTitle}
+                      width="960"
+                      height="540"
+                      loading="lazy"
+                      referrerpolicy="strict-origin-when-cross-origin"
+                      allowfullscreen
+                      data-fullscreen-target
+                    ></iframe>
+                  </div>
+                </div>
+              </section>
+              <section class="talk-media-card">
+                <h3>Video recording</h3>
+                {talk.videoUrl ? (
+                  <div class="media-frame">
+                    <button
+                      type="button"
+                      class="media-fullscreen-btn"
+                      data-action="media-fullscreen"
+                      aria-label="Open video in fullscreen"
+                    >
+                      ⤢
+                    </button>
+                    <div class="talk-video-embed">
+                      <iframe
+                        src={talk.videoUrl}
+                        title={talk.videoTitle}
+                        loading="lazy"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen
+                        data-fullscreen-target
+                      ></iframe>
+                    </div>
+                  </div>
+                ) : (
+                  <div class="media-frame">
+                    <button
+                      type="button"
+                      class="media-fullscreen-btn"
+                      disabled
+                      aria-label="Video fullscreen unavailable until recording is published"
+                    >
+                      ⤢
+                    </button>
+                    <div class="talk-video-placeholder" role="status">
+                      <strong>Coming soon</strong>
+                      <p>
+                        The recording for this session will be embedded here
+                        once available on YouTube.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </section>
             </div>
           </article>
         ))}
@@ -364,14 +432,19 @@ const talks = [
 </Layout>
 
 <script is:inline>
-  for (const container of document.querySelectorAll('[data-talks-tabs]')) {
-    const tabs = Array.from(container.querySelectorAll('[data-talk-tab]'));
-    const panels = Array.from(container.querySelectorAll('[data-talk-panel]'));
+  for (const container of document.querySelectorAll('[data-talks-timeline]')) {
+    const tabs = Array.from(
+      container.querySelectorAll('[data-talk-timeline-item]'),
+    );
+    const panels = Array.from(
+      container.querySelectorAll('[data-talk-detail-panel]'),
+    );
 
     if (tabs.length < 2 || tabs.length !== panels.length) {
       continue;
     }
 
+    container.setAttribute('data-enhanced', 'true');
     let activeIndex = 0;
     const setActiveTalk = (nextIndex, { focusTab = false } = {}) => {
       activeIndex = ((nextIndex % tabs.length) + tabs.length) % tabs.length;
@@ -399,6 +472,12 @@ const talks = [
         } else if (event.key === 'ArrowLeft') {
           event.preventDefault();
           setActiveTalk(index - 1, { focusTab: true });
+        } else if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          setActiveTalk(index + 1, { focusTab: true });
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          setActiveTalk(index - 1, { focusTab: true });
         } else if (event.key === 'Home') {
           event.preventDefault();
           setActiveTalk(0, { focusTab: true });
@@ -407,6 +486,32 @@ const talks = [
           setActiveTalk(tabs.length - 1, { focusTab: true });
         }
       });
+    });
+
+    setActiveTalk(0);
+  }
+
+  for (const button of document.querySelectorAll(
+    '[data-action="media-fullscreen"]',
+  )) {
+    const mediaFrame = button.closest('.media-frame');
+    const fullscreenTarget = mediaFrame?.querySelector(
+      '[data-fullscreen-target]',
+    );
+
+    if (!mediaFrame || !fullscreenTarget || button.hasAttribute('disabled')) {
+      continue;
+    }
+
+    button.addEventListener('click', async () => {
+      if (document.fullscreenElement === mediaFrame) {
+        await document.exitFullscreen();
+        return;
+      }
+
+      if (typeof mediaFrame.requestFullscreen === 'function') {
+        await mediaFrame.requestFullscreen();
+      }
     });
   }
 
@@ -568,73 +673,129 @@ const talks = [
 </script>
 
 <style>
-  .talks-tabs-shell {
+  .talks-showcase {
+    --timeline-width: minmax(240px, 360px);
     display: grid;
-    gap: 1rem;
+    grid-template-columns: var(--timeline-width) minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 2rem);
+    align-items: start;
   }
-  .talks-tabs {
+  .talks-timeline {
+    --talk-timeline-padding: 1.25rem;
+    --talk-timeline-line-x: 0.45rem;
+    --talk-timeline-dot-size: 0.62rem;
+    position: sticky;
+    top: clamp(0.75rem, 2vh, 1.4rem);
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 0.6rem;
+    gap: 0.7rem;
+    padding-left: var(--talk-timeline-padding);
   }
-  .talk-tab {
-    border: 1px solid var(--line);
+  .talks-timeline::before {
+    content: '';
+    position: absolute;
+    left: var(--talk-timeline-line-x);
+    top: 0.6rem;
+    bottom: 0.6rem;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--accent) 80%, transparent),
+      color-mix(in srgb, var(--line) 75%, transparent)
+    );
+  }
+  .talk-timeline-item {
+    position: relative;
+    border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
     border-radius: 14px;
-    background: color-mix(in srgb, var(--panel) 90%, transparent);
+    background: color-mix(in srgb, var(--panel) 89%, transparent);
     color: var(--text);
     font: inherit;
     text-align: left;
     cursor: pointer;
-    padding: 0.8rem 0.9rem;
+    padding: 0.85rem 0.95rem 0.85rem 1rem;
     display: grid;
-    gap: 0.28rem;
+    gap: 0.22rem;
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+  .talk-timeline-dot {
+    position: absolute;
+    left: calc(
+      var(--talk-timeline-line-x) - var(--talk-timeline-padding) -
+        (var(--talk-timeline-dot-size) / 2)
+    );
+    top: 1rem;
+    width: var(--talk-timeline-dot-size);
+    height: var(--talk-timeline-dot-size);
+    border-radius: 999px;
+    border: 2px solid color-mix(in srgb, var(--line) 75%, transparent);
+    background: color-mix(in srgb, var(--panel) 80%, var(--bg) 20%);
     transition:
       border-color 180ms ease,
       background-color 180ms ease,
       transform 180ms ease;
   }
-  .talk-tab:hover {
+  .talk-timeline-item:hover {
     border-color: var(--accent);
     transform: translateY(-1px);
   }
-  .talk-tab[aria-selected='true'] {
+  .talk-timeline-item[aria-selected='true'] {
     border-color: var(--accent);
-    background: color-mix(in srgb, var(--panel) 78%, var(--accent) 22%);
-    box-shadow: inset 0 0 0 1px
-      color-mix(in srgb, var(--accent) 40%, transparent);
+    background: linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--panel) 80%, transparent),
+      color-mix(in srgb, var(--panel) 70%, var(--accent) 30%)
+    );
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent),
+      0 10px 24px color-mix(in srgb, var(--bg) 70%, transparent);
   }
-  .talk-tab-title {
-    font-size: 0.95rem;
+  .talk-timeline-item[aria-selected='true'] .talk-timeline-dot {
+    border-color: color-mix(in srgb, var(--accent) 80%, transparent);
+    background: var(--accent);
+    transform: scale(1.05);
+  }
+  .talk-timeline-date {
+    color: var(--accent);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .talk-timeline-title {
+    font-size: 0.96rem;
     line-height: 1.3;
-    color: var(--text);
+    text-wrap: pretty;
   }
-  .talk-tab-meta {
-    font-size: 0.76rem;
+  .talk-timeline-meta {
+    font-size: 0.77rem;
     color: var(--muted);
     letter-spacing: 0.02em;
   }
-  .talk-tab[aria-selected='true'] .talk-tab-meta {
+  .talk-timeline-item[aria-selected='true'] .talk-timeline-meta {
     color: var(--text);
   }
-  .talk-panel {
+  .talk-detail-panel {
     display: grid;
-    gap: 1.2rem;
-    padding: clamp(1.05rem, 1.8vw, 1.4rem);
+    gap: 1.3rem;
+    padding: clamp(1.05rem, 2vw, 1.45rem);
     border: 1px solid var(--line);
     border-radius: 22px;
     background: linear-gradient(
       140deg,
       color-mix(in srgb, var(--panel) 95%, transparent),
-      color-mix(in srgb, var(--panel) 88%, var(--accent) 12%)
+      color-mix(in srgb, var(--panel) 84%, var(--accent) 16%)
     );
     box-shadow: 0 18px 34px color-mix(in srgb, var(--bg) 72%, transparent);
   }
-  .talk-panel[hidden],
-  .talk-panel:not(.is-active) {
-    display: none;
-  }
-  .talk-panel.is-active {
+  .talk-detail-panel.is-active {
     animation: talk-panel-fade-in 260ms ease both;
+  }
+  [data-talks-timeline][data-enhanced='true']
+    .talk-detail-panel:not(.is-active) {
+    display: none;
   }
   @keyframes talk-panel-fade-in {
     from {
@@ -644,16 +805,125 @@ const talks = [
       transform: translateY(0);
     }
   }
-  .talk-panel .section-heading {
+  .talk-detail-panel .section-heading {
     margin-bottom: 0;
   }
-  .talk-panel h2 {
+  .talk-detail-panel h2 {
     font-size: clamp(1.8rem, 3.2vw, 3rem);
   }
-  .talk-panel .slides-embed {
-    margin-top: 0.6rem;
+  .talk-media-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .talk-media-card {
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+    border-radius: 16px;
+    padding: 0.9rem;
+    background: color-mix(in srgb, var(--panel) 90%, transparent);
+    overflow: hidden;
+  }
+  .talk-media-card h3 {
+    margin-top: 0;
+    margin-bottom: 0.55rem;
+    font-size: 0.86rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .slides-embed {
+    margin-top: 0;
     border-radius: 16px;
     overflow: hidden;
+  }
+  .media-frame {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .media-fullscreen-btn {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.55rem;
+    z-index: 3;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--line) 84%, transparent);
+    background: color-mix(in srgb, var(--panel) 84%, transparent);
+    color: var(--text);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
+  .media-fullscreen-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .media-fullscreen-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .media-frame:fullscreen {
+    display: grid;
+    place-content: center;
+    background: color-mix(in srgb, var(--bg) 88%, #000 12%);
+    padding: 1rem;
+  }
+  .media-frame:fullscreen .slides-embed,
+  .media-frame:fullscreen .talk-video-embed,
+  .media-frame:fullscreen .talk-video-placeholder {
+    width: min(96vw, 1600px);
+    height: min(90vh, 960px);
+    aspect-ratio: auto;
+    border-radius: 14px;
+  }
+  .media-frame:fullscreen .media-fullscreen-btn {
+    top: 0.85rem;
+    right: 0.85rem;
+  }
+  .talk-video-embed {
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+    aspect-ratio: 16 / 9;
+    background: color-mix(in srgb, var(--bg) 84%, #000 16%);
+  }
+  .talk-video-embed iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .talk-video-placeholder {
+    margin: 0;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px dashed color-mix(in srgb, var(--line) 80%, transparent);
+    aspect-ratio: 16 / 9;
+    display: grid;
+    place-content: center;
+    gap: 0.5rem;
+    padding: 1rem;
+    text-align: center;
+    background:
+      radial-gradient(
+        circle at 20% 20%,
+        color-mix(in srgb, var(--accent) 16%, transparent),
+        transparent 55%
+      ),
+      color-mix(in srgb, var(--panel) 86%, transparent);
+  }
+  .talk-video-placeholder strong {
+    font-size: 1rem;
+    letter-spacing: 0.03em;
+  }
+  .talk-video-placeholder p {
+    margin: 0;
+    color: var(--muted);
+    max-width: 32ch;
+    font-size: 0.84rem;
   }
   .event-card {
     flex-shrink: 0;
@@ -870,12 +1140,28 @@ const talks = [
     border-radius: 18px;
   }
   @media (max-width: 700px) {
-    .talk-tab {
-      padding: 0.7rem 0.75rem;
+    .talks-showcase {
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
     }
-    .talk-panel {
+    .talks-timeline {
+      --talk-timeline-padding: 1rem;
+      --talk-timeline-line-x: 0.32rem;
+      position: static;
+      padding-left: var(--talk-timeline-padding);
+    }
+    .talk-timeline-item {
+      padding: 0.7rem 0.75rem 0.7rem 0.82rem;
+    }
+    .talk-timeline-dot {
+      top: 0.86rem;
+    }
+    .talk-detail-panel {
       border-radius: 18px;
       gap: 1rem;
+    }
+    .talk-media-grid {
+      grid-template-columns: 1fr;
     }
     .event-card {
       margin-top: 28px;
