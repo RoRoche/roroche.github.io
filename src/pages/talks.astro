@@ -92,6 +92,12 @@ const talks = [
       'Your tests are lying to you: A practical introduction to mutation testing — talk recording',
   },
 ].sort((a, b) => b.date.localeCompare(a.date));
+
+const sessionizeEmbedScriptUrlLight =
+  'https://sessionize.com/api/speaker/sessions/3vyqj2xx4l/0x0x3fb393x';
+const sessionizeEmbedScriptUrlDark =
+  'https://sessionize.com/api/speaker/sessions/3vyqj2xx4l/1x1x3fb393x';
+const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
 ---
 
 <Layout title="Talks & Teaching">
@@ -106,6 +112,52 @@ const talks = [
       Conversations, practical demonstrations and classroom sessions that
       connect engineering ideas to everyday work.
     </p>
+  </section>
+  <section class="container section">
+    <p class="eyebrow">Speaker profile</p>
+    <div class="speaker-profile-card">
+      <div class="speaker-profile-head">
+        <div>
+          <h2>Sessionize speaker profile</h2>
+          <p>
+            Talks catalog, event history and submitted sessions in one place.
+          </p>
+        </div>
+        <a
+          class="text-link"
+          href={sessionizeProfileUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open full profile ↗
+        </a>
+      </div>
+      <div class="speaker-profile-embed">
+        <div class="speaker-profile-theme speaker-profile-theme-dark">
+          <script
+            type="text/javascript"
+            src={sessionizeEmbedScriptUrlDark}
+          ></script>
+        </div>
+        <div class="speaker-profile-theme speaker-profile-theme-light">
+          <script
+            type="text/javascript"
+            src={sessionizeEmbedScriptUrlLight}
+          ></script>
+        </div>
+        <p class="speaker-profile-empty-note" data-sessionize-empty-note hidden>
+          No session is currently planned for me.
+        </p>
+        <noscript>
+          <div class="speaker-profile-placeholder" role="status">
+            <strong>JavaScript required</strong>
+            <p>
+              Enable JavaScript to display the Sessionize speaker profile embed.
+            </p>
+          </div>
+        </noscript>
+      </div>
+    </div>
   </section>
   <section class="container section">
     <p class="eyebrow">On stage</p>
@@ -504,6 +556,41 @@ const talks = [
   const slidesEmbeds = Array.from(
     document.querySelectorAll('[data-talk-slides-embed]'),
   );
+  const sessionizeEmbedRoot = document.querySelector('.speaker-profile-embed');
+  const refreshSessionizeEmptyState = (attempt = 0) => {
+    if (!(sessionizeEmbedRoot instanceof HTMLElement)) {
+      return;
+    }
+
+    const hasSessionItems = sessionizeEmbedRoot.querySelector('.sz-item');
+    const emptyNote = sessionizeEmbedRoot.querySelector(
+      '[data-sessionize-empty-note]',
+    );
+
+    if (hasSessionItems) {
+      sessionizeEmbedRoot.classList.remove('is-empty');
+      if (emptyNote instanceof HTMLElement) {
+        emptyNote.hidden = true;
+      }
+      return;
+    }
+
+    const hasSessionizeMarkup = sessionizeEmbedRoot.querySelector(
+      '.sz-root, .sessionize-wrapper',
+    );
+
+    if (!hasSessionizeMarkup && attempt < 8) {
+      window.setTimeout(() => refreshSessionizeEmptyState(attempt + 1), 250);
+      return;
+    }
+
+    if (hasSessionizeMarkup) {
+      sessionizeEmbedRoot.classList.add('is-empty');
+      if (emptyNote instanceof HTMLElement) {
+        emptyNote.hidden = false;
+      }
+    }
+  };
   const refreshSlidesEmbedsForTheme = () => {
     const siteTheme =
       document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
@@ -520,6 +607,9 @@ const talks = [
       iframe.src = nextSrc.toString();
     }
   };
+
+  refreshSlidesEmbedsForTheme();
+  refreshSessionizeEmptyState();
 
   if (slidesEmbeds.length > 0) {
     const rootObserver = new MutationObserver((mutations) => {
@@ -722,6 +812,82 @@ const talks = [
 </script>
 
 <style>
+  .speaker-profile-card {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1rem, 2vw, 1.4rem);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--panel) 95%, transparent),
+      color-mix(in srgb, var(--panel) 82%, var(--accent) 18%)
+    );
+    box-shadow: 0 16px 30px color-mix(in srgb, var(--bg) 75%, transparent);
+  }
+  .speaker-profile-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .speaker-profile-head h2 {
+    margin-bottom: 0.3rem;
+    font-size: clamp(1.4rem, 2.4vw, 2rem);
+  }
+  .speaker-profile-head p {
+    margin: 0;
+    color: var(--secondary-text);
+    max-width: 62ch;
+  }
+  .speaker-profile-embed {
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+    overflow: hidden;
+    background: color-mix(in srgb, var(--panel) 90%, transparent);
+  }
+  .speaker-profile-theme-light {
+    display: none;
+  }
+  [data-theme='light'] .speaker-profile-theme-dark {
+    display: none;
+  }
+  [data-theme='light'] .speaker-profile-theme-light {
+    display: block;
+  }
+  .speaker-profile-empty-note {
+    margin: 0;
+    padding: 0.8rem 1rem 1rem;
+    color: var(--secondary-text);
+    border-top: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  }
+  .speaker-profile-embed.is-empty {
+    background: color-mix(in srgb, var(--panel) 93%, transparent);
+  }
+  .speaker-profile-placeholder {
+    min-height: 620px;
+    display: grid;
+    place-content: center;
+    gap: 0.6rem;
+    padding: 1.2rem;
+    text-align: center;
+    color: var(--secondary-text);
+    background:
+      radial-gradient(
+        circle at 20% 20%,
+        color-mix(in srgb, var(--accent) 16%, transparent),
+        transparent 60%
+      ),
+      color-mix(in srgb, var(--panel) 90%, transparent);
+  }
+  .speaker-profile-placeholder strong {
+    color: var(--text);
+    font-size: 1.05rem;
+  }
+  .speaker-profile-placeholder p {
+    margin: 0;
+    max-width: 46ch;
+  }
   .talks-showcase {
     --timeline-width: minmax(240px, 360px);
     display: grid;
@@ -1209,6 +1375,12 @@ const talks = [
     border-radius: 18px;
   }
   @media (max-width: 700px) {
+    .speaker-profile-head {
+      display: grid;
+    }
+    .speaker-profile-placeholder {
+      min-height: 540px;
+    }
     .talks-showcase {
       grid-template-columns: 1fr;
       gap: 0.9rem;
