@@ -21,6 +21,7 @@
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
     "lint:prose": "node scripts/lint-prose.mjs",
+    "lint:links:warn": "docker run --rm -v \"$PWD\":/input lycheeverse/lychee --root-dir /input/public --no-progress --max-concurrency 4 --max-retries 2 --retry-wait-time 2 --exclude 'https://www.linkedin.com/sharing/share-offsite/.*' /input/README.md '/input/src/content/articles/**/*.md' /input/src/pages/talks.astro || true",
     "lint:css": "stylelint \"src/styles/**/*.css\" --max-warnings 0",
     "lint:html": "html-validate \"dist/**/*.html\"",
     "lint:dead-code": "knip",
