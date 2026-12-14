@@ -849,10 +849,10 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
   .speaker-profile-theme-light {
     display: none;
   }
-  [data-theme='light'] .speaker-profile-theme-dark {
+  :global([data-theme='light']) .speaker-profile-theme-dark {
     display: none;
   }
-  [data-theme='light'] .speaker-profile-theme-light {
+  :global([data-theme='light']) .speaker-profile-theme-light {
     display: block;
   }
   .speaker-profile-empty-note {
