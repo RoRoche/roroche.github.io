@@ -8,6 +8,7 @@ Deliver **reliable, tested, CI-compliant** changes for this static Astro site, w
 
 - Make **surgical** changes and avoid out-of-scope edits.
 - Follow existing patterns (Astro, CSS, Playwright tests, npm scripts).
+- Always format edited files with **Prettier** before finishing (`npm run format` or `npm run format:check`).
 - Do not break no-JavaScript user flows (links, navigation, essential content).
 - If expected behavior is unclear, propose a clear option, then implement.
 - For added/updated unit tests, use **Arrange / Act / Assert** structure.
