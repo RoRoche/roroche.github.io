@@ -365,130 +365,166 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
         </p>
       </div>
     </div>
-    <div class="event-gallery">
-      {eventMoments.map((event) => (
-        <article
-          class="event-stack"
-          data-photo-stack={event.photos.length > 1 ? 'true' : undefined}
-          data-photo-count={event.photos.length}
-          data-event-name={event.title}
-          style="--active-index: 0;"
-        >
-          <div
-            class="event-stack-photos"
-            tabindex={event.photos.length > 1 ? 0 : undefined}
-            role={event.photos.length > 1 ? 'group' : undefined}
-            aria-label={
-              event.photos.length > 1
-                ? `Photo stack for ${event.title}`
-                : undefined
-            }
+    <div class="event-gallery-shell" data-event-gallery>
+      <div class="event-gallery" data-event-gallery-track>
+        {eventMoments.map((event) => (
+          <article
+            class="event-stack"
+            data-photo-stack={event.photos.length > 1 ? 'true' : undefined}
+            data-photo-count={event.photos.length}
+            data-event-name={event.title}
+            style="--active-index: 0;"
           >
-            {event.photos.map((photo, index) => (
-              <figure
-                class="event-photo"
-                style={`--offset: ${index};`}
-                data-photo-index={index}
-              >
-                <Image
-                  src={photo.image}
-                  alt={photo.alt}
-                  widths={[420, 640, 900]}
-                  sizes="(max-width: 700px) 100vw, (max-width: 1100px) 70vw, 560px"
-                  format="webp"
-                  loading="lazy"
-                />
-              </figure>
-            ))}
-          </div>
-          {event.photos.length > 1 && (
-            <div class="event-stack-controls">
-              <button
-                type="button"
-                class="event-stack-nav"
-                data-direction="prev"
-                aria-label={`Previous photo from ${event.title}`}
-              >
-                ←
-              </button>
-              <p class="event-stack-status" aria-live="polite">
-                <span data-current-index>1</span> / {event.photos.length}
-              </p>
-              <button
-                type="button"
-                class="event-stack-nav"
-                data-direction="next"
-                aria-label={`Next photo from ${event.title}`}
-              >
-                →
-              </button>
-              <button
-                type="button"
-                class="event-stack-nav"
-                data-action="fullscreen"
-                aria-label={`Open ${event.title} photos in fullscreen`}
-              >
-                ⤢
-              </button>
+            <div
+              class="event-stack-photos"
+              tabindex={event.photos.length > 1 ? 0 : undefined}
+              role={event.photos.length > 1 ? 'group' : undefined}
+              aria-label={
+                event.photos.length > 1
+                  ? `Photo stack for ${event.title}`
+                  : undefined
+              }
+            >
+              {event.photos.map((photo, index) => (
+                <figure
+                  class="event-photo"
+                  style={`--offset: ${index};`}
+                  data-photo-index={index}
+                >
+                  <Image
+                    src={photo.image}
+                    alt={photo.alt}
+                    widths={[420, 640, 900]}
+                    sizes="(max-width: 700px) 100vw, (max-width: 1100px) 70vw, 560px"
+                    format="webp"
+                    loading="lazy"
+                  />
+                </figure>
+              ))}
             </div>
-          )}
-          <p class="event-stack-caption">
-            <strong>{event.title}</strong> — {event.location} ·{' '}
-            <time datetime={event.date}>
-              {new Date(event.date).toLocaleDateString('en-GB', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              })}
-            </time>
-          </p>
-          {event.photos.length > 1 && (
-            <dialog class="event-stack-lightbox" data-lightbox>
-              <div class="event-stack-lightbox-frame">
+            {event.photos.length > 1 && (
+              <div class="event-stack-controls">
                 <button
                   type="button"
-                  class="event-stack-lightbox-close"
-                  data-action="close-lightbox"
-                  aria-label={`Close ${event.title} fullscreen view`}
+                  class="event-stack-nav"
+                  data-direction="prev"
+                  aria-label={`Previous photo from ${event.title}`}
                 >
-                  ×
+                  ←
                 </button>
-                <img
-                  data-lightbox-image
-                  src={event.photos[0].image.src}
-                  alt={event.photos[0].alt}
-                  loading="lazy"
-                />
-                <p
-                  class="event-stack-lightbox-caption"
-                  data-lightbox-caption
-                ></p>
-                <div class="event-stack-lightbox-controls">
-                  <button
-                    type="button"
-                    class="event-stack-nav"
-                    data-action="lightbox-prev"
-                    aria-label={`Previous fullscreen photo from ${event.title}`}
-                  >
-                    ←
-                  </button>
-                  <p class="event-stack-status">
-                    <span data-lightbox-index>1</span> / {event.photos.length}
-                  </p>
-                  <button
-                    type="button"
-                    class="event-stack-nav"
-                    data-action="lightbox-next"
-                    aria-label={`Next fullscreen photo from ${event.title}`}
-                  >
-                    →
-                  </button>
-                </div>
+                <p class="event-stack-status" aria-live="polite">
+                  <span data-current-index>1</span> / {event.photos.length}
+                </p>
+                <button
+                  type="button"
+                  class="event-stack-nav"
+                  data-direction="next"
+                  aria-label={`Next photo from ${event.title}`}
+                >
+                  →
+                </button>
+                <button
+                  type="button"
+                  class="event-stack-nav"
+                  data-action="fullscreen"
+                  aria-label={`Open ${event.title} photos in fullscreen`}
+                >
+                  ⤢
+                </button>
               </div>
-            </dialog>
-          )}
-        </article>
-      ))}
+            )}
+            <p class="event-stack-caption">
+              <strong>{event.title}</strong> — {event.location} ·{' '}
+              <time datetime={event.date}>
+                {new Date(event.date).toLocaleDateString('en-GB', {
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </time>
+            </p>
+            {event.photos.length > 1 && (
+              <dialog class="event-stack-lightbox" data-lightbox>
+                <div class="event-stack-lightbox-frame">
+                  <button
+                    type="button"
+                    class="event-stack-lightbox-close"
+                    data-action="close-lightbox"
+                    aria-label={`Close ${event.title} fullscreen view`}
+                  >
+                    ×
+                  </button>
+                  <img
+                    data-lightbox-image
+                    src={event.photos[0].image.src}
+                    alt={event.photos[0].alt}
+                    loading="lazy"
+                  />
+                  <p
+                    class="event-stack-lightbox-caption"
+                    data-lightbox-caption
+                  ></p>
+                  <div class="event-stack-lightbox-controls">
+                    <button
+                      type="button"
+                      class="event-stack-nav"
+                      data-action="lightbox-prev"
+                      aria-label={`Previous fullscreen photo from ${event.title}`}
+                    >
+                      ←
+                    </button>
+                    <p class="event-stack-status">
+                      <span data-lightbox-index>1</span> / {event.photos.length}
+                    </p>
+                    <button
+                      type="button"
+                      class="event-stack-nav"
+                      data-action="lightbox-next"
+                      aria-label={`Next fullscreen photo from ${event.title}`}
+                    >
+                      →
+                    </button>
+                  </div>
+                </div>
+              </dialog>
+            )}
+          </article>
+        ))}
+      </div>
+      {eventMoments.length > 1 && (
+        <div class="event-gallery-controls" data-event-gallery-controls hidden>
+          <button
+            type="button"
+            class="event-gallery-nav"
+            data-event-gallery-direction="prev"
+            aria-label="Previous event"
+          >
+            ←
+          </button>
+          <p class="event-gallery-status" aria-live="polite">
+            <span data-event-gallery-current>1</span> / {eventMoments.length}
+          </p>
+          <button
+            type="button"
+            class="event-gallery-nav"
+            data-event-gallery-direction="next"
+            aria-label="Next event"
+          >
+            →
+          </button>
+          <div class="event-gallery-dots">
+            {eventMoments.map((event, index) => (
+              <button
+                type="button"
+                class="event-gallery-dot"
+                data-event-gallery-dot={index}
+                aria-label={`Go to event ${index + 1}: ${event.title}`}
+                aria-current={index === 0 ? 'true' : 'false'}
+              ></button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   </section>
 </Layout>
@@ -652,6 +688,109 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
         await mediaFrame.requestFullscreen();
       }
     });
+  }
+
+  for (const shell of document.querySelectorAll('[data-event-gallery]')) {
+    const track = shell.querySelector('[data-event-gallery-track]');
+    const cards = Array.from(shell.querySelectorAll('.event-stack'));
+    const controls = shell.querySelector('[data-event-gallery-controls]');
+    const previousButton = shell.querySelector(
+      '[data-event-gallery-direction="prev"]',
+    );
+    const nextButton = shell.querySelector(
+      '[data-event-gallery-direction="next"]',
+    );
+    const currentLabel = shell.querySelector('[data-event-gallery-current]');
+    const dots = Array.from(shell.querySelectorAll('[data-event-gallery-dot]'));
+
+    if (
+      !(track instanceof HTMLElement) ||
+      cards.length < 2 ||
+      !(controls instanceof HTMLElement) ||
+      !(previousButton instanceof HTMLElement) ||
+      !(nextButton instanceof HTMLElement) ||
+      !(currentLabel instanceof HTMLElement) ||
+      dots.length !== cards.length
+    ) {
+      continue;
+    }
+
+    shell.setAttribute('data-enhanced', 'true');
+    controls.hidden = false;
+    let activeIndex = 0;
+    let isTicking = false;
+
+    const updateUi = () => {
+      currentLabel.textContent = String(activeIndex + 1);
+      dots.forEach((dot, index) => {
+        dot.setAttribute(
+          'aria-current',
+          index === activeIndex ? 'true' : 'false',
+        );
+      });
+    };
+
+    const scrollToCard = (nextIndex) => {
+      activeIndex = ((nextIndex % cards.length) + cards.length) % cards.length;
+      const card = cards[activeIndex];
+      if (!(card instanceof HTMLElement)) {
+        return;
+      }
+
+      track.scrollTo({
+        left: card.offsetLeft - track.offsetLeft,
+        behavior: 'smooth',
+      });
+      updateUi();
+    };
+
+    const syncIndexFromScroll = () => {
+      isTicking = false;
+      let closestIndex = 0;
+      let closestDistance = Number.POSITIVE_INFINITY;
+      cards.forEach((card, index) => {
+        if (!(card instanceof HTMLElement)) {
+          return;
+        }
+
+        const distance = Math.abs(
+          track.scrollLeft - (card.offsetLeft - track.offsetLeft),
+        );
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          closestIndex = index;
+        }
+      });
+
+      if (closestIndex !== activeIndex) {
+        activeIndex = closestIndex;
+        updateUi();
+      }
+    };
+
+    previousButton.addEventListener('click', () =>
+      scrollToCard(activeIndex - 1),
+    );
+    nextButton.addEventListener('click', () => scrollToCard(activeIndex + 1));
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => scrollToCard(index));
+    });
+
+    track.addEventListener(
+      'scroll',
+      () => {
+        if (isTicking) {
+          return;
+        }
+
+        isTicking = true;
+        window.requestAnimationFrame(syncIndexFromScroll);
+      },
+      { passive: true },
+    );
+    window.addEventListener('resize', () => scrollToCard(activeIndex));
+
+    updateUi();
   }
 
   for (const stack of document.querySelectorAll('[data-photo-stack="true"]')) {
@@ -1187,6 +1326,10 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
     color: var(--accent);
     font-size: 1rem;
   }
+  .event-gallery-shell {
+    display: grid;
+    gap: 0.75rem;
+  }
   .event-gallery {
     display: grid;
     grid-auto-flow: column;
@@ -1196,6 +1339,54 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
     padding: 6px 6px 12px;
     scroll-snap-type: x mandatory;
     scrollbar-width: thin;
+  }
+  .event-gallery-controls {
+    display: none;
+  }
+  .event-gallery-nav {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--panel) 90%, transparent);
+    color: var(--text);
+    font: inherit;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+  }
+  .event-gallery-nav:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .event-gallery-status {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.76rem;
+    min-width: 2.8rem;
+    text-align: center;
+  }
+  .event-gallery-dots {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .event-gallery-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--line) 75%, transparent);
+    padding: 0;
+    cursor: pointer;
+    transition:
+      background-color 200ms ease,
+      transform 200ms ease;
+  }
+  .event-gallery-dot[aria-current='true'] {
+    background: var(--accent);
+    transform: scale(1.2);
   }
   .event-stack {
     margin: 0;
@@ -1409,7 +1600,20 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
       min-width: 0;
     }
     .event-gallery {
-      grid-auto-columns: minmax(210px, 260px);
+      grid-auto-columns: minmax(100%, 100%);
+      gap: 14px;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .event-gallery::-webkit-scrollbar {
+      display: none;
+    }
+    [data-event-gallery][data-enhanced='true'] .event-gallery-controls {
+      display: grid;
+      grid-template-columns: auto auto auto 1fr;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 0.3rem;
     }
     .event-stack-photos {
       padding-right: 14px;
