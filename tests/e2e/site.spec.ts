@@ -283,6 +283,40 @@ test('home hero matches the desktop visual baseline', async ({ page }) => {
   );
 });
 
+test('homepage articles switch to horizontal gallery on reduced screens', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 980, height: 900 });
+  await page.goto(sitePath('/'));
+
+  const controls = page.locator('[data-article-controls]').first();
+  const dots = page.locator('.article-gallery-dot');
+  const track = page.locator('[data-article-track]').first();
+  const progress = page.locator('[data-article-progress]').first();
+  const cards = track.locator('.article-card');
+  const count = await cards.count();
+
+  expect(
+    await track.evaluate((node) =>
+      getComputedStyle(node).gridAutoFlow.includes('column'),
+    ),
+  ).toBeTruthy();
+  expect(count).toBeGreaterThan(0);
+
+  if (count > 1) {
+    await expect(controls).toBeVisible();
+    await expect(dots).toHaveCount(count);
+    await expect(progress).toHaveText(`1 / ${count}`);
+    await dots
+      .nth(count - 1)
+      .first()
+      .click();
+    await expect(progress).toHaveText(`${count} / ${count}`);
+  } else {
+    await expect(controls).toBeHidden();
+  }
+});
+
 test('home hero matches the mobile visual baseline', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(sitePath('/'));
@@ -296,4 +330,77 @@ test('about introduction matches the visual baseline', async ({ page }) => {
   await expect(page.locator('.about-intro')).toHaveScreenshot(
     'about-intro-desktop.png',
   );
+});
+
+test('articles keep desktop card grid on wide screens', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(sitePath('/articles/'));
+
+  await expect(page.locator('[data-article-controls]')).toBeHidden();
+  const cards = page.locator('[data-article-track] .article-card');
+  expect(await cards.count()).toBeGreaterThan(0);
+  await expect(cards.first()).toBeVisible();
+});
+
+test('articles use horizontal gallery with pagination on reduced screens', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 980, height: 900 });
+  await page.goto(sitePath('/articles/'));
+
+  const controls = page.locator('[data-article-controls]');
+  const track = page.locator('[data-article-track]');
+  const cards = track.locator('.article-card');
+  const dots = page.locator('.article-gallery-dot');
+  const progress = page.locator('[data-article-progress]');
+  const count = await cards.count();
+
+  expect(
+    await track.evaluate((node) =>
+      getComputedStyle(node).gridAutoFlow.includes('column'),
+    ),
+  ).toBeTruthy();
+  expect(count).toBeGreaterThan(0);
+
+  if (count > 1) {
+    await expect(controls).toBeVisible();
+    await expect(dots).toHaveCount(count);
+    await expect(progress).toHaveText(`1 / ${count}`);
+    await dots.nth(1).click();
+    await expect(progress).toHaveText(`2 / ${count}`);
+    await dots.nth(count - 1).click();
+    await expect(progress).toHaveText(`${count} / ${count}`);
+  } else {
+    await expect(controls).toBeHidden();
+    await expect(dots).toHaveCount(0);
+  }
+  await expect(track).toHaveCSS('overflow-x', 'auto');
+});
+
+test('articles keep horizontal gallery on mobile screens', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(sitePath('/articles/'));
+
+  const track = page.locator('[data-article-track]').first();
+  const count = await track.locator('.article-card').count();
+  const controls = page.locator('[data-article-controls]').first();
+  const dots = page.locator('.article-gallery-dot');
+
+  expect(
+    await track.evaluate((node) =>
+      getComputedStyle(node).gridAutoFlow.includes('column'),
+    ),
+  ).toBeTruthy();
+  expect(count).toBeGreaterThan(0);
+
+  if (count > 1) {
+    await expect(controls).toBeVisible();
+    await expect(dots).toHaveCount(count);
+    await expect(page.locator('[data-article-progress]').first()).toHaveText(
+      `1 / ${count}`,
+    );
+  } else {
+    await expect(controls).toBeHidden();
+    await expect(dots).toHaveCount(0);
+  }
 });

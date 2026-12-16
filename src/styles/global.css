@@ -683,6 +683,9 @@ h3 {
   align-items: center;
   gap: 12px;
 }
+.article-gallery-controls[hidden] {
+  display: none;
+}
 .article-gallery-progress {
   margin: 0;
   font-size: 0.62rem;
