@@ -21,6 +21,18 @@ Use a local articles checkout without a network request:
 npm run sync:articles -- ../articles
 ```
 
+Use local demo articles (generated lorem-ipsum-like examples) to iterate quickly on layout without waiting for CI or external repositories:
+
+```sh
+npm run dev:demo
+```
+
+Or just refresh generated demo content once:
+
+```sh
+npm run sync:articles:demo
+```
+
 Content is generated explicitly before a build, rather than fetched by the browser. `npm run build` also works without imported articles and displays an honest empty state. Generated articles and assets are ignored by Git.
 
 ```sh

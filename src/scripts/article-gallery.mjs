@@ -1,4 +1,4 @@
-const MOBILE_GALLERY_QUERY = '(max-width: 900px)';
+const MOBILE_GALLERY_QUERY = '(max-width: 1100px)';
 
 function getActiveIndex(track, cards) {
   const left = track.scrollLeft;

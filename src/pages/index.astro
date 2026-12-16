@@ -118,10 +118,18 @@ const bookmarks = await getHomepageBookmarks();
       </a>
     </div>
     {articles.length ? (
-      <div class="article-grid">
-        {articles.map((article) => (
-          <ArticleCard article={article} />
-        ))}
+      <div class="article-gallery" data-article-gallery>
+        <div class="article-grid" data-article-track>
+          {articles.map((article) => (
+            <ArticleCard article={article} />
+          ))}
+        </div>
+        <div class="article-gallery-controls" data-article-controls hidden>
+          <p class="article-gallery-progress" data-article-progress>
+            1 / 1
+          </p>
+          <div class="article-gallery-dots" data-article-dots></div>
+        </div>
       </div>
     ) : (
       <EmptyArticles />
@@ -204,3 +212,7 @@ const bookmarks = await getHomepageBookmarks();
     </div>
   </section>
 </Layout>
+<script>
+  import { initializeArticleGallery } from '../scripts/article-gallery.mjs';
+  initializeArticleGallery();
+</script>
