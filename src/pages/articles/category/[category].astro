@@ -26,6 +26,7 @@ const filtered = articles.filter(
     </p>
   </section>
   <section class="container section library">
+    <h2 class="sr-only">Browse {labels[category!]} articles</h2>
     <nav class="filters" aria-label="Filter articles by topic">
       <a href={href('articles/')}>
         All articles <span>{articles.length}</span>

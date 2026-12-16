@@ -40,6 +40,7 @@ const articles = await getArticles();
     </div>
   </section>
   <section class="container section library">
+    <h2 class="sr-only">Browse all published articles</h2>
     <nav class="filters" aria-label="Filter articles by topic">
       <a aria-current="page" href={href('articles/')}>
         All articles <span>{articles.length}</span>
