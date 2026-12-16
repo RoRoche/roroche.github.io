@@ -155,7 +155,7 @@ export async function syncArticles(
           fit: 'cover',
           withoutEnlargement: true,
         })
-        .webp({ quality: 80 })
+        .webp({ quality: 72 })
         .toFile(join(covers, `${post.slug}.webp`));
     }
   }

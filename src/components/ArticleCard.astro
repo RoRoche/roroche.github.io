@@ -5,8 +5,9 @@ import { labels } from '../data/site';
 interface Props {
   article: CollectionEntry<'articles'>;
   priority?: boolean;
+  eager?: boolean;
 }
-const { article, priority = false } = Astro.props;
+const { article, priority = false, eager = false } = Astro.props;
 ---
 
 <article class="article-card">
@@ -21,8 +22,8 @@ const { article, priority = false } = Astro.props;
       alt=""
       width="1200"
       height="630"
-      loading={priority ? 'eager' : 'lazy'}
-      fetchpriority={priority ? 'high' : undefined}
+      loading={priority || eager ? 'eager' : 'lazy'}
+      fetchpriority={priority || eager ? 'high' : undefined}
     />
   </a>
   <div class="article-meta">

@@ -44,8 +44,8 @@ const filtered = articles.filter(
     </nav>
     {filtered.length ? (
       <div class="article-grid">
-        {filtered.map((article) => (
-          <ArticleCard article={article} />
+        {filtered.map((article, index) => (
+          <ArticleCard article={article} eager={index < 3} />
         ))}
       </div>
     ) : (

@@ -56,7 +56,11 @@ const articles = await getArticles();
     {articles.length ? (
       <div class="article-grid">
         {articles.map((article, index) => (
-          <ArticleCard article={article} priority={index === 0} />
+          <ArticleCard
+            article={article}
+            priority={index === 0}
+            eager={index < 3}
+          />
         ))}
       </div>
     ) : (
