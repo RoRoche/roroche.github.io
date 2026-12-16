@@ -54,17 +54,29 @@ const articles = await getArticles();
       ))}
     </nav>
     {articles.length ? (
-      <div class="article-grid">
-        {articles.map((article, index) => (
-          <ArticleCard
-            article={article}
-            priority={index === 0}
-            eager={index < 3}
-          />
-        ))}
+      <div class="article-gallery" data-article-gallery>
+        <div class="article-grid" data-article-track>
+          {articles.map((article, index) => (
+            <ArticleCard
+              article={article}
+              priority={index === 0}
+              eager={index < 3}
+            />
+          ))}
+        </div>
+        <div class="article-gallery-controls" data-article-controls hidden>
+          <p class="article-gallery-progress" data-article-progress>
+            1 / 1
+          </p>
+          <div class="article-gallery-dots" data-article-dots></div>
+        </div>
       </div>
     ) : (
       <EmptyArticles />
     )}
   </section>
 </Layout>
+<script>
+  import { initializeArticleGallery } from '../../scripts/article-gallery.mjs';
+  initializeArticleGallery();
+</script>

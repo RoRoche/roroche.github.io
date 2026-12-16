@@ -43,10 +43,18 @@ const filtered = articles.filter(
       ))}
     </nav>
     {filtered.length ? (
-      <div class="article-grid">
-        {filtered.map((article, index) => (
-          <ArticleCard article={article} eager={index < 3} />
-        ))}
+      <div class="article-gallery" data-article-gallery>
+        <div class="article-grid" data-article-track>
+          {filtered.map((article, index) => (
+            <ArticleCard article={article} eager={index < 3} />
+          ))}
+        </div>
+        <div class="article-gallery-controls" data-article-controls hidden>
+          <p class="article-gallery-progress" data-article-progress>
+            1 / 1
+          </p>
+          <div class="article-gallery-dots" data-article-dots></div>
+        </div>
       </div>
     ) : (
       <div class="empty-state">
@@ -57,3 +65,7 @@ const filtered = articles.filter(
     )}
   </section>
 </Layout>
+<script>
+  import { initializeArticleGallery } from '../../../scripts/article-gallery.mjs';
+  initializeArticleGallery();
+</script>
