@@ -20,6 +20,12 @@ const pageTitle = title
   ? `${title} — ${site.name}`
   : `${site.name} — Software architect & technical leader`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const siteStartYear = 2026;
+const currentYear = new Date().getFullYear();
+const copyrightYear =
+  currentYear > siteStartYear
+    ? `${siteStartYear}-${currentYear}`
+    : String(siteStartYear);
 const nav = [
   ['Articles', 'articles/'],
   ['Open Source', 'open-source/'],
@@ -146,7 +152,7 @@ const nav = [
         <a href={href('articles/')}>Articles →</a>
       </div>
       <div class="footer-bottom">
-        <span>© {new Date().getFullYear()} Romain Rochegude</span>
+        <span>© {copyrightYear} Romain Rochegude</span>
         <span>Thoughtfully built with Astro.</span>
       </div>
     </footer>
