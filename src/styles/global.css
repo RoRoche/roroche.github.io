@@ -1092,16 +1092,8 @@ hr {
     font-size: 0.58rem;
   }
   .article-grid {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(86%, 1fr);
-    gap: 14px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    padding: 4px 2px 6px;
-  }
-  .article-grid::-webkit-scrollbar {
-    display: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
   .library {
     padding-top: 24px;
@@ -1206,15 +1198,30 @@ hr {
     padding: 8px 12px;
     font-size: 0.7rem;
   }
-  .article-card {
-    scroll-snap-align: start;
-    min-height: 100%;
-  }
   .article-card h3 {
     font-size: 1.35rem;
   }
   .actions {
     gap: 22px;
+  }
+}
+@media (max-width: 520px) {
+  .article-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(86%, 1fr);
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding: 4px 2px 6px;
+  }
+  .article-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .article-card {
+    scroll-snap-align: start;
+    min-height: 100%;
   }
 }
 @media (min-width: 701px) and (max-width: 850px) {
