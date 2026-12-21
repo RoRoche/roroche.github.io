@@ -33,10 +33,19 @@ npm run check
 Then, based on scope:
 
 - If visual behavior or interaction changed on existing page(s): run targeted Playwright (`-g`).
+- Choose e2e scope from modified files:
+  - narrow impact: run targeted Playwright (`npm run test:e2e -- -g "<pattern>"`)
+  - broader UI/routing impact: run full e2e (`npm run test:e2e`)
 - If generated HTML may be impacted (iframes/dialog/images/dynamic attributes):
 
 ```bash
 npm run build && npm run lint:html
+```
+
+- To prevent generated-output regressions, also run Lighthouse checks on impacted UI changes:
+
+```bash
+npm run audit:lighthouse
 ```
 
 ### 2) JavaScript/TypeScript logic or scripts
@@ -71,6 +80,8 @@ npm run validate
 npm run check:staged
 npm run test:staged
 ```
+
+- `npm run test:staged` already computes test scope from staged files and runs unit/e2e accordingly; prefer it before each commit.
 
 - If a staged test result does not match your expected edits, check **staged vs unstaged** differences.
 
