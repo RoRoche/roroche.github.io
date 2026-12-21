@@ -408,7 +408,7 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
               aria-label={
                 event.photos.length > 1
                   ? `Photo stack for ${event.title}`
-                  : `Photo preview for ${event.title}`
+                  : undefined
               }
             >
               {event.photos.map((photo, index) => (
