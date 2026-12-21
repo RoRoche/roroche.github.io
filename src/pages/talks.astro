@@ -396,6 +396,7 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
           <article
             class="event-stack"
             data-photo-stack={event.photos.length > 1 ? 'true' : undefined}
+            data-photo-zoom="true"
             data-photo-count={event.photos.length}
             data-event-name={event.title}
             style="--active-index: 0;"
@@ -407,7 +408,7 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
               aria-label={
                 event.photos.length > 1
                   ? `Photo stack for ${event.title}`
-                  : undefined
+                  : `Photo preview for ${event.title}`
               }
             >
               {event.photos.map((photo, index) => (
@@ -426,6 +427,22 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
                   />
                 </figure>
               ))}
+              <button
+                type="button"
+                class="event-stack-nav event-stack-zoom-btn"
+                data-action="fullscreen"
+                aria-label={
+                  event.photos.length > 1
+                    ? `Open ${event.title} photos in fullscreen`
+                    : `Open ${event.title} photo in fullscreen`
+                }
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="6.25" />
+                  <path d="m20 20-4.1-4.1" />
+                  <path d="M11 8v6M8 11h6" />
+                </svg>
+              </button>
             </div>
             {event.photos.length > 1 && (
               <div class="event-stack-controls">
@@ -448,17 +465,6 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
                 >
                   →
                 </button>
-                <button
-                  type="button"
-                  class="event-stack-nav"
-                  data-action="fullscreen"
-                  aria-label={`Open ${event.title} photos in fullscreen`}
-                >
-                  <svg aria-hidden="true" viewBox="0 0 24 24">
-                    <path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5" />
-                    <path d="m9 9-6-6m12 6 6-6m-12 12-6 6m12-6 6 6" />
-                  </svg>
-                </button>
               </div>
             )}
             <p class="event-stack-caption">
@@ -471,27 +477,27 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
                 })}
               </time>
             </p>
-            {event.photos.length > 1 && (
-              <dialog class="event-stack-lightbox" data-lightbox>
-                <div class="event-stack-lightbox-frame">
-                  <button
-                    type="button"
-                    class="event-stack-lightbox-close"
-                    data-action="close-lightbox"
-                    aria-label={`Close ${event.title} fullscreen view`}
-                  >
-                    ×
-                  </button>
-                  <img
-                    data-lightbox-image
-                    src={event.photos[0].image.src}
-                    alt={event.photos[0].alt}
-                    loading="lazy"
-                  />
-                  <p
-                    class="event-stack-lightbox-caption"
-                    data-lightbox-caption
-                  ></p>
+            <dialog class="event-stack-lightbox" data-lightbox>
+              <div class="event-stack-lightbox-frame">
+                <button
+                  type="button"
+                  class="event-stack-lightbox-close"
+                  data-action="close-lightbox"
+                  aria-label={`Close ${event.title} fullscreen view`}
+                >
+                  ×
+                </button>
+                <img
+                  data-lightbox-image
+                  src={event.photos[0].image.src}
+                  alt={event.photos[0].alt}
+                  loading="lazy"
+                />
+                <p
+                  class="event-stack-lightbox-caption"
+                  data-lightbox-caption
+                ></p>
+                {event.photos.length > 1 && (
                   <div class="event-stack-lightbox-controls">
                     <button
                       type="button"
@@ -513,9 +519,9 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
                       →
                     </button>
                   </div>
-                </div>
-              </dialog>
-            )}
+                )}
+              </div>
+            </dialog>
           </article>
         ))}
       </div>
@@ -841,7 +847,7 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
     document.body.removeAttribute('data-lightbox-open');
   };
 
-  for (const stack of document.querySelectorAll('[data-photo-stack="true"]')) {
+  for (const stack of document.querySelectorAll('[data-photo-zoom="true"]')) {
     const photos = Array.from(stack.querySelectorAll('.event-photo'));
     const photosContainer = stack.querySelector('.event-stack-photos');
     const previousButton = stack.querySelector('[data-direction="prev"]');
@@ -861,26 +867,35 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
     const closeLightboxButton = stack.querySelector(
       '[data-action="close-lightbox"]',
     );
+    const hasMultiplePhotos = photos.length > 1;
 
     if (
-      photos.length < 2 ||
+      photos.length < 1 ||
       !photosContainer ||
-      !previousButton ||
-      !nextButton ||
-      !currentIndexLabel ||
       !fullscreenButton ||
       !lightbox ||
       !lightboxImage ||
       !lightboxCaption ||
-      !lightboxIndexLabel ||
-      !lightboxPreviousButton ||
-      !lightboxNextButton ||
       !closeLightboxButton
     ) {
       continue;
     }
+    if (
+      hasMultiplePhotos &&
+      (!previousButton ||
+        !nextButton ||
+        !currentIndexLabel ||
+        !lightboxIndexLabel ||
+        !lightboxPreviousButton ||
+        !lightboxNextButton)
+    ) {
+      continue;
+    }
 
-    stack.classList.add('is-interactive');
+    stack.classList.add('is-zoomable');
+    if (hasMultiplePhotos) {
+      stack.classList.add('is-interactive');
+    }
     let activeIndex = 0;
     const photoCount = photos.length;
     const isLightboxOpen = () => lightbox.hasAttribute('open');
@@ -892,28 +907,38 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
 
       lightboxImage.src = activeImage.currentSrc || activeImage.src;
       lightboxImage.alt = activeImage.alt;
-      lightboxIndexLabel.textContent = String(activeIndex + 1);
-      lightboxCaption.textContent = `${stack.dataset.eventName} · photo ${
-        activeIndex + 1
-      }/${photoCount}`;
+      if (lightboxIndexLabel instanceof HTMLElement) {
+        lightboxIndexLabel.textContent = String(activeIndex + 1);
+      }
+      lightboxCaption.textContent =
+        photoCount > 1
+          ? `${stack.dataset.eventName} · photo ${activeIndex + 1}/${photoCount}`
+          : (stack.dataset.eventName ?? '');
     };
 
     const applyState = (nextActiveIndex) => {
       activeIndex = ((nextActiveIndex % photoCount) + photoCount) % photoCount;
       stack.style.setProperty('--active-index', String(activeIndex));
-      currentIndexLabel.textContent = String(activeIndex + 1);
+      if (currentIndexLabel instanceof HTMLElement) {
+        currentIndexLabel.textContent = String(activeIndex + 1);
+      }
 
       for (let index = 0; index < photos.length; index += 1) {
         const photo = photos[index];
-        const position = (index - activeIndex + photoCount) % photoCount;
-        const state =
-          position === 0
-            ? 'active'
-            : position === 1
-              ? 'next'
-              : position === 2
-                ? 'later'
-                : 'hidden';
+        let state = 'hidden';
+        if (hasMultiplePhotos) {
+          const position = (index - activeIndex + photoCount) % photoCount;
+          state =
+            position === 0
+              ? 'active'
+              : position === 1
+                ? 'next'
+                : position === 2
+                  ? 'later'
+                  : 'hidden';
+        } else if (index === activeIndex) {
+          state = 'active';
+        }
 
         photo.dataset.state = state;
         photo.setAttribute(
@@ -927,6 +952,10 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
       }
     };
     const closeLightbox = () => {
+      if (closeLightboxButton instanceof HTMLElement) {
+        delete closeLightboxButton.dataset.pointerFocus;
+      }
+
       if (typeof lightbox.close === 'function') {
         lightbox.close();
       } else {
@@ -934,8 +963,24 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
         unlockPageScroll();
       }
     };
-    const openLightbox = () => {
+    const restoreFocusWithoutRing = () => {
+      if (!(fullscreenButton instanceof HTMLElement)) {
+        return;
+      }
+
+      fullscreenButton.dataset.restoredFocus = 'true';
+      fullscreenButton.focus({ preventScroll: true });
+    };
+    const openLightbox = ({ openedWithKeyboard = false } = {}) => {
       updateLightboxContent();
+
+      if (closeLightboxButton instanceof HTMLElement) {
+        if (openedWithKeyboard) {
+          delete closeLightboxButton.dataset.pointerFocus;
+        } else {
+          closeLightboxButton.dataset.pointerFocus = 'true';
+        }
+      }
 
       if (typeof lightbox.showModal === 'function') {
         lightbox.showModal();
@@ -946,15 +991,33 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
       closeLightboxButton.focus();
     };
 
-    previousButton.addEventListener('click', () => applyState(activeIndex - 1));
-    nextButton.addEventListener('click', () => applyState(activeIndex + 1));
-    lightboxPreviousButton.addEventListener('click', () =>
-      applyState(activeIndex - 1),
-    );
-    lightboxNextButton.addEventListener('click', () =>
-      applyState(activeIndex + 1),
-    );
-    fullscreenButton.addEventListener('click', openLightbox);
+    if (
+      hasMultiplePhotos &&
+      previousButton instanceof HTMLElement &&
+      nextButton instanceof HTMLElement &&
+      lightboxPreviousButton instanceof HTMLElement &&
+      lightboxNextButton instanceof HTMLElement
+    ) {
+      previousButton.addEventListener('click', () =>
+        applyState(activeIndex - 1),
+      );
+      nextButton.addEventListener('click', () => applyState(activeIndex + 1));
+      lightboxPreviousButton.addEventListener('click', () =>
+        applyState(activeIndex - 1),
+      );
+      lightboxNextButton.addEventListener('click', () =>
+        applyState(activeIndex + 1),
+      );
+    }
+    fullscreenButton.addEventListener('click', (event) => {
+      openLightbox({ openedWithKeyboard: event.detail === 0 });
+    });
+    fullscreenButton.addEventListener('blur', () => {
+      delete fullscreenButton.dataset.restoredFocus;
+    });
+    closeLightboxButton.addEventListener('blur', () => {
+      delete closeLightboxButton.dataset.pointerFocus;
+    });
     closeLightboxButton.addEventListener('click', closeLightbox);
     photosContainer.addEventListener('click', (event) => {
       const target = event.target;
@@ -963,21 +1026,21 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
       }
       const activePhoto = target.closest('.event-photo[data-state="active"]');
       if (activePhoto) {
-        openLightbox();
+        openLightbox({ openedWithKeyboard: false });
       }
     });
     photosContainer.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowLeft') {
+      if (hasMultiplePhotos && event.key === 'ArrowLeft') {
         event.preventDefault();
         applyState(activeIndex - 1);
       }
-      if (event.key === 'ArrowRight') {
+      if (hasMultiplePhotos && event.key === 'ArrowRight') {
         event.preventDefault();
         applyState(activeIndex + 1);
       }
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        openLightbox();
+        openLightbox({ openedWithKeyboard: true });
       }
     });
     lightbox.addEventListener('click', (event) => {
@@ -986,16 +1049,19 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
       }
     });
     lightbox.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowLeft') {
+      if (hasMultiplePhotos && event.key === 'ArrowLeft') {
         event.preventDefault();
         applyState(activeIndex - 1);
       }
-      if (event.key === 'ArrowRight') {
+      if (hasMultiplePhotos && event.key === 'ArrowRight') {
         event.preventDefault();
         applyState(activeIndex + 1);
       }
     });
-    lightbox.addEventListener('close', unlockPageScroll);
+    lightbox.addEventListener('close', () => {
+      unlockPageScroll();
+      restoreFocusWithoutRing();
+    });
 
     applyState(0);
   }
@@ -1492,11 +1558,19 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
   .event-stack-controls {
     display: none;
     align-items: center;
+    justify-content: center;
     gap: 0.65rem;
+    margin-top: 0.2rem;
     padding: 0 0.25rem;
   }
-  .event-stack.is-interactive .event-stack-controls {
+  .event-stack.is-zoomable .event-stack-controls {
     display: flex;
+  }
+  .event-stack-zoom-btn {
+    position: absolute;
+    right: calc(20px + 0.6rem);
+    bottom: calc(20px + 0.6rem);
+    z-index: 24;
   }
   .event-stack-nav {
     width: 2rem;
@@ -1514,6 +1588,13 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
     display: grid;
     place-items: center;
   }
+  .event-stack-nav[data-action='fullscreen'][data-restored-focus='true']:focus,
+  .event-stack-nav[data-action='fullscreen'][data-restored-focus='true']:focus-visible {
+    outline: none;
+    border-color: var(--line);
+    color: var(--text);
+    box-shadow: none;
+  }
   .event-stack-nav[data-action='fullscreen'] svg {
     width: 0.9rem;
     height: 0.9rem;
@@ -1529,7 +1610,7 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
   }
   .event-stack-status {
     margin: 0;
-    color: var(--muted);
+    color: color-mix(in srgb, var(--text) 86%, var(--muted));
     font-size: 0.78rem;
     min-width: 2.8rem;
     text-align: center;
@@ -1546,6 +1627,9 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
     filter: brightness(1);
     transform: translate(0, 0) rotate(0deg) scale(1);
     pointer-events: auto;
+    cursor: zoom-in;
+  }
+  .event-stack.is-zoomable .event-photo[data-state='active'] {
     cursor: zoom-in;
   }
   .event-stack.is-interactive .event-photo[data-state='next'] {
@@ -1612,6 +1696,13 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
   .event-stack-lightbox-close:hover {
     border-color: var(--accent);
     color: var(--accent);
+  }
+  .event-stack-lightbox-close[data-pointer-focus='true']:focus,
+  .event-stack-lightbox-close[data-pointer-focus='true']:focus-visible {
+    outline: none;
+    border-color: var(--line);
+    color: var(--text);
+    box-shadow: none;
   }
   .event-stack-lightbox img {
     width: 100%;
@@ -1699,6 +1790,10 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
       transform: translate(calc(var(--offset) * 8px), calc(var(--offset) * 6px))
         rotate(calc(var(--offset) * -0.7deg));
     }
+    .event-stack-zoom-btn {
+      right: calc(14px + 0.45rem);
+      bottom: calc(14px + 0.45rem);
+    }
     .event-stack.is-interactive .event-photo[data-state='next'] {
       transform: translate(8px, 7px) rotate(-0.9deg) scale(0.988);
     }
@@ -1709,7 +1804,8 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
       transform: translate(18px, 14px) rotate(-1.8deg) scale(0.968);
     }
     .event-stack-controls {
-      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.1rem;
       padding: 0;
     }
     .event-stack-lightbox {
