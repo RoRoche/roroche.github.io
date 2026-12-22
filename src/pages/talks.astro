@@ -1402,17 +1402,22 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
   }
   .media-frame:fullscreen {
     display: grid;
-    place-content: center;
-    background: color-mix(in srgb, var(--bg) 88%, #000 12%);
-    padding: 1rem;
+    place-items: center;
+    background: transparent;
+    padding: 0.75rem;
   }
   .media-frame:fullscreen .slides-embed,
   .media-frame:fullscreen .talk-video-embed,
   .media-frame:fullscreen .talk-video-placeholder {
-    width: min(96vw, 1600px);
-    height: min(90vh, 960px);
-    aspect-ratio: auto;
+    width: min(96vw, 1600px, calc((100dvh - 1.5rem) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    height: auto;
     border-radius: 14px;
+  }
+  .media-frame:fullscreen .slides-embed iframe {
+    width: calc(100% + 18px);
+    max-width: none;
+    margin-right: -18px;
   }
   .media-frame:fullscreen .media-fullscreen-btn {
     top: 0.85rem;
