@@ -898,7 +898,63 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
     }
     let activeIndex = 0;
     const photoCount = photos.length;
+    const lightboxZoom = {
+      scale: 1,
+      x: 0,
+      y: 0,
+      startScale: 1,
+      startDistance: 0,
+      panAnchorX: 0,
+      panAnchorY: 0,
+      isPanning: false,
+      isPinching: false,
+    };
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+    const getTouchDistance = (firstTouch, secondTouch) =>
+      Math.hypot(
+        secondTouch.clientX - firstTouch.clientX,
+        secondTouch.clientY - firstTouch.clientY,
+      );
+    const getTouchCenter = (firstTouch, secondTouch) => ({
+      x: (firstTouch.clientX + secondTouch.clientX) / 2,
+      y: (firstTouch.clientY + secondTouch.clientY) / 2,
+    });
     const isLightboxOpen = () => lightbox.hasAttribute('open');
+    const applyLightboxZoom = () => {
+      const maxOffsetX = Math.max(
+        0,
+        (lightboxImage.clientWidth * lightboxZoom.scale -
+          lightboxImage.clientWidth) /
+          2,
+      );
+      const maxOffsetY = Math.max(
+        0,
+        (lightboxImage.clientHeight * lightboxZoom.scale -
+          lightboxImage.clientHeight) /
+          2,
+      );
+
+      lightboxZoom.x = clamp(lightboxZoom.x, -maxOffsetX, maxOffsetX);
+      lightboxZoom.y = clamp(lightboxZoom.y, -maxOffsetY, maxOffsetY);
+
+      lightboxImage.style.transform = `translate3d(${lightboxZoom.x}px, ${lightboxZoom.y}px, 0) scale(${lightboxZoom.scale})`;
+
+      if (lightboxZoom.scale > 1) {
+        lightboxImage.dataset.zoomed = 'true';
+      } else {
+        delete lightboxImage.dataset.zoomed;
+      }
+    };
+    const resetLightboxZoom = () => {
+      lightboxZoom.scale = 1;
+      lightboxZoom.x = 0;
+      lightboxZoom.y = 0;
+      lightboxZoom.startScale = 1;
+      lightboxZoom.startDistance = 0;
+      lightboxZoom.isPanning = false;
+      lightboxZoom.isPinching = false;
+      applyLightboxZoom();
+    };
     const updateLightboxContent = () => {
       const activeImage = photos[activeIndex]?.querySelector('img');
       if (!activeImage) {
@@ -914,6 +970,7 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
         photoCount > 1
           ? `${stack.dataset.eventName} · photo ${activeIndex + 1}/${photoCount}`
           : (stack.dataset.eventName ?? '');
+      resetLightboxZoom();
     };
 
     const applyState = (nextActiveIndex) => {
@@ -952,6 +1009,7 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
       }
     };
     const closeLightbox = () => {
+      resetLightboxZoom();
       if (closeLightboxButton instanceof HTMLElement) {
         delete closeLightboxButton.dataset.pointerFocus;
       }
@@ -990,6 +1048,130 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
       lockPageScroll();
       closeLightboxButton.focus();
     };
+    lightboxImage.addEventListener(
+      'touchstart',
+      (event) => {
+        if (!isLightboxOpen()) {
+          return;
+        }
+
+        if (event.touches.length === 2) {
+          const firstTouch = event.touches[0];
+          const secondTouch = event.touches[1];
+          if (!firstTouch || !secondTouch) {
+            return;
+          }
+
+          lightboxZoom.isPinching = true;
+          lightboxZoom.isPanning = false;
+          lightboxZoom.startScale = lightboxZoom.scale;
+          lightboxZoom.startDistance = getTouchDistance(
+            firstTouch,
+            secondTouch,
+          );
+          event.preventDefault();
+          return;
+        }
+
+        if (event.touches.length === 1 && lightboxZoom.scale > 1) {
+          const touch = event.touches[0];
+          if (!touch) {
+            return;
+          }
+
+          lightboxZoom.isPanning = true;
+          lightboxZoom.isPinching = false;
+          lightboxZoom.panAnchorX = touch.clientX - lightboxZoom.x;
+          lightboxZoom.panAnchorY = touch.clientY - lightboxZoom.y;
+          event.preventDefault();
+        }
+      },
+      { passive: false },
+    );
+    lightboxImage.addEventListener(
+      'touchmove',
+      (event) => {
+        if (!isLightboxOpen()) {
+          return;
+        }
+
+        if (event.touches.length === 2 && lightboxZoom.isPinching) {
+          const firstTouch = event.touches[0];
+          const secondTouch = event.touches[1];
+          if (!firstTouch || !secondTouch) {
+            return;
+          }
+
+          const nextDistance = getTouchDistance(firstTouch, secondTouch);
+          if (lightboxZoom.startDistance <= 0 || nextDistance <= 0) {
+            return;
+          }
+
+          const nextScale = clamp(
+            lightboxZoom.startScale *
+              (nextDistance / lightboxZoom.startDistance),
+            1,
+            4,
+          );
+          const previousScale = lightboxZoom.scale;
+          const scaleRatio = nextScale / previousScale;
+          const center = getTouchCenter(firstTouch, secondTouch);
+          const imageBounds = lightboxImage.getBoundingClientRect();
+          const centerX = imageBounds.left + imageBounds.width / 2;
+          const centerY = imageBounds.top + imageBounds.height / 2;
+          const focalX = center.x - centerX;
+          const focalY = center.y - centerY;
+
+          lightboxZoom.x += focalX * (1 - scaleRatio);
+          lightboxZoom.y += focalY * (1 - scaleRatio);
+          lightboxZoom.scale = nextScale;
+          applyLightboxZoom();
+          event.preventDefault();
+          return;
+        }
+
+        if (
+          event.touches.length === 1 &&
+          lightboxZoom.isPanning &&
+          lightboxZoom.scale > 1
+        ) {
+          const touch = event.touches[0];
+          if (!touch) {
+            return;
+          }
+
+          lightboxZoom.x = touch.clientX - lightboxZoom.panAnchorX;
+          lightboxZoom.y = touch.clientY - lightboxZoom.panAnchorY;
+          applyLightboxZoom();
+          event.preventDefault();
+        }
+      },
+      { passive: false },
+    );
+    lightboxImage.addEventListener('touchend', (event) => {
+      if (event.touches.length === 0) {
+        lightboxZoom.isPanning = false;
+        lightboxZoom.isPinching = false;
+        return;
+      }
+
+      if (event.touches.length === 1) {
+        const touch = event.touches[0];
+        if (!touch) {
+          return;
+        }
+
+        if (lightboxZoom.scale > 1) {
+          lightboxZoom.isPinching = false;
+          lightboxZoom.isPanning = true;
+          lightboxZoom.panAnchorX = touch.clientX - lightboxZoom.x;
+          lightboxZoom.panAnchorY = touch.clientY - lightboxZoom.y;
+        } else {
+          lightboxZoom.isPanning = false;
+          lightboxZoom.isPinching = false;
+        }
+      }
+    });
     const bindSwipeNavigation = (target) => {
       if (!hasMultiplePhotos || !(target instanceof HTMLElement)) {
         return;
@@ -1003,6 +1185,9 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
       target.addEventListener(
         'touchstart',
         (event) => {
+          if (target.dataset.zoomed === 'true') {
+            return;
+          }
           if (event.touches.length !== 1) {
             return;
           }
@@ -1014,6 +1199,9 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
       );
 
       target.addEventListener('touchend', (event) => {
+        if (target.dataset.zoomed === 'true') {
+          return;
+        }
         if (event.changedTouches.length !== 1) {
           return;
         }
@@ -1694,8 +1882,7 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
   .event-stack.is-interactive .event-photo[data-state='hidden'] {
     transform: translate(30px, 22px) rotate(-2.2deg) scale(0.965);
   }
-  .event-stack.is-interactive .event-stack-photos,
-  .event-stack-lightbox img {
+  .event-stack.is-interactive .event-stack-photos {
     touch-action: pan-y;
   }
   .event-stack.is-interactive .event-photo img {
@@ -1743,6 +1930,7 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
     position: absolute;
     top: 0.75rem;
     right: 0.75rem;
+    z-index: 3;
     width: 2rem;
     height: 2rem;
     border-radius: 999px;
@@ -1770,9 +1958,18 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
     max-height: calc(100dvh - 8.5rem);
     min-height: 0;
     object-fit: contain;
+    touch-action: none;
+    transform-origin: center;
+    transition: transform 110ms ease-out;
     border-radius: 12px;
     border: 1px solid var(--line);
     background: color-mix(in srgb, var(--bg) 86%, #000 14%);
+  }
+  .event-stack-lightbox img[data-zoomed='true'] {
+    cursor: grab;
+  }
+  .event-stack-lightbox img[data-zoomed='true']:active {
+    cursor: grabbing;
   }
   .event-stack-lightbox-caption {
     margin: 0;
@@ -1791,6 +1988,47 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
     outline: 2px solid var(--accent);
     outline-offset: 6px;
     border-radius: 18px;
+  }
+  @media (max-width: 1024px) {
+    .talks-showcase {
+      --timeline-width: minmax(200px, 280px);
+      grid-template-columns: var(--timeline-width) minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+    .talks-timeline {
+      --talk-timeline-padding: 1rem;
+      --talk-timeline-line-x: 0.32rem;
+      padding-left: var(--talk-timeline-padding);
+    }
+    .talk-timeline-item {
+      padding: 0.7rem 0.75rem 0.7rem 0.82rem;
+    }
+    .talk-timeline-dot {
+      top: 0.86rem;
+    }
+    .talk-detail-panel .section-heading {
+      display: grid;
+      gap: 1rem;
+      align-items: start;
+    }
+    .talk-detail-panel h2 {
+      font-size: clamp(1.55rem, 3.8vw, 2.2rem);
+    }
+    .event-card {
+      min-width: 0;
+    }
+    .talk-media-grid {
+      grid-template-columns: 1fr;
+    }
+    .slides-embed {
+      aspect-ratio: 16 / 9;
+    }
+    .slides-embed iframe {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      margin-right: 0;
+    }
   }
   @media (max-width: 700px) {
     .speaker-profile-head {

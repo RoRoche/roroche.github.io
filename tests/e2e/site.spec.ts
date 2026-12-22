@@ -149,6 +149,58 @@ test('embedded talk slides have an accessible title', async ({ page }) => {
   }
 });
 
+test('talks page keeps split layout without overflow on mobile landscape', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 915, height: 412 });
+  await page.goto(sitePath('/talks/'));
+
+  const showcaseColumns = await page
+    .locator('.talks-showcase')
+    .evaluate(
+      (node) => getComputedStyle(node).gridTemplateColumns.split(' ').length,
+    );
+  const timelineBounds = await page.locator('.talks-timeline').boundingBox();
+  const panelBounds = await page
+    .locator('.talk-detail-panel')
+    .first()
+    .boundingBox();
+  const eventCardBounds = await page
+    .locator('.event-card')
+    .first()
+    .boundingBox();
+  const mediaGridColumns = await page
+    .locator('.talk-media-grid')
+    .first()
+    .evaluate(
+      (node) => getComputedStyle(node).gridTemplateColumns.split(' ').length,
+    );
+  const slidesBounds = await page
+    .locator('.slides-embed')
+    .first()
+    .boundingBox();
+  const slidesIframeBounds = await page
+    .locator('.slides-embed iframe')
+    .first()
+    .boundingBox();
+
+  expect(showcaseColumns).toBe(2);
+  expect(timelineBounds).toBeTruthy();
+  expect(panelBounds).toBeTruthy();
+  expect(eventCardBounds).toBeTruthy();
+  expect(mediaGridColumns).toBe(1);
+  expect(slidesBounds).toBeTruthy();
+  expect(slidesIframeBounds).toBeTruthy();
+  expect(panelBounds!.x).toBeGreaterThan(timelineBounds!.x);
+  expect(panelBounds!.x + panelBounds!.width).toBeLessThanOrEqual(915);
+  expect(eventCardBounds!.x + eventCardBounds!.width).toBeLessThanOrEqual(
+    panelBounds!.x + panelBounds!.width + 1,
+  );
+  expect(slidesIframeBounds!.x + slidesIframeBounds!.width).toBeLessThanOrEqual(
+    slidesBounds!.x + slidesBounds!.width + 1,
+  );
+});
+
 test('talk photo lightbox has a valid image and follows the selected photo', async ({
   page,
   request,
@@ -170,6 +222,9 @@ test('talk photo lightbox has a valid image and follows the selected photo', asy
     .click();
 
   await expect(image).toBeVisible();
+  await expect(
+    stack.getByRole('button', { name: /Close .* fullscreen view/ }),
+  ).toBeVisible();
   await expect(image).toHaveAttribute(
     'alt',
     (await selectedPhoto.getAttribute('alt'))!,
