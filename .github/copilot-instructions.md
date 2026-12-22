@@ -20,6 +20,7 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 - **Lighthouse budgets**: `npm run audit:lighthouse`
 - **Full local gate (matches CI flow)**: `npm run validate`
 - **Staged-only pre-commit checks**: `npm run check:staged && npm run test:staged`
+- **CI parity check before commit (recommended)**: `npm run check && npm run test:staged`
 
 ### Single-test commands
 
@@ -29,6 +30,12 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 - **One Playwright test by title**: `npm run test:e2e -- -g "theme can be switched"`
 
 > If work touches article content/imports/prose, run `npm run sync:articles` before broader lint/check commands.
+>
+> If work touches E2E visuals/snapshots, run:
+>
+> 1. `npm run test:e2e -- -g "talks visual:"`
+> 2. `npm run test:staged`
+> 3. Regenerate snapshots with `npm run test:e2e -- -g "talks visual:" --update-snapshots` only when the UI change is intentional.
 
 ## High-level architecture
 
@@ -64,4 +71,5 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 - **No fake analytics fallbacks**: GoatCounter counters are shown only for valid responses (including explicit 404-zero behavior for unseen pages), never synthesized on errors.
 - **Staged checks run from a snapshot**: `scripts/test-staged.mjs` checks out staged content into a temp snapshot and selects unit/e2e scope via `scripts/staged-test-plan.mjs`.
 - **Accessibility invariants are guarded by tests**: keep visible keyboard focus, skip-link behavior, and no-JS article/topic navigation intact (covered in `tests/e2e/site.spec.ts`).
+- **Visual E2E tests must be deterministic**: for third-party embeds (Notist/Sessionize), mask/stub dynamic content in tests, disable animations, and keep explicit screenshot tolerances to stay stable on Linux CI.
 - **Unit test style**: keep Arrange / Act / Assert structure in Node tests (`scripts/*.test.mjs`).
