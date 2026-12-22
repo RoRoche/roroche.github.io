@@ -11,6 +11,7 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 - **Dev with local demo articles**: `npm run dev:demo`
 - **Sync external articles**: `npm run sync:articles` (or `npm run sync:articles -- ../articles`)
 - **Format**: `npm run format` / `npm run format:check`
+- **Direct Prettier format (when needed)**: `npx prettier --write`
 - **Static/type checks**: `npm run check`
 - **Lint**: `npm run lint`, `npm run lint:css`, `npm run lint:prose`, `npm run lint:html`
 - **Unit tests (Node test runner)**: `npm run test`
