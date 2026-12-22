@@ -1,0 +1,24 @@
+[[IgnoredVulns]]
+id = "GHSA-42h4-gpjh-8xhf"
+effectiveUntil = 2027-03-31
+reason = "Transitive npm dependency domutils@3.2.2 comes from astro -> svgo -> css-select. Upstream chain does not yet allow domutils 4.x."
+
+[[IgnoredVulns]]
+id = "GHSA-5pwf-qwq7-cwxj"
+effectiveUntil = 2027-03-31
+reason = "Transitive npm dependency domutils@3.2.2 comes from astro -> svgo -> css-select. Upstream chain does not yet allow domutils 4.x."
+
+[[IgnoredVulns]]
+id = "GHSA-f3vc-4w2g-4762"
+effectiveUntil = 2027-03-31
+reason = "Transitive npm dependency domutils@3.2.2 comes from astro -> svgo -> css-select. Upstream chain does not yet allow domutils 4.x."
+
+[[IgnoredVulns]]
+id = "GHSA-pvqx-4ghw-x6gp"
+effectiveUntil = 2027-03-31
+reason = "Transitive npm dependency domutils@3.2.2 comes from astro -> svgo -> css-select. Upstream chain does not yet allow domutils 4.x."
+
+[[IgnoredVulns]]
+id = "GHSA-qx47-vpjg-465w"
+effectiveUntil = 2027-03-31
+reason = "Transitive npm dependency domutils@3.2.2 comes from astro -> svgo -> css-select. Upstream chain does not yet allow domutils 4.x."

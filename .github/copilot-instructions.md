@@ -36,6 +36,14 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 > 1. `npm run test:e2e -- -g "talks visual:"`
 > 2. `npm run test:staged`
 > 3. Regenerate snapshots with `npm run test:e2e -- -g "talks visual:" --update-snapshots` only when the UI change is intentional.
+>
+> If work touches dependencies (`package.json` / lockfile), run:
+>
+> 1. `npm ci`
+> 2. `npm run audit:dependencies`
+> 3. `npm run check`
+> 4. `npm run test:staged`
+> 5. If OSV still fails only on transitive deps with no upstream fix, document a scoped exception in `osv-scanner.toml` with explicit GHSA IDs, reason, and `effectiveUntil`.
 
 ## High-level architecture
 
@@ -72,4 +80,6 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 - **Staged checks run from a snapshot**: `scripts/test-staged.mjs` checks out staged content into a temp snapshot and selects unit/e2e scope via `scripts/staged-test-plan.mjs`.
 - **Accessibility invariants are guarded by tests**: keep visible keyboard focus, skip-link behavior, and no-JS article/topic navigation intact (covered in `tests/e2e/site.spec.ts`).
 - **Visual E2E tests must be deterministic**: for third-party embeds (Notist/Sessionize), mask/stub dynamic content in tests, disable animations, and keep explicit screenshot tolerances to stay stable on Linux CI.
+- **Dependency security gate is strict**: CI fails on OSV vulnerabilities (`--fail-on-vuln=true`), including transitive deps; when needed, pin safe transitive versions with `overrides` and update `package-lock.json`.
+- **Security exception hygiene**: keep OSV ignores minimal, time-bounded, and justified in `osv-scanner.toml`; remove them as soon as upstream fixes are available.
 - **Unit test style**: keep Arrange / Act / Assert structure in Node tests (`scripts/*.test.mjs`).
