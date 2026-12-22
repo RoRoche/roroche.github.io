@@ -2,113 +2,65 @@
 
 ## Goal
 
-Deliver **reliable, tested, CI-compliant** changes for this static Astro site, with a focus on clarity, accessibility, and visual stability.
+Deliver reliable, tested, CI-compliant changes for this static Astro site with strong accessibility and visual stability.
 
-## Working principles
+## Build, test, and lint commands
 
-- Make **surgical** changes and avoid out-of-scope edits.
-- Follow existing patterns (Astro, CSS, Playwright tests, npm scripts).
-- Always format edited files with **Prettier** before finishing (`npm run format` or `npm run format:check`).
-- Do not break no-JavaScript user flows (links, navigation, essential content).
-- If expected behavior is unclear, propose a clear option, then implement.
-- For added/updated unit tests, use **Arrange / Act / Assert** structure.
+- **Setup**: `mise install && npm ci`
+- **Dev server**: `npm run dev`
+- **Dev with local demo articles**: `npm run dev:demo`
+- **Sync external articles**: `npm run sync:articles` (or `npm run sync:articles -- ../articles`)
+- **Format**: `npm run format` / `npm run format:check`
+- **Static/type checks**: `npm run check`
+- **Lint**: `npm run lint`, `npm run lint:css`, `npm run lint:prose`, `npm run lint:html`
+- **Unit tests (Node test runner)**: `npm run test`
+- **Coverage thresholds**: `npm run test:coverage`
+- **E2E (Playwright)**: `npm run test:e2e`
+- **Lighthouse budgets**: `npm run audit:lighthouse`
+- **Full local gate (matches CI flow)**: `npm run validate`
+- **Staged-only pre-commit checks**: `npm run check:staged && npm run test:staged`
 
-## Technical context
+### Single-test commands
 
-- Node: `>=24` (see `package.json` / `mise.toml`)
-- Install dependencies with: `npm ci`
-- If the change touches articles/imports/prose:
-  - run `npm run sync:articles` before global lint/check commands
+- **One unit test file**: `node --test scripts/sync-articles.test.mjs`
+- **One unit test by name**: `node --test --test-name-pattern "publication requires a date" scripts/sync-articles.test.mjs`
+- **One Playwright spec file**: `npm run test:e2e -- tests/e2e/site.spec.ts`
+- **One Playwright test by title**: `npm run test:e2e -- -g "theme can be switched"`
 
-## Quality gates by change type
+> If work touches article content/imports/prose, run `npm run sync:articles` before broader lint/check commands.
 
-### 1) UI/CSS/Astro changes (most common)
+## High-level architecture
 
-Run at minimum:
+### 1) Static Astro site with shared layout and metadata
 
-```bash
-npm run check
-```
+- Astro is configured as static output with trailing slashes and sitemap integration (`astro.config.mjs`).
+- Pages are in `src/pages`; shared shell/SEO/navigation is in `src/layouts/Layout.astro`.
+- Site-level content and taxonomy live in `src/data/site.ts` and `src/data/projects.ts`.
 
-Then, based on scope:
+### 2) Article ingestion pipeline (external repo -> local generated content)
 
-- If visual behavior or interaction changed on existing page(s): run targeted Playwright (`-g`).
-- Choose e2e scope from modified files:
-  - narrow impact: run targeted Playwright (`npm run test:e2e -- -g "<pattern>"`)
-  - broader UI/routing impact: run full e2e (`npm run test:e2e`)
-- If generated HTML may be impacted (iframes/dialog/images/dynamic attributes):
+- Source articles are pulled from `RoRoche/articles` by `scripts/sync-articles.mjs`.
+- The importer validates frontmatter, enforces permanent slug rules, classifies categories, rewrites local Markdown asset links, and generates cover images.
+- Generated outputs are written to `src/content/articles`, `public/article-assets`, and `public/article-covers`.
+- Astro consumes the generated markdown collection via `src/content.config.ts`; article listing/filtering/rendering is built from `src/lib/content.ts` and `src/pages/articles/**`.
 
-```bash
-npm run build && npm run lint:html
-```
+### 3) Progressive enhancement and third-party embeds
 
-- To prevent generated-output regressions, also run Lighthouse checks on impacted UI changes:
+- Core navigation and article/category pages are link-based and work without JavaScript.
+- Client scripts in `src/scripts/*.mjs` enhance interactions (theme toggle, back-to-top progress, article sharing, analytics, galleries).
+- Talks page includes third-party embeds (Notist/Sessionize); keep graceful `noscript` behavior and explicit iframe titles.
 
-```bash
-npm run audit:lighthouse
-```
+### 4) Validation pipeline (local and CI)
 
-### 2) JavaScript/TypeScript logic or scripts
+- CI (`.github/workflows/ci.yml`) runs audit -> sync -> lint/format/check -> coverage/mutation/dead-code -> build/html validation -> Playwright -> Lighthouse.
+- Deploy (`.github/workflows/deploy.yml`) runs only after successful `Validate` on `main`, re-syncs articles, re-validates, then publishes `dist`.
 
-Run:
+## Key conventions specific to this repository
 
-```bash
-npm run check
-npm run test
-```
-
-And for broader impact:
-
-```bash
-npm run test:coverage
-```
-
-### 3) Broad changes / before opening a PR
-
-Run full local validation:
-
-```bash
-npm run validate
-```
-
-## Pre-commit and staging
-
-- Husky validates **staged** content.
-- Before committing, ensure correct files are staged, then run:
-
-```bash
-npm run check:staged
-npm run test:staged
-```
-
-- `npm run test:staged` already computes test scope from staged files and runs unit/e2e accordingly; prefer it before each commit.
-
-- If a staged test result does not match your expected edits, check **staged vs unstaged** differences.
-
-## Rendering and accessibility requirements
-
-- Always preserve:
-  - visible keyboard focus,
-  - keyboard navigation for interactive UI,
-  - correct behavior with `prefers-reduced-motion`.
-- Ensure generated markup never misses required attributes (`src`, `alt`, etc.).
-- When adding an `iframe` embed:
-  - `title` is mandatory and explicit,
-  - verify the embed URL is actually valid (e.g. Notist may use `/{id}/embed` rather than `/{id}/{slug}/embed`).
-
-## Talks / media guidelines (project-specific learnings)
-
-- For new event photos:
-  - add files under `src/assets/events/`,
-  - provide meaningful descriptive `alt` text.
-- For interactive galleries:
-  - support mouse + keyboard controls,
-  - provide a graceful fallback when JS is unavailable.
-- For Notist decks:
-  - keep public link and iframe embed consistent,
-  - verify URL response (HTTP 200) before finalizing.
-
-## Completion policy
-
-- Do not mark work as “done” before running checks relevant to the change.
-- If a known limitation remains (flaky test, external dependency), state it explicitly with impact and workaround.
+- **Always generate URLs through helpers**: use `href()`/`asset()` from `src/lib/content.ts` so `BASE_PATH` and trailing-slash behavior stay correct.
+- **Draft publishing is explicit**: only published content is emitted; local draft preview uses `INCLUDE_DRAFTS=true` and draft pages must remain `noindex`.
+- **Article slug permanence is strict**: importer rejects unsafe/duplicate slugs; do not introduce slug changes casually.
+- **No fake analytics fallbacks**: GoatCounter counters are shown only for valid responses (including explicit 404-zero behavior for unseen pages), never synthesized on errors.
+- **Staged checks run from a snapshot**: `scripts/test-staged.mjs` checks out staged content into a temp snapshot and selects unit/e2e scope via `scripts/staged-test-plan.mjs`.
+- **Accessibility invariants are guarded by tests**: keep visible keyboard focus, skip-link behavior, and no-JS article/topic navigation intact (covered in `tests/e2e/site.spec.ts`).
+- **Unit test style**: keep Arrange / Act / Assert structure in Node tests (`scripts/*.test.mjs`).
