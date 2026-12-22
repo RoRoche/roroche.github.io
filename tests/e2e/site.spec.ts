@@ -1,8 +1,50 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const basePath = (process.env.BASE_PATH ?? '/').replace(/\/+$/, '');
 const sitePath = (path: string) => `${basePath}${path}`;
+const talksVisualViewports = [
+  { label: 'desktop', width: 1440, height: 900 },
+  { label: 'tablet-portrait', width: 768, height: 1024 },
+  { label: 'smartphone-portrait', width: 390, height: 844 },
+  { label: 'smartphone-landscape', width: 915, height: 412 },
+] as const;
+const talksVisualMaskCss = `
+  .speaker-profile-embed,
+  .slides-embed iframe {
+    visibility: hidden !important;
+  }
+  .speaker-profile-embed::before,
+  .slides-embed::before {
+    content: 'Mocked external embed';
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 180px;
+    border: 1px dashed color-mix(in srgb, var(--line) 75%, transparent);
+    border-radius: 12px;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--panel) 90%, transparent);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .speaker-profile-theme,
+  .slides-embed {
+    min-height: 180px;
+  }
+  .talk-detail-panel,
+  .talk-timeline-item,
+  .event-photo,
+  .event-stack-lightbox img {
+    animation: none !important;
+    transition: none !important;
+  }
+`;
+
+const applyTalksVisualStabilizers = async (page: Page) => {
+  await page.addStyleTag({ content: talksVisualMaskCss });
+};
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://noti.st/**', (route) => route.abort());
@@ -243,6 +285,60 @@ test('talk photo lightbox has a valid image and follows the selected photo', asy
       .getAttribute('alt'))!,
   );
 });
+
+for (const viewport of talksVisualViewports) {
+  test(`talks visual: showcase layout on ${viewport.label}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({
+      width: viewport.width,
+      height: viewport.height,
+    });
+    await page.goto(sitePath('/talks/'));
+    await applyTalksVisualStabilizers(page);
+    await expect(page.locator('.talks-showcase')).toHaveScreenshot(
+      `talks-showcase-${viewport.label}.png`,
+      viewport.label === 'desktop' ? { maxDiffPixelRatio: 0.02 } : undefined,
+    );
+  });
+
+  test(`talks visual: media cards on ${viewport.label}`, async ({ page }) => {
+    await page.setViewportSize({
+      width: viewport.width,
+      height: viewport.height,
+    });
+    await page.goto(sitePath('/talks/'));
+    await applyTalksVisualStabilizers(page);
+    await expect(page.locator('.talk-media-grid').first()).toHaveScreenshot(
+      `talks-media-grid-${viewport.label}.png`,
+    );
+  });
+}
+
+for (const viewport of talksVisualViewports.filter(({ label }) =>
+  label.startsWith('smartphone'),
+)) {
+  test(`talks visual: lightbox on ${viewport.label}`, async ({ page }) => {
+    await page.setViewportSize({
+      width: viewport.width,
+      height: viewport.height,
+    });
+    await page.goto(sitePath('/talks/'));
+    await applyTalksVisualStabilizers(page);
+    await page
+      .locator('[data-photo-zoom="true"]')
+      .first()
+      .getByRole('button', { name: /Open .* photo(s)? in fullscreen/ })
+      .click();
+
+    await expect(page.locator('.event-stack-lightbox[open]')).toBeVisible();
+    await expect(
+      page.locator('.event-stack-lightbox[open] .event-stack-lightbox-frame'),
+    ).toHaveScreenshot(`talks-lightbox-${viewport.label}.png`, {
+      maxDiffPixels: 20,
+    });
+  });
+}
 
 test('public pages expose consistent SEO metadata', async ({ page }) => {
   for (const path of [
