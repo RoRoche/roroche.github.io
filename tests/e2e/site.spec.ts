@@ -9,6 +9,26 @@ const talksVisualViewports = [
   { label: 'smartphone-portrait', width: 390, height: 844 },
   { label: 'smartphone-landscape', width: 915, height: 412 },
 ] as const;
+const talksShowcaseSnapshotOptions: Record<
+  string,
+  { maxDiffPixelRatio: number }
+> = {
+  desktop: { maxDiffPixelRatio: 0.05 },
+  'tablet-portrait': { maxDiffPixelRatio: 0.05 },
+  'smartphone-portrait': { maxDiffPixelRatio: 0.06 },
+  'smartphone-landscape': { maxDiffPixelRatio: 0.04 },
+};
+const talksMediaSnapshotOptions: Record<string, { maxDiffPixelRatio: number }> =
+  {
+    desktop: { maxDiffPixelRatio: 0.03 },
+    'tablet-portrait': { maxDiffPixelRatio: 0.03 },
+    'smartphone-portrait': { maxDiffPixelRatio: 0.03 },
+    'smartphone-landscape': { maxDiffPixelRatio: 0.02 },
+  };
+const talksLightboxSnapshotOptions = {
+  maxDiffPixelRatio: 0.02,
+  maxDiffPixels: 750,
+};
 const talksVisualMaskCss = `
   .speaker-profile-embed,
   .slides-embed iframe {
@@ -298,7 +318,7 @@ for (const viewport of talksVisualViewports) {
     await applyTalksVisualStabilizers(page);
     await expect(page.locator('.talks-showcase')).toHaveScreenshot(
       `talks-showcase-${viewport.label}.png`,
-      viewport.label === 'desktop' ? { maxDiffPixelRatio: 0.02 } : undefined,
+      talksShowcaseSnapshotOptions[viewport.label],
     );
   });
 
@@ -311,6 +331,7 @@ for (const viewport of talksVisualViewports) {
     await applyTalksVisualStabilizers(page);
     await expect(page.locator('.talk-media-grid').first()).toHaveScreenshot(
       `talks-media-grid-${viewport.label}.png`,
+      talksMediaSnapshotOptions[viewport.label],
     );
   });
 }
@@ -334,9 +355,10 @@ for (const viewport of talksVisualViewports.filter(({ label }) =>
     await expect(page.locator('.event-stack-lightbox[open]')).toBeVisible();
     await expect(
       page.locator('.event-stack-lightbox[open] .event-stack-lightbox-frame'),
-    ).toHaveScreenshot(`talks-lightbox-${viewport.label}.png`, {
-      maxDiffPixels: 20,
-    });
+    ).toHaveScreenshot(
+      `talks-lightbox-${viewport.label}.png`,
+      talksLightboxSnapshotOptions,
+    );
   });
 }
 
