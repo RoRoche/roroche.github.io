@@ -302,6 +302,9 @@ test('talks smartphone portrait moves to detail and back to the timeline', async
   const timeline = page.locator('.talks-timeline');
   const firstPanel = page.locator('[data-talk-detail-panel="0"]');
   const secondTalk = page.locator('[data-talk-timeline-item="1"]');
+  await expect(
+    page.locator('[data-talk-timeline-item][aria-selected="true"]'),
+  ).toHaveCount(0);
   await expect(firstPanel).toBeHidden();
   await secondTalk.click();
 
@@ -316,8 +319,30 @@ test('talks smartphone portrait moves to detail and back to the timeline', async
   await activePanel.getByRole('button', { name: 'Back to talks list' }).click();
   await expect(showcase).not.toHaveAttribute('data-mobile-detail', 'true');
   await expect(timeline).toBeVisible();
+  await expect(
+    page.locator('[data-talk-timeline-item][aria-selected="true"]'),
+  ).toHaveCount(0);
   await expect(activePanel).toBeHidden();
   await expect(secondTalk).toBeVisible();
+});
+
+test('talks portrait list auto-selects first talk when rotating to landscape', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(sitePath('/talks/'));
+
+  await expect(
+    page.locator('[data-talk-timeline-item][aria-selected="true"]'),
+  ).toHaveCount(0);
+
+  await page.setViewportSize({ width: 915, height: 412 });
+
+  await expect(page.locator('[data-talk-timeline-item="0"]')).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(page.locator('[data-talk-detail-panel="0"]')).toBeVisible();
 });
 
 test('talk photo lightbox has a valid image and follows the selected photo', async ({

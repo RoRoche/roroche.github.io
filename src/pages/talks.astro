@@ -588,11 +588,39 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
 
     container.setAttribute('data-enhanced', 'true');
     let activeIndex = 0;
+    const isPortraitMasterList = () =>
+      window.matchMedia('(max-width: 700px)').matches &&
+      !container.hasAttribute('data-mobile-detail');
+    const resetMobileListViewSelection = () => {
+      tabs.forEach((tab) => {
+        tab.setAttribute('aria-selected', 'false');
+        tab.setAttribute('tabindex', '0');
+      });
+      panels.forEach((panel) => {
+        panel.hidden = true;
+        panel.classList.remove('is-active');
+      });
+    };
     const setMobileDetailView = (isOpen) => {
       if (isOpen) {
         container.setAttribute('data-mobile-detail', 'true');
       } else {
         container.removeAttribute('data-mobile-detail');
+        if (window.matchMedia('(max-width: 700px)').matches) {
+          resetMobileListViewSelection();
+        }
+      }
+    };
+    const syncTalkSelectionForViewport = () => {
+      if (isPortraitMasterList()) {
+        resetMobileListViewSelection();
+        return;
+      }
+      const selectedIndex = tabs.findIndex(
+        (tab) => tab.getAttribute('aria-selected') === 'true',
+      );
+      if (selectedIndex === -1) {
+        setActiveTalk(activeIndex);
       }
     };
     const setActiveTalk = (
@@ -677,6 +705,8 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
 
     setActiveTalk(0);
     setMobileDetailView(false);
+    syncTalkSelectionForViewport();
+    window.addEventListener('resize', syncTalkSelectionForViewport);
   }
 
   const slidesEmbeds = Array.from(
@@ -1549,6 +1579,10 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
     );
     box-shadow: 0 18px 34px color-mix(in srgb, var(--bg) 72%, transparent);
     scroll-margin-top: 0.85rem;
+  }
+  .talk-detail-overview {
+    display: grid;
+    gap: 0.72rem;
   }
   .talk-detail-back {
     display: none;
