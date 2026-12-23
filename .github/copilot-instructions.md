@@ -19,8 +19,7 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 - **E2E (Playwright)**: `npm run test:e2e`
 - **Lighthouse budgets**: `npm run audit:lighthouse`
 - **Full local gate (matches CI flow)**: `npm run validate`
-- **Staged-only pre-commit checks**: `npm run check:staged && npm run test:staged`
-- **Staged-only pre-commit checks**: `npm run check:staged && npm run test:staged` (+ `npm run audit:dependencies` automatically when dependency/security files are staged, and a focused About visual check repeated twice when About visual files change)
+- **Staged-only pre-commit checks**: `npm run check:staged && npm run test:staged` (+ `npm run audit:dependencies` automatically when dependency/security files are staged, and a fast multi-page visual subset when UI/visual files change)
 - **CI parity check before commit (recommended)**: `npm run check && npm run test:staged`
 
 ### Single-test commands
@@ -38,9 +37,9 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 > 2. `npm run test:staged`
 > 3. Regenerate snapshots with `npm run test:e2e -- -g "talks visual:" --update-snapshots` only when the UI change is intentional.
 >
-> For About strengths visual changes (`src/pages/about.astro`, related snapshots, or the About visual tests), run:
+> For UI/visual changes (`src/pages/**`, `src/layouts/**`, `src/styles/**`, `src/scripts/**`, `tests/e2e/site.spec.ts`, or `tests/e2e/site.spec.ts-snapshots/**`), run:
 >
-> 1. `npm run test:e2e -- --workers=1 --retries=0 --repeat-each=2 -g "about strengths dial avoids text overlap"`
+> 1. `npm run test:e2e -- --workers=1 --retries=0 -g "talks visual:|home hero matches|about introduction matches|about strengths dial avoids text overlap|homepage articles switch to horizontal gallery|articles use horizontal gallery with pagination|articles keep horizontal gallery on mobile screens"`
 > 2. `npm run test:staged`
 >
 > If work touches dependencies (`package.json` / lockfile), run:
