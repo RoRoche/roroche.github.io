@@ -39,7 +39,7 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 >
 > For UI/visual changes (`src/pages/**`, `src/layouts/**`, `src/styles/**`, `src/scripts/**`, `tests/e2e/site.spec.ts`, or `tests/e2e/site.spec.ts-snapshots/**`), run:
 >
-> 1. `npm run test:e2e -- --workers=1 --retries=0 -g "talks visual:|home hero matches|about introduction matches|about strengths dial avoids text overlap|homepage articles switch to horizontal gallery|articles use horizontal gallery with pagination|articles keep horizontal gallery on mobile screens"`
+> 1. `npm run test:e2e -- --workers=1 --retries=0 -g "talks smartphone portrait moves to detail and back to the timeline|talks visual:|home hero matches|about introduction matches|about strengths dial avoids text overlap|homepage articles switch to horizontal gallery|articles use horizontal gallery with pagination|articles keep horizontal gallery on mobile screens"`
 > 2. `npm run test:staged`
 >
 > If work touches dependencies (`package.json` / lockfile), run:

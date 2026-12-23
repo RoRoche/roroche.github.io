@@ -292,6 +292,34 @@ test('talks page keeps split layout without overflow on mobile landscape', async
   );
 });
 
+test('talks smartphone portrait moves to detail and back to the timeline', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(sitePath('/talks/'));
+
+  const showcase = page.locator('[data-talks-timeline]');
+  const timeline = page.locator('.talks-timeline');
+  const firstPanel = page.locator('[data-talk-detail-panel="0"]');
+  const secondTalk = page.locator('[data-talk-timeline-item="1"]');
+  await expect(firstPanel).toBeHidden();
+  await secondTalk.click();
+
+  const activePanel = page.locator('[data-talk-detail-panel="1"]');
+  await expect(showcase).toHaveAttribute('data-mobile-detail', 'true');
+  await expect(timeline).toBeHidden();
+  await expect(activePanel).toBeVisible();
+  await expect(
+    activePanel.getByRole('button', { name: 'Back to talks list' }),
+  ).toBeVisible();
+
+  await activePanel.getByRole('button', { name: 'Back to talks list' }).click();
+  await expect(showcase).not.toHaveAttribute('data-mobile-detail', 'true');
+  await expect(timeline).toBeVisible();
+  await expect(activePanel).toBeHidden();
+  await expect(secondTalk).toBeVisible();
+});
+
 test('talk photo lightbox has a valid image and follows the selected photo', async ({
   page,
   request,
@@ -358,6 +386,12 @@ for (const viewport of talksVisualViewports) {
     });
     await page.goto(sitePath('/talks/'));
     await applyTalksVisualStabilizers(page);
+    if (viewport.width <= 700) {
+      await page.locator('[data-talk-timeline-item="0"]').click();
+      await expect(
+        page.locator('[data-talk-detail-panel="0"].is-active'),
+      ).toBeVisible();
+    }
     await expect(page.locator('.talk-media-grid').first()).toHaveScreenshot(
       `talks-media-grid-${viewport.label}.png`,
       talksMediaSnapshotOptions[viewport.label],
@@ -390,6 +424,21 @@ for (const viewport of talksVisualViewports.filter(({ label }) =>
     );
   });
 }
+
+test('talks visual: selected detail on smartphone portrait', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(sitePath('/talks/'));
+  await applyTalksVisualStabilizers(page);
+  await page.locator('[data-talk-timeline-item="1"]').click();
+
+  await expect(
+    page.locator('[data-talk-detail-panel="1"].is-active'),
+  ).toHaveScreenshot('talk-detail-smartphone-portrait-selected.png', {
+    maxDiffPixelRatio: 0.04,
+  });
+});
 
 test('public pages expose consistent SEO metadata', async ({ page }) => {
   for (const path of [
