@@ -152,7 +152,12 @@ const strengths = [
           </button>
         ))}
         <div class="strengths-core" aria-hidden="true">
-          <span>Top 5 strengths</span>
+          <span>
+            <span class="strengths-core-top" data-strengths-core-top>
+              Top
+            </span>{' '}
+            5 strengths
+          </span>
         </div>
       </div>
       <div class="strength-panels">
@@ -356,12 +361,14 @@ const strengths = [
     border: 1px dashed color-mix(in srgb, var(--line) 75%, transparent);
   }
   .strength-node {
+    --node-offset: 0px;
     position: absolute;
     z-index: 1;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%) rotate(var(--angle))
-      translateY(calc(var(--radius) * -1)) rotate(calc(var(--angle) * -1));
+      translateY(calc((var(--radius) + var(--node-offset)) * -1))
+      rotate(calc(var(--angle) * -1));
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -398,6 +405,7 @@ const strengths = [
   }
   .strengths-core {
     position: absolute;
+    z-index: 2;
     inset: 31%;
     display: grid;
     place-items: center;
@@ -412,7 +420,11 @@ const strengths = [
     text-align: center;
     font-size: 0.95rem;
     line-height: 1.4;
-    pointer-events: none;
+  }
+  .strengths-core span {
+    display: block;
+    max-width: 7ch;
+    text-wrap: balance;
   }
   .strength-panels {
     display: grid;
@@ -439,8 +451,25 @@ const strengths = [
     .strengths-layout {
       grid-template-columns: 1fr;
     }
-    .strengths-panels {
+    .strength-panels {
       max-width: 680px;
+    }
+    .strengths-dial {
+      --radius: clamp(132px, 18vw, 156px);
+      width: min(100%, 390px);
+    }
+    .strength-node {
+      min-width: 110px;
+      font-size: 0.88rem;
+      padding: 0.56rem 0.78rem;
+    }
+    .strengths-core {
+      inset: 34%;
+      font-size: 0.84rem;
+    }
+    .strength-node:nth-of-type(5) {
+      transform: translate(-50%, -50%) rotate(220deg)
+        translateY(calc((var(--radius) + 18px) * -1)) rotate(-220deg);
     }
   }
   @media (max-width: 700px) {
@@ -466,6 +495,21 @@ const strengths = [
     .strengths-core {
       inset: 34%;
       font-size: 0.82rem;
+    }
+  }
+  @media (max-width: 960px) and (max-height: 500px) {
+    .strengths-dial {
+      --radius: clamp(118px, 18vw, 148px);
+      width: min(100%, 360px);
+    }
+    .strength-node {
+      min-width: 112px;
+      font-size: 0.88rem;
+      padding: 0.56rem 0.82rem;
+    }
+    .strengths-core {
+      inset: 34%;
+      font-size: 0.84rem;
     }
   }
 </style>
