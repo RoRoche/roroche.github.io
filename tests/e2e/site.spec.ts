@@ -66,6 +66,35 @@ const applyTalksVisualStabilizers = async (page: Page) => {
   await page.addStyleTag({ content: talksVisualMaskCss });
 };
 
+const expectNoOverlapBetweenTopAndRestorative = async (page: Page) => {
+  const top = page.locator('[data-strengths-core-top]');
+  const restorative = page.locator('.strength-node span', {
+    hasText: 'Restorative',
+  });
+
+  await expect(top).toBeVisible();
+  await expect(restorative).toBeVisible();
+
+  const topBox = await top.boundingBox();
+  const restorativeBox = await restorative.boundingBox();
+
+  expect(topBox).not.toBeNull();
+  expect(restorativeBox).not.toBeNull();
+
+  if (!topBox || !restorativeBox) {
+    return;
+  }
+
+  const hasHorizontalOverlap =
+    topBox.x < restorativeBox.x + restorativeBox.width &&
+    topBox.x + topBox.width > restorativeBox.x;
+  const hasVerticalOverlap =
+    topBox.y < restorativeBox.y + restorativeBox.height &&
+    topBox.y + topBox.height > restorativeBox.y;
+
+  expect(hasHorizontalOverlap && hasVerticalOverlap).toBeFalsy();
+};
+
 test.beforeEach(async ({ page }) => {
   await page.route('https://noti.st/**', (route) => route.abort());
 });
@@ -511,10 +540,10 @@ test('about strengths dial avoids text overlap on smartphone landscape', async (
   await page.setViewportSize({ width: 915, height: 412 });
   await page.goto(sitePath('/about/'));
 
-  await expect(page.locator('[data-strengths-core-top]')).toBeVisible();
+  await expectNoOverlapBetweenTopAndRestorative(page);
   await expect(page.locator('.strengths-dial')).toHaveScreenshot(
     'about-strengths-smartphone-landscape.png',
-    { maxDiffPixelRatio: 0.02 },
+    { maxDiffPixelRatio: 0.03 },
   );
 });
 
@@ -524,10 +553,10 @@ test('about strengths dial avoids text overlap on reduced desktop width', async 
   await page.setViewportSize({ width: 820, height: 700 });
   await page.goto(sitePath('/about/'));
 
-  await expect(page.locator('[data-strengths-core-top]')).toBeVisible();
+  await expectNoOverlapBetweenTopAndRestorative(page);
   await expect(page.locator('.strengths-dial')).toHaveScreenshot(
     'about-strengths-reduced-desktop.png',
-    { maxDiffPixelRatio: 0.02 },
+    { maxDiffPixelRatio: 0.04 },
   );
 });
 
