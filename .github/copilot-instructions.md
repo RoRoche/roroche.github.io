@@ -20,7 +20,7 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 - **Lighthouse budgets**: `npm run audit:lighthouse`
 - **Full local gate (matches CI flow)**: `npm run validate`
 - **Staged-only pre-commit checks**: `npm run check:staged && npm run test:staged`
-- **Staged-only pre-commit checks**: `npm run check:staged && npm run test:staged` (+ `npm run audit:dependencies` automatically when dependency/security files are staged)
+- **Staged-only pre-commit checks**: `npm run check:staged && npm run test:staged` (+ `npm run audit:dependencies` automatically when dependency/security files are staged, and a focused About visual check repeated twice when About visual files change)
 - **CI parity check before commit (recommended)**: `npm run check && npm run test:staged`
 
 ### Single-test commands
@@ -37,6 +37,11 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 > 1. `npm run test:e2e -- -g "talks visual:"`
 > 2. `npm run test:staged`
 > 3. Regenerate snapshots with `npm run test:e2e -- -g "talks visual:" --update-snapshots` only when the UI change is intentional.
+>
+> For About strengths visual changes (`src/pages/about.astro`, related snapshots, or the About visual tests), run:
+>
+> 1. `npm run test:e2e -- --workers=1 --retries=0 --repeat-each=2 -g "about strengths dial avoids text overlap"`
+> 2. `npm run test:staged`
 >
 > If work touches dependencies (`package.json` / lockfile), run:
 >
@@ -82,6 +87,7 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 - **Staged checks run from a snapshot**: `scripts/test-staged.mjs` checks out staged content into a temp snapshot and selects unit/e2e scope via `scripts/staged-test-plan.mjs`.
 - **Accessibility invariants are guarded by tests**: keep visible keyboard focus, skip-link behavior, and no-JS article/topic navigation intact (covered in `tests/e2e/site.spec.ts`).
 - **Visual E2E tests must be deterministic**: for third-party embeds (Notist/Sessionize), mask/stub dynamic content in tests, disable animations, and keep explicit screenshot tolerances to stay stable on Linux CI.
+- **Visual assertions should pair behavior with pixels**: for fragile layouts (like the About strengths dial), keep a geometric non-overlap assertion in addition to screenshot comparison so CI rendering variance does not hide real regressions.
 - **Dependency security gate is strict**: CI fails on OSV vulnerabilities (`--fail-on-vuln=true`), including transitive deps; when needed, pin safe transitive versions with `overrides` and update `package-lock.json`.
 - **Dependency audit gate is strict**: `npm run audit:dependencies` fails on unignored high/critical advisories and is backed by `npm-audit-allowlist.json`.
 - **Security exception hygiene**: keep npm/OSV ignores minimal, time-bounded, and justified; `npm-audit-allowlist.json` and `osv-scanner.toml` must stay in sync and be cleaned up once upstream fixes land.
