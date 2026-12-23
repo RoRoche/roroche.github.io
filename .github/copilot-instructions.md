@@ -20,7 +20,7 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 - **E2E (Playwright)**: `npm run test:e2e`
 - **Lighthouse budgets**: `npm run audit:lighthouse`
 - **Full local gate (matches CI flow)**: `npm run validate`
-- **Staged-only pre-commit checks**: `npm run format:staged && npm run check:staged && npm run test:staged` (+ `npm run audit:dependencies` automatically when dependency/security files are staged, and a fast multi-page visual subset when UI/visual files change)
+- **Staged-only pre-commit checks**: `npm run format:staged && npm run check:staged && npm run test:staged` (+ `npm run audit:dependencies` automatically when dependency/security files are staged)
 - **CI parity check before commit (recommended)**: `npm run check && npm run test:staged`
 
 ### Single-test commands
