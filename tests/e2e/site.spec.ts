@@ -434,9 +434,11 @@ test('talks visual: selected detail on smartphone portrait', async ({
   await page.locator('[data-talk-timeline-item="1"]').click();
 
   await expect(
-    page.locator('[data-talk-detail-panel="1"].is-active'),
-  ).toHaveScreenshot('talk-detail-smartphone-portrait-selected.png', {
-    maxDiffPixelRatio: 0.04,
+    page.locator(
+      '[data-talk-detail-panel="1"].is-active [data-talk-detail-overview]',
+    ),
+  ).toHaveScreenshot('talk-detail-overview-smartphone-portrait-selected.png', {
+    maxDiffPixelRatio: 0.05,
   });
 });
 

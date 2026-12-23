@@ -11,6 +11,7 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 - **Dev with local demo articles**: `npm run dev:demo`
 - **Sync external articles**: `npm run sync:articles` (or `npm run sync:articles -- ../articles`)
 - **Format**: `npm run format` / `npm run format:check`
+- **Staged format (used by Husky pre-commit)**: `npm run format:staged`
 - **Direct Prettier format (when needed)**: `npx prettier --write`
 - **Static/type checks**: `npm run check`
 - **Lint**: `npm run lint`, `npm run lint:css`, `npm run lint:prose`, `npm run lint:html`
@@ -19,7 +20,7 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 - **E2E (Playwright)**: `npm run test:e2e`
 - **Lighthouse budgets**: `npm run audit:lighthouse`
 - **Full local gate (matches CI flow)**: `npm run validate`
-- **Staged-only pre-commit checks**: `npm run check:staged && npm run test:staged` (+ `npm run audit:dependencies` automatically when dependency/security files are staged, and a fast multi-page visual subset when UI/visual files change)
+- **Staged-only pre-commit checks**: `npm run format:staged && npm run check:staged && npm run test:staged` (+ `npm run audit:dependencies` automatically when dependency/security files are staged, and a fast multi-page visual subset when UI/visual files change)
 - **CI parity check before commit (recommended)**: `npm run check && npm run test:staged`
 
 ### Single-test commands
@@ -37,10 +38,13 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 > 2. `npm run test:staged`
 > 3. Regenerate snapshots with `npm run test:e2e -- -g "talks visual:" --update-snapshots` only when the UI change is intentional.
 >
+> Husky pre-commit auto-formats staged files (`npm run format:staged`) before running staged checks. Do not skip this step manually.
+>
 > For UI/visual changes (`src/pages/**`, `src/layouts/**`, `src/styles/**`, `src/scripts/**`, `tests/e2e/site.spec.ts`, or `tests/e2e/site.spec.ts-snapshots/**`), run:
 >
 > 1. `npm run test:e2e -- --workers=1 --retries=0 -g "talks smartphone portrait moves to detail and back to the timeline|talks visual:|home hero matches|about introduction matches|about strengths dial avoids text overlap|homepage articles switch to horizontal gallery|articles use horizontal gallery with pagination|articles keep horizontal gallery on mobile screens"`
-> 2. `npm run test:staged`
+> 2. `npm run test:e2e -- --workers=1 --retries=0 --repeat-each=2 -g "talks visual: selected detail on smartphone portrait"`
+> 3. `npm run test:staged`
 >
 > If work touches dependencies (`package.json` / lockfile), run:
 >
@@ -86,6 +90,7 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 - **Staged checks run from a snapshot**: `scripts/test-staged.mjs` checks out staged content into a temp snapshot and selects unit/e2e scope via `scripts/staged-test-plan.mjs`.
 - **Accessibility invariants are guarded by tests**: keep visible keyboard focus, skip-link behavior, and no-JS article/topic navigation intact (covered in `tests/e2e/site.spec.ts`).
 - **Visual E2E tests must be deterministic**: for third-party embeds (Notist/Sessionize), mask/stub dynamic content in tests, disable animations, and keep explicit screenshot tolerances to stay stable on Linux CI.
+- **Prefer stable visual targets**: for long mobile panels, snapshot deterministic sub-sections (e.g. detail overview/header) rather than the full dynamic-height panel.
 - **Visual assertions should pair behavior with pixels**: for fragile layouts (like the About strengths dial), keep a geometric non-overlap assertion in addition to screenshot comparison so CI rendering variance does not hide real regressions.
 - **Dependency security gate is strict**: CI fails on OSV vulnerabilities (`--fail-on-vuln=true`), including transitive deps; when needed, pin safe transitive versions with `overrides` and update `package-lock.json`.
 - **Dependency audit gate is strict**: `npm run audit:dependencies` fails on unignored high/critical advisories and is backed by `npm-audit-allowlist.json`.

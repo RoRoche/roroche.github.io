@@ -223,27 +223,29 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
             aria-labelledby={`talk-timeline-item-${index}`}
             data-talk-detail-panel={index}
           >
-            <button
-              type="button"
-              class="talk-detail-back"
-              data-talk-back-to-list
-            >
-              ← Back to talks list
-            </button>
-            <div class="section-heading">
-              <div>
-                <h2>{talk.title}</h2>
-              </div>
-              <div class="event-card" role="group">
-                <span class="event-organizer">{talk.organizer}</span>
-                <strong>{talk.event}</strong>
-                <time datetime={talk.date}>
-                  {new Date(talk.date).toLocaleDateString('en-GB', {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })}
-                </time>
+            <div class="talk-detail-overview" data-talk-detail-overview>
+              <button
+                type="button"
+                class="talk-detail-back"
+                data-talk-back-to-list
+              >
+                ← Back to talks list
+              </button>
+              <div class="section-heading">
+                <div>
+                  <h2>{talk.title}</h2>
+                </div>
+                <div class="event-card" role="group">
+                  <span class="event-organizer">{talk.organizer}</span>
+                  <strong>{talk.event}</strong>
+                  <time datetime={talk.date}>
+                    {new Date(talk.date).toLocaleDateString('en-GB', {
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric',
+                    })}
+                  </time>
+                </div>
               </div>
             </div>
             <div class="two-columns">
