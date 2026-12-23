@@ -20,6 +20,7 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 - **Lighthouse budgets**: `npm run audit:lighthouse`
 - **Full local gate (matches CI flow)**: `npm run validate`
 - **Staged-only pre-commit checks**: `npm run check:staged && npm run test:staged`
+- **Staged-only pre-commit checks**: `npm run check:staged && npm run test:staged` (+ `npm run audit:dependencies` automatically when dependency/security files are staged)
 - **CI parity check before commit (recommended)**: `npm run check && npm run test:staged`
 
 ### Single-test commands
@@ -43,7 +44,8 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 > 2. `npm run audit:dependencies`
 > 3. `npm run check`
 > 4. `npm run test:staged`
-> 5. If OSV still fails only on transitive deps with no upstream fix, document a scoped exception in `osv-scanner.toml` with explicit GHSA IDs, reason, and `effectiveUntil`.
+> 5. If audit still fails only on transitive deps with no upstream fix, add a scoped, time-bounded GHSA exception to **both** `npm-audit-allowlist.json` and `osv-scanner.toml` (same IDs/reason/expiry) and re-run `npm run audit:dependencies`.
+> 6. Before opening a PR after dependency/security edits, run `npm run audit:dependencies`; it also verifies that npm and OSV allowlists are synchronized.
 
 ## High-level architecture
 
@@ -81,5 +83,7 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 - **Accessibility invariants are guarded by tests**: keep visible keyboard focus, skip-link behavior, and no-JS article/topic navigation intact (covered in `tests/e2e/site.spec.ts`).
 - **Visual E2E tests must be deterministic**: for third-party embeds (Notist/Sessionize), mask/stub dynamic content in tests, disable animations, and keep explicit screenshot tolerances to stay stable on Linux CI.
 - **Dependency security gate is strict**: CI fails on OSV vulnerabilities (`--fail-on-vuln=true`), including transitive deps; when needed, pin safe transitive versions with `overrides` and update `package-lock.json`.
-- **Security exception hygiene**: keep OSV ignores minimal, time-bounded, and justified in `osv-scanner.toml`; remove them as soon as upstream fixes are available.
+- **Dependency audit gate is strict**: `npm run audit:dependencies` fails on unignored high/critical advisories and is backed by `npm-audit-allowlist.json`.
+- **Security exception hygiene**: keep npm/OSV ignores minimal, time-bounded, and justified; `npm-audit-allowlist.json` and `osv-scanner.toml` must stay in sync and be cleaned up once upstream fixes land.
+- **Security workflow detects drift early**: `.github/workflows/security.yml` runs `npm run audit:dependencies` before OSV jobs so allowlist mismatches are caught before `osv-scan`.
 - **Unit test style**: keep Arrange / Act / Assert structure in Node tests (`scripts/*.test.mjs`).

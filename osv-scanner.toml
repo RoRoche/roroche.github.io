@@ -22,3 +22,8 @@ reason = "Transitive npm dependency domutils@3.2.2 comes from astro -> svgo -> c
 id = "GHSA-qx47-vpjg-465w"
 effectiveUntil = 2027-03-31
 reason = "Transitive npm dependency domutils@3.2.2 comes from astro -> svgo -> css-select. Upstream chain does not yet allow domutils 4.x."
+
+[[IgnoredVulns]]
+id = "GHSA-67qx-9g9r-35qr"
+effectiveUntil = 2027-03-31
+reason = "Transitive npm dependency domutils@3.2.2 comes from astro -> svgo -> css-select. Upstream chain does not yet allow domutils 4.x."

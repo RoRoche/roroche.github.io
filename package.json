@@ -27,7 +27,7 @@
     "lint:css": "stylelint \"src/styles/**/*.css\" --max-warnings 0",
     "lint:html": "html-validate \"dist/**/*.html\"",
     "lint:dead-code": "knip",
-    "audit:dependencies": "npm audit --audit-level=high",
+    "audit:dependencies": "node scripts/audit-dependencies.mjs",
     "audit:lighthouse": "node scripts/run-lighthouse.mjs",
     "lint:fix": "npm run lint -- --fix",
     "quality": "npm run lint && npm run lint:css && npm run lint:prose && npm run format:check && npm run check && npm run test:coverage && npm run lint:dead-code",

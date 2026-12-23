@@ -1,5 +1,10 @@
 set -eu
 
 git --no-pager diff --cached --check
+
+if git --no-pager diff --cached --name-only | grep -Eq '^(package\.json|package-lock\.json|npm-audit-allowlist\.json|osv-scanner\.toml|scripts/audit-dependencies\.mjs)$'; then
+  npm run audit:dependencies --silent
+fi
+
 npm run check:staged --silent
 npm run test:staged --silent
