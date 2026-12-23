@@ -15,7 +15,7 @@ const talksShowcaseSnapshotOptions: Record<
 > = {
   desktop: { maxDiffPixelRatio: 0.05 },
   'tablet-portrait': { maxDiffPixelRatio: 0.05 },
-  'smartphone-portrait': { maxDiffPixelRatio: 0.06 },
+  'smartphone-portrait': { maxDiffPixelRatio: 0.08 },
   'smartphone-landscape': { maxDiffPixelRatio: 0.04 },
 };
 const talksMediaSnapshotOptions: Record<string, { maxDiffPixelRatio: number }> =

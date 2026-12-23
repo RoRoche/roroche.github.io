@@ -45,6 +45,8 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 > 1. `npm run test:e2e -- --workers=1 --retries=0 -g "talks smartphone portrait moves to detail and back to the timeline|talks visual:|home hero matches|about introduction matches|about strengths dial avoids text overlap|homepage articles switch to horizontal gallery|articles use horizontal gallery with pagination|articles keep horizontal gallery on mobile screens"`
 > 2. `npm run test:e2e -- --workers=1 --retries=0 --repeat-each=2 -g "talks visual: selected detail on smartphone portrait"`
 > 3. `npm run test:staged`
+> 4. **Before push**, run the full suite once: `npm run test:e2e` (not only filtered tests).
+> 5. If any talks visual snapshot changes, update and commit **both** `*-darwin.png` and `*-linux.png` baselines for the same test.
 >
 > If work touches dependencies (`package.json` / lockfile), run:
 >
