@@ -6,8 +6,8 @@ if git --no-pager diff --cached --name-only | grep -Eq '^(package\.json|package-
   npm run audit:dependencies --silent
 fi
 
-if git --no-pager diff --cached --name-only | grep -Eq '^(src/pages/about\.astro|tests/e2e/site\.spec\.ts|tests/e2e/site\.spec\.ts-snapshots/about-strengths-(smartphone-landscape|reduced-desktop)-(darwin|linux)\.png)$'; then
-  npm run --silent test:e2e -- --workers=1 --retries=0 --repeat-each=2 -g "about strengths dial avoids text overlap"
+if git --no-pager diff --cached --name-only | grep -Eq '^(src/(pages|layouts|styles|scripts)/|tests/e2e/site\.spec\.ts|tests/e2e/site\.spec\.ts-snapshots/)'; then
+  npm run --silent test:e2e -- --workers=1 --retries=0 -g "talks visual:|home hero matches|about introduction matches|about strengths dial avoids text overlap|homepage articles switch to horizontal gallery|articles use horizontal gallery with pagination|articles keep horizontal gallery on mobile screens"
 fi
 
 npm run check:staged --silent
