@@ -80,7 +80,7 @@ Deliver reliable, tested, CI-compliant changes for this static Astro site with s
 
 ### 4) Validation pipeline (local and CI)
 
-- CI (`.github/workflows/ci.yml`) runs audit -> sync -> lint/format/check -> coverage/mutation/dead-code -> build/html validation -> Playwright -> Lighthouse.
+- CI (`.github/workflows/ci.yml`) runs a fail-fast validate job (audit -> sync -> lint/format/check -> coverage -> dead-code -> build/html validation -> Playwright -> Lighthouse), then runs mutation testing in a separate final job.
 - Deploy (`.github/workflows/deploy.yml`) runs only after successful `Validate` on `main`, re-syncs articles, re-validates, then publishes `dist`.
 
 ## Key conventions specific to this repository

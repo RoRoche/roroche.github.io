@@ -39,15 +39,6 @@ jobs:
         run: npm run check
       - name: Tests
         run: npm run test:coverage
-      - name: Mutation testing
-        run: npm run test:mutation
-      - name: Upload mutation report
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: mutation-report
-          path: reports/mutation/
-          if-no-files-found: warn
       - name: Dead-code and dependency usage
         run: npm run lint:dead-code
       - name: Build
@@ -58,3 +49,22 @@ jobs:
         run: npm run test:e2e
       - name: Lighthouse budgets
         run: npm run audit:lighthouse
+
+  mutation:
+    needs: check
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+      - run: npm ci
+      - name: Mutation testing
+        run: npm run test:mutation
+      - name: Upload mutation report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: mutation-report
+          path: reports/mutation/
+          if-no-files-found: warn
