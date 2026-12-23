@@ -505,6 +505,32 @@ test('about introduction matches the visual baseline', async ({ page }) => {
   );
 });
 
+test('about strengths dial avoids text overlap on smartphone landscape', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 915, height: 412 });
+  await page.goto(sitePath('/about/'));
+
+  await expect(page.locator('[data-strengths-core-top]')).toBeVisible();
+  await expect(page.locator('.strengths-dial')).toHaveScreenshot(
+    'about-strengths-smartphone-landscape.png',
+    { maxDiffPixelRatio: 0.02 },
+  );
+});
+
+test('about strengths dial avoids text overlap on reduced desktop width', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 820, height: 700 });
+  await page.goto(sitePath('/about/'));
+
+  await expect(page.locator('[data-strengths-core-top]')).toBeVisible();
+  await expect(page.locator('.strengths-dial')).toHaveScreenshot(
+    'about-strengths-reduced-desktop.png',
+    { maxDiffPixelRatio: 0.02 },
+  );
+});
+
 test('articles keep desktop card grid on wide screens', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(sitePath('/articles/'));
