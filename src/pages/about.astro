@@ -54,7 +54,12 @@ const strengths = [
 ];
 ---
 
-<Layout title="About">
+<Layout
+  title="About"
+  pageData={({ person, url }) => [
+    { '@type': 'ProfilePage', url, mainEntity: person },
+  ]}
+>
   <section class="container page-intro about-intro">
     <div class="about-intro-copy">
       <p class="eyebrow">The person behind the practice</p>

@@ -3,14 +3,24 @@ import Layout from '../layouts/Layout.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import EmptyArticles from '../components/EmptyArticles.astro';
 import { getArticles, href } from '../lib/content';
-import { expertise } from '../data/site';
+import { expertise, site } from '../data/site';
 import { projects } from '../data/projects';
 import { getHomepageBookmarks } from '../lib/raindrop';
 const articles = (await getArticles()).slice(0, 3);
 const bookmarks = await getHomepageBookmarks();
 ---
 
-<Layout>
+<Layout
+  pageData={({ person, url }) => [
+    {
+      '@type': 'WebSite',
+      name: site.name,
+      description: site.description,
+      url,
+      author: person,
+    },
+  ]}
+>
   <section class="hero container">
     <div class="hero-copy">
       <p class="eyebrow">

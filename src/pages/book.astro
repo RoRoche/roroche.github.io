@@ -7,7 +7,18 @@ const related = (await getArticles())
   .slice(0, 3);
 ---
 
-<Layout title="From Code to Leadership">
+<Layout
+  title="From Code to Leadership"
+  pageData={({ person, url }) => [
+    {
+      '@type': 'Book',
+      name: 'From Code to Leadership',
+      url,
+      author: person,
+      creativeWorkStatus: 'In development',
+    },
+  ]}
+>
   <section class="container book-intro page-intro">
     <div>
       <p class="eyebrow">A book in progress</p>

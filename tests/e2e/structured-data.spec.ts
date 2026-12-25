@@ -1,0 +1,85 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const base = (process.env.BASE_PATH ?? '/').replace(/\/+$/, '');
+const selector = 'head script[type="application/ld+json"]';
+
+async function readGraph(page: Page) {
+  const script = page.locator(selector);
+  await expect(script).toHaveCount(1);
+  const data = JSON.parse((await script.textContent())!);
+  expect(data['@context']).toBe('https://schema.org');
+  const [person, ...entities] = data['@graph'];
+  expect(person).toMatchObject({
+    '@type': 'Person',
+    '@id': expect.stringMatching(/^https?:\/\/.+#person$/),
+    jobTitle: 'Software Architect & IT Technical Manager',
+    worksFor: { name: 'Accenture' },
+    affiliation: { name: 'ISIMA' },
+  });
+  expect(person.sameAs).toHaveLength(5);
+  expect(person.knowsAbout).toHaveLength(16);
+  expect(entities.length).toBeGreaterThan(0);
+  for (const entity of entities) {
+    expect(entity.author ?? entity.performer ?? entity.mainEntity).toEqual({
+      '@id': person['@id'],
+    });
+  }
+  return entities;
+}
+
+for (const [path, type] of [
+  ['/', 'WebSite'],
+  ['/about/', 'ProfilePage'],
+  ['/book/', 'Book'],
+  ['/articles/', 'CollectionPage'],
+  ['/articles/category/testing/', 'CollectionPage'],
+  ['/talks/', 'Event'],
+  ['/open-source/', 'SoftwareSourceCode'],
+]) {
+  test('structured data for ' + path, async ({ page }) => {
+    await page.goto(base + path, { waitUntil: 'domcontentloaded' });
+    const entities = await readGraph(page);
+    for (const entity of entities) {
+      expect(entity['@type']).toBe(type);
+      if (type === 'SoftwareSourceCode') {
+        expect(entity.codeRepository).toBe(
+          'https://github.com/RoRoche/' + entity.name,
+        );
+      } else if (type === 'Event') {
+        expect(entity.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      } else {
+        expect(entity.url).toBe(
+          await page.locator('link[rel=canonical]').getAttribute('href'),
+        );
+      }
+    }
+  });
+}
+
+test('published article metadata matches the page', async ({ page }) => {
+  await page.goto(base + '/articles/');
+  const url = await page
+    .locator('.article-card a')
+    .first()
+    .getAttribute('href');
+  await page.goto(url!);
+  const [post] = await readGraph(page);
+  expect(post).toMatchObject({
+    '@type': 'BlogPosting',
+    headline: await page.locator('h1').innerText(),
+    url: await page.locator('link[rel=canonical]').getAttribute('href'),
+    image: await page
+      .locator('meta[property="og:image"]')
+      .getAttribute('content'),
+    datePublished: expect.stringMatching(/^\d{4}-\d{2}-\d{2}/),
+  });
+});
+
+test('no structured data on the noindex error page', async ({ page }) => {
+  await page.goto(base + '/404.html');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute(
+    'content',
+    /noindex/,
+  );
+  await expect(page.locator(selector)).toHaveCount(0);
+});

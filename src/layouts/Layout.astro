@@ -4,7 +4,9 @@ import Analytics from '../components/Analytics.astro';
 import '../styles/global.css';
 import { site } from '../data/site';
 import { href } from '../lib/content';
+import { structuredData, type PageData } from '../lib/structured-data';
 interface Props {
+  pageData?: PageData;
   title?: string;
   description?: string;
   image?: string;
@@ -14,6 +16,7 @@ const {
   title,
   description = site.description,
   image = href('social.png'),
+  pageData,
   noindex = false,
 } = Astro.props;
 const pageTitle = title
@@ -50,6 +53,13 @@ const nav = [
         // The default dark theme remains available when storage is disabled.
       }
     </script>
+    {!noindex && pageData && (
+      <script
+        type="application/ld+json"
+        is:inline
+        set:html={structuredData(canonical, image, pageData)}
+      />
+    )}
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

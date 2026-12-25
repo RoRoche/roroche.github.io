@@ -3,11 +3,16 @@ import Layout from '../../layouts/Layout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import EmptyArticles from '../../components/EmptyArticles.astro';
 import { getArticles, href } from '../../lib/content';
-import { categories, labels } from '../../data/site';
+import { categories, labels, site } from '../../data/site';
 const articles = await getArticles();
 ---
 
-<Layout title="Articles">
+<Layout
+  pageData={({ person, url }) => [
+    { '@type': 'CollectionPage', name: 'Articles', url, author: person },
+  ]}
+  title="Articles"
+>
   <section class="container page-intro">
     <p class="eyebrow">The engineering notebook</p>
     <h1>
@@ -21,20 +26,10 @@ const articles = await getArticles();
       <a class="text-link" href={href('rss.xml')}>
         Subscribe via RSS ↗
       </a>
-      <a
-        class="text-link"
-        href="https://medium.com/@romain.rochegude"
-        target="_blank"
-        rel="noreferrer"
-      >
+      <a class="text-link" href={site.medium} target="_blank" rel="noreferrer">
         Medium ↗
       </a>
-      <a
-        class="text-link"
-        href="https://dev.to/roroche/"
-        target="_blank"
-        rel="noreferrer"
-      >
+      <a class="text-link" href={site.dev} target="_blank" rel="noreferrer">
         DEV.to ↗
       </a>
     </div>

@@ -13,7 +13,17 @@ const filtered = articles.filter(
 );
 ---
 
-<Layout title={`${labels[category!]} articles`}>
+<Layout
+  pageData={({ person, url }) => [
+    {
+      '@type': 'CollectionPage',
+      name: `${labels[category!]} articles`,
+      url,
+      author: person,
+    },
+  ]}
+  title={`${labels[category!]} articles`}
+>
   <section class="container page-intro">
     <p class="eyebrow">The engineering notebook</p>
     <h1>

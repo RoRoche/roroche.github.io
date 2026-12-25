@@ -17,6 +17,19 @@ const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${
 ---
 
 <Layout
+  pageData={({ person, url, image }) => [
+    {
+      '@type': 'BlogPosting',
+      headline: article.data.title,
+      description: article.data.description,
+      datePublished: article.data.date.toISOString(),
+      author: person,
+      url,
+      image,
+      keywords: article.data.tags,
+      articleSection: labels[article.data.category],
+    },
+  ]}
   title={article.data.title}
   description={article.data.description}
   image={asset(article.data.image)}

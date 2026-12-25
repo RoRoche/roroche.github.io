@@ -122,10 +122,23 @@ const sessionizeEmbedScriptUrlLight =
   'https://sessionize.com/api/speaker/sessions/3vyqj2xx4l/0x0x3fb393x';
 const sessionizeEmbedScriptUrlDark =
   'https://sessionize.com/api/speaker/sessions/3vyqj2xx4l/1x1x3fb393x';
-const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
+import { site } from '../data/site';
 ---
 
-<Layout title="Talks & Teaching">
+<Layout
+  title="Talks & Teaching"
+  pageData={({ person }) =>
+    talks.map((talk) => ({
+      '@type': 'Event' as const,
+      name: talk.title.replaceAll('`', ''),
+      description: talk.lead,
+      startDate: talk.date,
+      url: talk.officialUrl,
+      organizer: { '@type': 'Organization' as const, name: talk.organizer },
+      performer: person,
+    }))
+  }
+>
   <section class="container page-intro">
     <p class="eyebrow">Learning, together</p>
     <h1>
@@ -150,7 +163,7 @@ const sessionizeProfileUrl = 'https://sessionize.com/romain-rochegude';
         </div>
         <a
           class="text-link"
-          href={sessionizeProfileUrl}
+          href={site.sessionize}
           target="_blank"
           rel="noreferrer"
         >
