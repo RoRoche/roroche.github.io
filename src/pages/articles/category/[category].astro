@@ -7,6 +7,23 @@ export function getStaticPaths() {
   return categories.map((category) => ({ params: { category } }));
 }
 const { category } = Astro.params;
+const descriptions = {
+  architecture:
+    'Explore software architecture decisions, from hexagonal design and domain boundaries to executable architecture rules.',
+  testing:
+    'Explore Java testing techniques, from expressive assertions to mutation testing, and learn how to assess the quality of a test suite.',
+  devops:
+    'Explore delivery pipelines, continuous integration and automation techniques for reliable software releases.',
+  leadership:
+    'Read about mentoring engineers, guiding technical decisions and helping teams take ownership of software quality.',
+  'software-engineering':
+    'Explore everyday software engineering practices that improve code quality, shorten feedback loops and support sustainable delivery.',
+  ai: 'Explore how AI changes software development, from generating code to reviewing it and taking responsibility for its quality.',
+};
+const topic =
+  category === 'software-engineering'
+    ? 'Software Engineering Practices'
+    : labels[category!];
 const articles = await getArticles();
 const filtered = articles.filter(
   (article) => article.data.category === category,
@@ -22,7 +39,9 @@ const filtered = articles.filter(
       author: person,
     },
   ]}
-  title={`${labels[category!]} articles`}
+  title={`${topic} Articles — Romain Rochegude`}
+  description={descriptions[category!]}
+  noindex={filtered.some((article) => !article.data.draft) ? false : 'follow'}
 >
   <section class="container page-intro">
     <p class="eyebrow">The engineering notebook</p>

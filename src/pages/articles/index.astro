@@ -11,7 +11,9 @@ const articles = await getArticles();
   pageData={({ person, url }) => [
     { '@type': 'CollectionPage', name: 'Articles', url, author: person },
   ]}
-  title="Articles"
+  card="articles"
+  title="Software Engineering Articles — Romain Rochegude"
+  description="Explore practical articles on software architecture, testing, automation, artificial intelligence and technical leadership."
 >
   <section class="container page-intro">
     <p class="eyebrow">The engineering notebook</p>

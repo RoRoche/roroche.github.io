@@ -30,7 +30,12 @@ const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${
       articleSection: labels[article.data.category],
     },
   ]}
-  title={article.data.title}
+  title={`${article.data.title} — Romain Rochegude`}
+  article={{
+    published: article.data.date.toISOString(),
+    section: labels[article.data.category],
+    tags: article.data.tags,
+  }}
   description={article.data.description}
   image={asset(article.data.image)}
   noindex={article.data.draft}

@@ -2,7 +2,7 @@ export const site = {
   name: 'Romain Rochegude',
   role: 'Software architect & technical leader',
   description:
-    'Software architecture, quality, automation and technical leadership. Articles, open-source tools and ideas by Romain Rochegude.',
+    'Software Architect and IT Technical Manager sharing practical insights on software architecture, quality, automation and technical leadership.',
   medium: 'https://medium.com/@romain.rochegude',
   dev: 'https://dev.to/roroche/',
   sessionize: 'https://sessionize.com/romain-rochegude',

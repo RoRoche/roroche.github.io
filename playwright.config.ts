@@ -22,7 +22,7 @@ export default defineConfig({
   },
   webServer: {
     command: `npm run preview -- --host 127.0.0.1 --port ${precommitPort ?? '4321'}`,
-    url: baseURL,
+    url: baseURL + (process.env.BASE_PATH ?? '').replace(/\/+$/, '') + '/',
     reuseExistingServer: !process.env.CI && !precommitPort,
     timeout: 30_000,
   },

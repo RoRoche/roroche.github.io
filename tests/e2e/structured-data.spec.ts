@@ -32,7 +32,6 @@ for (const [path, type] of [
   ['/about/', 'ProfilePage'],
   ['/book/', 'Book'],
   ['/articles/', 'CollectionPage'],
-  ['/articles/category/testing/', 'CollectionPage'],
   ['/talks/', 'Event'],
   ['/open-source/', 'SoftwareSourceCode'],
 ]) {
@@ -64,6 +63,25 @@ test('published article metadata matches the page', async ({ page }) => {
     .getAttribute('href');
   await page.goto(url!);
   const [post] = await readGraph(page);
+  for (const [field, value] of Object.entries({
+    'og:type': 'article',
+    'article:published_time': post.datePublished,
+    'article:section': post.articleSection,
+    'article:author': new URL(base + '/about/', post.url).href,
+    'og:description': post.description,
+  })) {
+    await expect(page.locator(`meta[property="${field}"]`)).toHaveAttribute(
+      'content',
+      value,
+    );
+  }
+  expect(
+    await page
+      .locator('meta[property="article:tag"]')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute('content')),
+      ),
+  ).toEqual(post.keywords);
   expect(post).toMatchObject({
     '@type': 'BlogPosting',
     headline: await page.locator('h1').innerText(),
@@ -82,4 +100,31 @@ test('no structured data on the noindex error page', async ({ page }) => {
     /noindex/,
   );
   await expect(page.locator(selector)).toHaveCount(0);
+});
+
+test('only categories with published articles are indexable', async ({
+  page,
+}) => {
+  await page.goto(base + '/articles/');
+  const paths = await page
+    .locator('.filters a:not([aria-current])')
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')!));
+  expect(paths.length).toBeGreaterThan(0);
+  for (const path of paths) {
+    await page.goto(path);
+    const robots = page.locator('meta[name=robots]');
+    if (
+      await page
+        .locator('.article-card')
+        .filter({ hasNotText: 'Draft preview' })
+        .count()
+    ) {
+      await expect(robots).toHaveCount(0);
+      const [collection] = await readGraph(page);
+      expect(collection['@type']).toBe('CollectionPage');
+    } else {
+      await expect(robots).toHaveAttribute('content', 'noindex, follow');
+      await expect(page.locator(selector)).toHaveCount(0);
+    }
+  }
 });
