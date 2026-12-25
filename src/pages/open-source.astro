@@ -1,7 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { site } from '../data/site';
+import { additionalTools } from '../lib/tools';
 import { projects } from '../data/projects';
+const tools = await additionalTools;
 ---
 
 <Layout
@@ -83,4 +85,24 @@ import { projects } from '../data/projects';
       </article>
     ))}
   </section>
+  {tools.length > 0 && (
+    <section class="section container">
+      <h2>More tools on Maven Central</h2>
+      <ul>
+        {tools.map((name) => (
+          <li class="actions" data-additional-tool>
+            <a class="text-link" href={`${site.github}/${name}`}>
+              {name} ↗
+            </a>
+            <a
+              class="text-link"
+              href={`https://central.sonatype.com/artifact/com.github.roroche/${name}`}
+            >
+              Maven Central ↗
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </Layout>

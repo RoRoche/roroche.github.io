@@ -551,8 +551,87 @@ test('internal links resolve to generated pages and assets', async ({
   }
 });
 
+// Keep the visual baseline independent of build date, feeds and fixture articles.
+async function stabilizeMetrics(page: Page) {
+  // The fixed progress ring depends on document height and is outside the hero.
+  await page.addStyleTag({ content: '.back-to-top { visibility: hidden }' });
+  await page.locator('.hero-metrics strong').evaluateAll((nodes) => {
+    const values = ['16+', '4', '3', '2'];
+    nodes.forEach((node, index) => {
+      node.textContent = values[index];
+    });
+  });
+  await page
+    .locator('.hero-metrics span')
+    .nth(2)
+    .evaluate((node) => {
+      node.textContent = 'Published articles';
+    });
+  await page
+    .locator('.hero-metrics span')
+    .nth(3)
+    .evaluate((node) => {
+      node.textContent = 'Technical talks';
+    });
+}
+
+test('homepage metrics link to their sources and reflow without JavaScript', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto(sitePath('/'));
+  const links = page.locator('.hero-metrics a');
+  await expect(links).toHaveCount(4);
+  const values = await links.locator('strong').allTextContents();
+  expect(values[0]).toMatch(/^\d+\+$/);
+  for (const [i, path] of [
+    '/about/',
+    '/open-source/',
+    '/articles/',
+    '/talks/',
+  ].entries()) {
+    await expect(links.nth(i)).toHaveAttribute('href', sitePath(path));
+  }
+  for (const [width, columns] of [
+    [1280, 4],
+    [390, 2],
+    [320, 2],
+  ]) {
+    await page.setViewportSize({ width, height: 844 });
+    const boxes = await links.evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().toJSON()),
+    );
+    expect(new Set(boxes.map((box) => box.x)).size).toBe(columns);
+    expect(new Set(boxes.map((box) => box.y)).size).toBe(4 / columns);
+    for (const box of boxes) expect(box.right).toBeLessThanOrEqual(width);
+  }
+  await page.goto(sitePath('/articles/'));
+  expect(Number(values[2])).toBe(
+    await page
+      .locator('.article-card')
+      .filter({ hasNotText: 'Draft preview' })
+      .count(),
+  );
+  await page.goto(sitePath('/open-source/'));
+  expect(Number(values[1])).toBe(
+    await page.locator('.project-detail, [data-additional-tool]').count(),
+  );
+  await page.goto(sitePath('/talks/'), { waitUntil: 'domcontentloaded' });
+  const graph = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent())!,
+  );
+  const today = new Date().toISOString().slice(0, 10);
+  expect(Number(values[3])).toBe(
+    graph['@graph'].filter(
+      (item: { startDate: string }) => item.startDate <= today,
+    ).length,
+  );
+  await page.close();
+});
+
 test('home hero matches the desktop visual baseline', async ({ page }) => {
   await page.goto(sitePath('/'));
+  await stabilizeMetrics(page);
   await expect(page.locator('.hero')).toHaveScreenshot(
     'home-hero-desktop.png',
     {
@@ -598,6 +677,7 @@ test('homepage articles switch to horizontal gallery on reduced screens', async 
 test('home hero matches the mobile visual baseline', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(sitePath('/'));
+  await stabilizeMetrics(page);
   await expect(page.locator('.hero')).toHaveScreenshot('home-hero-mobile.png', {
     maxDiffPixels: 2,
   });

@@ -6,7 +6,31 @@ import { getArticles, href } from '../lib/content';
 import { expertise, site } from '../data/site';
 import { projects } from '../data/projects';
 import { getHomepageBookmarks } from '../lib/raindrop';
-const articles = (await getArticles()).slice(0, 3);
+import { talks } from '../data/talks';
+import { careerYears, publishedCounts } from '../lib/metrics.mjs';
+import { additionalTools } from '../lib/tools';
+const allArticles = await getArticles();
+const articles = allArticles.slice(0, 3);
+const now = new Date();
+const counts = publishedCounts(allArticles, talks, now);
+const metrics = [
+  { value: careerYears(now) + '+', label: 'Years in software', path: 'about/' },
+  {
+    value: projects.length + (await additionalTools).length,
+    label: 'Open source tools',
+    path: 'open-source/',
+  },
+  {
+    value: counts.articles,
+    label: counts.articles === 1 ? 'Published article' : 'Published articles',
+    path: 'articles/',
+  },
+  {
+    value: counts.talks,
+    label: counts.talks === 1 ? 'Technical talk' : 'Technical talks',
+    path: 'talks/',
+  },
+];
 const bookmarks = await getHomepageBookmarks();
 ---
 
@@ -86,6 +110,16 @@ const bookmarks = await getHomepageBookmarks();
         <span class="accent">Connected by design.</span>
       </div>
     </div>
+    <ul class="hero-metrics" aria-label="Experience and contributions">
+      {metrics.map(({ value, label, path }) => (
+        <li>
+          <a href={href(path)}>
+            <strong>{value}</strong>
+            <span>{label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
     <div class="hero-baseline">
       <span>Based in Clermont-Ferrand, France</span>
       <span>

@@ -340,6 +340,35 @@ h3 {
   gap: 0;
   font-size: 0.66rem;
 }
+.hero-metrics {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  list-style: none;
+  padding: 0;
+  margin: 0 0 -2rem;
+  border-block: 1px solid var(--line);
+}
+.hero-metrics a {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 1.35rem 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.hero-metrics strong {
+  color: var(--accent);
+  font-size: 2rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.hero-metrics a:hover span,
+.hero-metrics a:focus-visible span {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
 .hero-baseline {
   grid-column: 1/-1;
   display: flex;
@@ -349,7 +378,7 @@ h3 {
   font-size: 0.65rem;
   letter-spacing: 0.04em;
   color: var(--muted);
-  margin-top: 34px;
+  margin-top: 0;
 }
 .hero-baseline .accent {
   margin-left: 20px;
@@ -1115,9 +1144,17 @@ hr {
   .hero-description {
     font-size: 0.95rem;
   }
+  .hero-metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hero-metrics a {
+    padding: 1rem 0.125rem;
+    font-size: 0.8rem;
+  }
   .hero-baseline {
     margin: 0;
     padding-block: 25px;
+    padding-right: 40px;
     font-size: 0.55rem;
     gap: 10px;
   }
