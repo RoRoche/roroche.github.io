@@ -7,6 +7,7 @@ import { href } from '../lib/content';
 import { structuredData, type PageData } from '../lib/structured-data';
 import { cards } from '../data/cards';
 interface Props {
+  contact?: { label: string; topic?: 'speaking' | 'collaboration' };
   card?: keyof typeof cards;
   article?: { published: string; section: string; tags: string[] };
   pageData?: PageData;
@@ -16,6 +17,7 @@ interface Props {
   noindex?: boolean | 'follow';
 }
 const {
+  contact,
   title,
   description = site.description,
   card,
@@ -153,6 +155,15 @@ const nav = [
             {label}
           </a>
         ))}
+        <a
+          class="contact-link"
+          href={href('contact/')}
+          aria-current={
+            Astro.url.pathname === href('contact/') ? 'page' : undefined
+          }
+        >
+          Get in touch <span aria-hidden="true">↗</span>
+        </a>
         <button
           class="theme-toggle"
           type="button"
@@ -190,6 +201,16 @@ const nav = [
     </header>
     <main id="main">
       <slot />
+      {contact && (
+        <div class="container contact-cta">
+          <a
+            class="text-link"
+            href={href('contact/') + (contact.topic ? '#' + contact.topic : '')}
+          >
+            {contact.label} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      )}
     </main>
     <footer class="container site-footer">
       <div>
@@ -206,6 +227,7 @@ const nav = [
           LinkedIn ↗
         </a>
         <a href={href('articles/')}>Articles →</a>
+        <a href={href('contact/')}>Contact →</a>
       </div>
       <div class="footer-bottom">
         <span>© {copyrightYear} Romain Rochegude</span>

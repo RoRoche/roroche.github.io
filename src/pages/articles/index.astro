@@ -8,6 +8,7 @@ const articles = await getArticles();
 ---
 
 <Layout
+  contact={{ label: 'Let’s discuss this topic', topic: 'collaboration' }}
   pageData={({ person, url }) => [
     { '@type': 'CollectionPage', name: 'Articles', url, author: person },
   ]}

@@ -1,4 +1,9 @@
 export const cards = {
+  contact: [
+    'Let’s start a',
+    'conversation.',
+    'Speaking, teaching and open source.',
+  ],
   home: ['Building better', 'software.', 'Growing better engineering teams.'],
   about: ['About Romain', 'Rochegude', 'From writing code to leading teams.'],
   articles: [

@@ -200,6 +200,7 @@ const accessibilityPaths = [
   '/talks/',
   '/book/',
   '/about/',
+  '/contact/',
 ];
 
 for (const path of accessibilityPaths) {
@@ -475,6 +476,7 @@ test('public pages expose consistent SEO metadata', async ({ page }) => {
     '/talks/',
     '/book/',
     '/about/',
+    '/contact/',
   ]) {
     await page.goto(sitePath(path));
 
@@ -525,6 +527,7 @@ test('internal links resolve to generated pages and assets', async ({
     '/talks/',
     '/book/',
     '/about/',
+    '/contact/',
   ];
   const internalLinks = new Set<string>();
 

@@ -6,6 +6,7 @@ export const site = {
   medium: 'https://medium.com/@romain.rochegude',
   dev: 'https://dev.to/roroche/',
   sessionize: 'https://sessionize.com/romain-rochegude',
+  email: 'romain.rochegude@gmail.com',
   github: 'https://github.com/RoRoche',
   linkedin: 'https://www.linkedin.com/in/romain-rochegude-4750503b',
 };
