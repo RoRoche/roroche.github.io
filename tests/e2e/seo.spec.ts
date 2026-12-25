@@ -19,6 +19,7 @@ test('unique page metadata and consistent social previews', async ({
     'talks',
     'book',
     'contact',
+    'manifesto',
   ];
   const titles = new Set<string>();
   const descriptions = new Set<string>();

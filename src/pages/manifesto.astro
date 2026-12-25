@@ -1,0 +1,239 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Principle from '../components/manifesto/Principle.astro';
+import { manifesto, values } from '../data/manifesto';
+import { getArticles, href } from '../lib/content';
+import { site } from '../data/site';
+import '../styles/manifesto.css';
+const articles = new Map(
+  (await getArticles())
+    .filter((a) => !a.data.draft)
+    .map((a) => ['articles/' + a.id + '/', a.data.title]),
+);
+const principles = (await getCollection('manifesto'))
+  .sort((a, b) => a.id.localeCompare(b.id))
+  .map((entry, i) => ({ entry, number: String(i + 1).padStart(2, '0') }));
+const groups = Object.entries(values).map(([name, value]) => ({
+  name,
+  value,
+  items: principles.filter(({ entry }) => entry.data.pillar === name),
+}));
+const date = new Intl.DateTimeFormat('en', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date(manifesto.published));
+---
+
+<Layout
+  card="manifesto"
+  title={manifesto.title + ' — ' + site.name}
+  description={manifesto.description}
+  pageData={({ person, url, image }) => [
+    {
+      '@type': 'CreativeWork',
+      name: manifesto.title,
+      description: manifesto.description,
+      author: person,
+      version: manifesto.version,
+      datePublished: manifesto.published,
+      url,
+      image,
+      inLanguage: 'en',
+    },
+  ]}
+>
+  <div class="manifesto container">
+    <header class="manifesto-lead">
+      <div class="edition">
+        <p class="eyebrow">Personal manifesto</p>
+        <span>
+          Version {manifesto.version} ·{' '}
+          <time datetime={manifesto.published}>{date}</time>
+        </span>
+      </div>
+      <h1>
+        The Engineering
+        <br />
+        <span class="accent">Excellence</span> Manifesto
+        <span class="accent">.</span>
+      </h1>
+      <p class="lead">
+        The beliefs that shape how I build software and grow engineering teams.
+      </p>
+      <div class="actions">
+        <a class="button" href="#values">
+          Read the manifesto <span>↓</span>
+        </a>
+        {import.meta.env.PROD && (
+          <a class="text-link" href={href('manifesto/manifesto.pdf')} download>
+            Download PDF ↓
+          </a>
+        )}
+      </div>
+    </header>
+    <div class="manifesto-body">
+      <details class="contents" open>
+        <summary>Contents</summary>
+        <nav aria-label="Manifesto contents">
+          <a href="#values">The four values</a>
+          {groups.map(({ name, items }) => (
+            <div>
+              <strong>{name}</strong>
+              {items.map(({ entry, number }) => (
+                <a href={'#' + entry.id}>
+                  <span>{number}</span>
+                  {entry.data.short}
+                </a>
+              ))}
+            </div>
+          ))}
+          <a href="#commitment">A personal commitment</a>
+        </nav>
+      </details>
+      <div class="chapters">
+        <section id="values" tabindex="-1">
+          <p class="eyebrow">Four values / {principles.length} principles</p>
+          <h2>
+            What I value<span class="accent">.</span>
+          </h2>
+          <p>
+            Inspired by the{' '}
+            <a href="https://agilemanifesto.org/">Agile Manifesto</a> and the{' '}
+            <a href="https://manifesto.softwarecraftsmanship.org/">
+              Manifesto for Software Craftsmanship
+            </a>
+            , these convictions grew out of my experience building software,
+            leading teams, teaching and contributing to open source.
+          </p>
+          <p>
+            Three ideas connect them. <strong>Feedback is fundamental.</strong>{' '}
+            I want to see the consequences of a decision while I can still
+            change it. <strong>Accountability remains human.</strong> I own what
+            I ship, including work I delegate to a tool.{' '}
+            <strong>Engineering excellence is a continuous journey.</strong> I
+            expect these principles to evolve as I learn.
+          </p>
+          <ul class="values">
+            {groups.map(({ name, value: [left, right] }) => (
+              <li>
+                <span class="eyebrow">{name}</span>
+                <strong>{left}</strong> over {right}.
+              </li>
+            ))}
+          </ul>
+          <p>
+            While I recognize the value of the items on the right, I choose to
+            give greater importance to those on the left.
+          </p>
+        </section>
+        {principles.map(({ entry, number }) => (
+          <Principle entry={entry} number={number} articles={articles} />
+        ))}
+        <section id="commitment" tabindex="-1">
+          <p class="eyebrow">A personal commitment</p>
+          <h2>
+            What I commit to<span class="accent">.</span>
+          </h2>
+          <p>
+            These twelve principles reflect the engineer I strive to be, the
+            leader I aspire to become and the lessons I continue to learn.
+          </p>
+          <p>
+            They are shaped by experience, challenged by practice and open to
+            evolution.
+          </p>
+          <p>
+            I commit to questioning my assumptions, improving my craft, sharing
+            what I learn and helping others grow.
+          </p>
+          <p>
+            I welcome different perspectives, constructive disagreement and
+            opportunities to reconsider these convictions.
+          </p>
+          <p>
+            <strong>
+              Building better software. Growing better engineering teams.
+            </strong>
+          </p>
+          <p class="signature">
+            {site.name}
+            <br />
+            <small>
+              {manifesto.title} · Version {manifesto.version}
+            </small>
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+</Layout>
+<script>
+  const contents = document.querySelector<HTMLDetailsElement>('.contents')!;
+  const mobile = matchMedia('(max-width: 850px)');
+  function adapt() {
+    contents.open = !mobile.matches;
+  }
+  adapt();
+  mobile.addEventListener('change', adapt);
+  const links = Array.from(contents.querySelectorAll('a'));
+  const sections = links.map((link) =>
+    document.getElementById(link.hash.slice(1))!,
+  );
+  let active: HTMLAnchorElement | undefined;
+  function highlight() {
+    const index = sections.reduce(
+      (current, section, i) =>
+        section.getBoundingClientRect().top <= innerHeight * 0.28 ? i : current,
+      0,
+    );
+    const next =
+      links[
+        window.scrollY + innerHeight >=
+        document.documentElement.scrollHeight - 2
+          ? links.length - 1
+          : index
+      ];
+    if (next === active) return;
+    active?.removeAttribute('aria-current');
+    next.setAttribute('aria-current', 'location');
+    active = next;
+    if (!mobile.matches && contents.open)
+      contents.scrollTop = next.offsetTop - contents.clientHeight / 2;
+  }
+  addEventListener('scroll', highlight, { passive: true });
+  addEventListener('resize', highlight);
+  highlight();
+  for (const link of links)
+    link.addEventListener('click', () => {
+      if (mobile.matches) contents.open = false;
+    });
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    '[data-copy]',
+  )) {
+    if (!navigator.clipboard) break;
+    link.textContent = 'Copy link';
+    link.addEventListener('click', async (event) => {
+      event.preventDefault();
+      const status = link.parentElement!.querySelector('[role=status]')!;
+      try {
+        await navigator.clipboard.writeText(link.href);
+        status.textContent = 'Link copied';
+      } catch {
+        status.textContent = link.href;
+      }
+    });
+  }
+  const panels = Array.from(
+    document.querySelectorAll<HTMLDetailsElement>('.principle details'),
+  );
+  let closed: HTMLDetailsElement[] = [];
+  addEventListener('beforeprint', () => {
+    closed = panels.filter((p) => !p.open);
+    for (const panel of closed) panel.open = true;
+  });
+  addEventListener('afterprint', () => {
+    for (const panel of closed) panel.open = false;
+  });
+</script>

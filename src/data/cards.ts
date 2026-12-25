@@ -4,6 +4,7 @@ export const cards = {
     'conversation.',
     'Speaking, teaching and open source.',
   ],
+  manifesto: ['Engineering', 'Excellence', 'A manifesto in twelve principles.'],
   home: ['Building better', 'software.', 'Growing better engineering teams.'],
   about: ['About Romain', 'Rochegude', 'From writing code to leading teams.'],
   articles: [

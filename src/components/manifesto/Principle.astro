@@ -1,0 +1,109 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import { reading, work } from '../../data/manifesto';
+import { href } from '../../lib/content';
+interface Props {
+  entry: CollectionEntry<'manifesto'>;
+  number: string;
+  articles: Map<string, string>;
+}
+const { entry, number, articles } = Astro.props;
+const { Content } = await render(entry);
+const { title, pillar, questions, practice } = entry.data;
+const permalink = new URL(href('manifesto/#' + entry.id), Astro.site).href;
+const labels: Record<string, string> = {
+  book: 'From Code to Leadership · Book in progress',
+  teaching: 'Talks & Teaching',
+  projects: 'Open Source',
+  articles: 'Articles',
+  mutation: 'Your tests are lying to you.',
+  assertions: 'Your Java tests deserve better than assertEquals()',
+};
+const links = entry.data.work.flatMap((key) => {
+  const path = work[key as keyof typeof work];
+  const label =
+    path.startsWith('articles/') && path !== 'articles/'
+      ? articles.get(path)
+      : (labels[key] ?? path.split('#')[1]);
+  return label
+    ? [{ label, url: path.startsWith('https://') ? path : href(path) }]
+    : [];
+});
+---
+
+<article
+  class="principle"
+  id={entry.id}
+  tabindex="-1"
+  aria-labelledby={entry.id + '-title'}
+>
+  <p class="eyebrow">
+    {number} / {pillar}
+  </p>
+  <h2 id={entry.id + '-title'}>{title}</h2>
+  <div class="conviction">
+    <Content />
+  </div>
+  {[
+    ['In practice', practice],
+    [
+      pillar === 'Leadership' && entry.id === '10-leadership'
+        ? 'How I measure leadership effectiveness'
+        : 'How I evaluate developer experience',
+      questions,
+    ],
+  ].map(
+    ([label, items]) =>
+      Array.isArray(items) &&
+      items.length > 0 && (
+        <details>
+          <summary>{label}</summary>
+          <ul>
+            {items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </details>
+      ),
+  )}
+  {links.length > 0 && (
+    <details>
+      <summary>Related work</summary>
+      <ul>
+        {links.map((link) => (
+          <li>
+            <a href={link.url}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
+  {entry.data.reading.length > 0 && (
+    <details>
+      <summary>Further reading &amp; tools</summary>
+      <ul>
+        {entry.data.reading.map((key) => {
+          const [label, url] = reading[key];
+          return <li>{url ? <a href={url}>{label}</a> : label}</li>;
+        })}
+      </ul>
+    </details>
+  )}
+  <div class="sharing">
+    <a href={'#' + entry.id} data-copy>
+      Link to principle {number}
+    </a>
+    <a
+      href={
+        'https://www.linkedin.com/sharing/share-offsite/?url=' +
+        encodeURIComponent(permalink)
+      }
+      target="_blank"
+      rel="noreferrer"
+    >
+      Share on LinkedIn ↗
+    </a>
+    <span role="status"></span>
+  </div>
+</article>

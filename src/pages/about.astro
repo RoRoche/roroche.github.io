@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import portrait from '../assets/romain-rochegude.jpg';
+import { href } from '../lib/content';
 import { site } from '../data/site';
 const journey = [
   [
@@ -141,6 +142,11 @@ const strengths = [
         Open source, writing and teaching are ways to make that learning useful
         beyond a single project.
       </p>
+      <div class="actions">
+        <a class="text-link" href={href('manifesto/')}>
+          Read my manifesto →
+        </a>
+      </div>
     </div>
   </section>
   <section class="container section">

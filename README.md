@@ -6,6 +6,12 @@
 
 A static, English-language Astro site for software architecture, quality, automation and technical leadership. Dark visual identity, self-hosted Roboto, responsive layouts and minimal browser JavaScript for analytics. Talk slides use a lazy-loaded Notist iframe; its interactive player runs third-party JavaScript inside the frame. Articles use Shiki syntax highlighting and permanent, topic-filtered pages.
 
+## The Engineering Excellence Manifesto
+
+Edit the twelve Markdown files in `src/content/manifesto/`. Keep their filenames stable because each filename defines a public anchor. Update the version, publication month, values and resource catalog in `src/data/manifesto.ts`. Use a minor version for clarifications and a major version for changes to the convictions or structure.
+
+Run `npx playwright install chromium` once before the first production build. The Astro build uses Playwright to print the generated manifesto with all disclosures expanded. It loads local styles and fonts and produces `dist/manifesto/manifesto.pdf`. The download link appears in the built site. Use `npm run preview` to check it.
+
 ## Local development
 
 ```sh
@@ -56,7 +62,7 @@ The hook also runs relevant unit tests for staged scripts, and builds and runs t
 7. **Browser, SEO and performance**: Playwright tests UI, internal links, canonical/Open Graph metadata and the sitemap; axe checks WCAG A/AA; screenshot baselines catch visual regressions; Lighthouse CI runs three audits per representative page with minimum scores of 85 performance, 95 accessibility, 95 SEO and 90 best practices.
 8. **External links**: Lychee runs in warn-only mode on pull requests, pushes to `main`, and weekly schedule. It checks README, published-article links, and the Talks source page (`src/pages/talks.astro`) to catch embedded talk-link outages (for example Notist), while excluding noisy LinkedIn share redirects.
 
-Run `npm run sync:articles` before `npm run lint:prose` or `npm run quality` to validate the latest published articles. `npm run quality` runs local source checks and tests; `npm run audit:dependencies` runs the npm registry audit separately. `npm run validate` runs the complete local sequence including the production build, generated HTML, browser checks and Lighthouse. To run browser tests separately, build the site first and install the browser with `npx playwright install chromium`, then run `npm run test:e2e`. Review screenshot changes and update baselines intentionally with `npx playwright test --update-snapshots`. Use `npm run format` and `npm run lint:fix` to apply supported fixes, review them and stage the resulting changes before committing again. Full validation checks the entire working tree, including unstaged changes; it does not automatically stage or rewrite files. Run `npm run lint:links:warn` to perform the same external-link scan locally in warn-only mode (Docker with daemon running required).
+Run `npm run sync:articles` before `npm run lint:prose` or `npm run quality` to validate the latest published articles. `npm run quality` runs local source checks and tests; `npm run audit:dependencies` runs the npm registry audit separately. `npm run validate` runs the complete local sequence including the production build, generated HTML, browser checks and Lighthouse. To run browser tests separately, install the browser with `npx playwright install chromium` and build the site, then run `npm run test:e2e`. Review screenshot changes and update baselines intentionally with `npx playwright test --update-snapshots`. Use `npm run format` and `npm run lint:fix` to apply supported fixes, review them and stage the resulting changes before committing again. Full validation checks the entire working tree, including unstaged changes; it does not automatically stage or rewrite files. Run `npm run lint:links:warn` to perform the same external-link scan locally in warn-only mode (Docker with daemon running required).
 
 Run `npm run test:mutation` separately to execute Stryker locally and inspect `reports/mutation/mutation.html`. Mutation testing is not part of the pre-commit hook or `npm run validate`.
 

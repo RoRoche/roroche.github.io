@@ -32,6 +32,7 @@ for (const [path, type] of [
   ['/about/', 'ProfilePage'],
   ['/book/', 'Book'],
   ['/contact/', 'ContactPage'],
+  ['/manifesto/', 'CreativeWork'],
   ['/articles/', 'CollectionPage'],
   ['/talks/', 'Event'],
   ['/open-source/', 'SoftwareSourceCode'],
