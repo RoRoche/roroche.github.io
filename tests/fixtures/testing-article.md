@@ -10,3 +10,11 @@ source: https://github.com/RoRoche/articles
 ---
 
 An article used by browser tests.
+
+Inline `example`.
+
+```java
+if (x < 2) {
+    run();
+}
+```

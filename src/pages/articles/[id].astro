@@ -120,7 +120,7 @@ const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${
             ))}
         </nav>
       </aside>
-      <div class="prose">
+      <div class="prose" data-article-body>
         <Content />
         <hr />
         <p>
@@ -135,5 +135,69 @@ const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${
 </Layout>
 <script>
   import { initializeArticleShare } from '../../scripts/share.mjs';
+  import { enableCopy } from '../../scripts/code-copy';
   initializeArticleShare();
+
+  document
+    .querySelectorAll('[data-article-body] pre > code')
+    .forEach((code, index) => {
+      const pre = code.parentElement!;
+      const sample = document.createElement('div');
+      sample.className = 'article-sample';
+      const bar = document.createElement('div');
+      bar.className = 'code-bar';
+      const language = document.createElement('span');
+      language.textContent = pre.dataset.language || 'Code';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Copy code block ' + (index + 1));
+      button.textContent = 'Copy';
+      const status = document.createElement('span');
+      status.className = 'sr-only';
+      status.setAttribute('role', 'status');
+      bar.append(language, button, status);
+      pre.before(sample);
+      sample.append(bar, pre);
+      enableCopy(sample);
+    });
 </script>
+<style is:global>
+  .article-sample {
+    margin-block: 1.5rem;
+    min-width: 0;
+  }
+  .article-sample pre {
+    margin: 0;
+    border-top: 0;
+    border-radius: 0 0 4px 4px;
+  }
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px 4px 0 0;
+    padding: 0.4rem 1rem;
+    font-size: 0.875rem;
+  }
+  .code-bar > span:first-child {
+    font-family: monospace;
+    color: var(--muted);
+  }
+  .code-bar button {
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+    color: var(--accent);
+    background: transparent;
+    border: 0;
+    padding: 0.4rem 0.6rem;
+  }
+  .code-bar button:hover {
+    text-decoration: underline;
+  }
+  .code-bar button:focus-visible {
+    outline: 2px solid currentColor;
+  }
+</style>
