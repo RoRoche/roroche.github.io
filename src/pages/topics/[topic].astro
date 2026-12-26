@@ -16,7 +16,8 @@ export async function getStaticPaths() {
     }));
 }
 const { guide } = Astro.props;
-const { title, description, total, groups, start, related } = guide;
+const { title, description, total, groups, start, related, perspective } =
+  guide;
 const contact =
   guide.id === 'open-source'
     ? 'Discuss an open source project'
@@ -38,7 +39,7 @@ const contact =
         {title}
         <span class="accent">.</span>
       </h1>
-      <p class="topics-lead">{description}</p>
+      <p class="topics-lead">{perspective?.headline ?? description}</p>
       <div class="topic-meta">
         <span>
           {total} {total === 1 ? 'resource' : 'resources'} · {groups.length}{' '}
@@ -54,6 +55,24 @@ const contact =
         </button>
       </div>
     </header>
+    {perspective && (
+      <section class="topic-perspective">
+        <div>
+          <h2>My perspective</h2>
+          {perspective.paragraphs.map((text) => (
+            <p>{text}</p>
+          ))}
+        </div>
+        <div class="topic-convictions">
+          <h3 class="eyebrow">Three convictions</h3>
+          <ol>
+            {perspective.convictions.map((text) => (
+              <li>{text}</li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )}
     {start.length > 0 && (
       <section class="topic-start">
         <h2>Where to start</h2>

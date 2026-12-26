@@ -8,6 +8,11 @@ export const pillars = {
 } satisfies Record<string, Topic[]>;
 
 interface Guide {
+  perspective?: {
+    headline: string;
+    paragraphs: string[];
+    convictions: [string, string, string];
+  };
   description: string;
   icon: string;
   start?: string[];
@@ -15,6 +20,20 @@ interface Guide {
 }
 export const guides: Record<Topic, Guide> = {
   architecture: {
+    perspective: {
+      headline: 'Architecture is a continuous engineering activity.',
+      paragraphs: [
+        'A pull request adds a database client to a pricing rule. The tests pass. Can we still calculate a price without starting a database?',
+        'As an architect, I stay close to the code to help the team weigh the cost of that dependency. I draw on Hexagonal Architecture, Clean Architecture and Domain-Driven Design when they clarify a boundary. Elegant Objects makes me question whether the objects inside that boundary actually own their behavior.',
+        'In Continuous Architecture Review, I compare diagrams generated from the code. An Architecture Decision Record explains why a boundary matters. An ArchUnit test can turn that decision into an architectural fitness function by flagging the new dependency.',
+        'AI-generated code can spread a misplaced dependency across many files before anyone notices. Automated checks catch the repetition. The team decides whether the rule still serves the design.',
+      ],
+      convictions: [
+        'Architecture should evolve with the software.',
+        'Architectural decisions should be executable whenever possible.',
+        'Architectural ownership should be shared across the team.',
+      ],
+    },
     description:
       'Review dependencies, record design decisions and spot structural changes in a pull request.',
     icon: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4H6v4m6-4h6v4',

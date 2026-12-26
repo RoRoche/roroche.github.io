@@ -69,3 +69,20 @@ for (const width of [390, 1280]) {
     ).toBeLessThanOrEqual(width);
   });
 }
+
+for (const width of [390, 1280]) {
+  test('architecture perspective visual ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(root + 'architecture/');
+    await expect(page.locator('.topics-lead')).toHaveText(
+      'Architecture is a continuous engineering activity.',
+    );
+    const section = page.locator('.topic-perspective');
+    await expect(section.locator('li')).toHaveCount(3);
+    await page.evaluate(() => document.fonts.ready);
+    await page.addStyleTag({ content: '.back-to-top{visibility:hidden}' });
+    await expect(section).toHaveScreenshot('architecture-' + width + '.png', {
+      maxDiffPixels: 2,
+    });
+  });
+}

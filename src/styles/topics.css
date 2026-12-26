@@ -154,3 +154,54 @@
     grid-template-columns: 1fr;
   }
 }
+.topic-perspective {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+  border-top: 1px solid var(--line);
+  padding-block: 2rem 3rem;
+}
+.topic-perspective p {
+  margin: 1rem 0 0;
+  color: var(--secondary-text);
+  max-width: 68ch;
+  line-height: 1.8;
+}
+.topic-perspective p:first-of-type {
+  color: var(--text);
+  font-size: 1.15rem;
+}
+.topic-convictions {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  padding: clamp(1.2rem, 2.5vw, 2rem);
+}
+.topic-convictions h3 {
+  margin: 0;
+}
+.topic-convictions ol {
+  margin: 0;
+  padding-left: 1.7rem;
+  list-style-type: decimal-leading-zero;
+}
+.topic-convictions li {
+  padding: 1rem 0 1rem 0.5rem;
+  line-height: 1.45;
+  font-weight: 500;
+}
+.topic-convictions li::marker {
+  font-size: 0.85rem;
+  color: var(--accent);
+}
+.topic-convictions li + li {
+  border-top: 1px solid var(--line);
+}
+.topic-convictions li:last-child {
+  padding-bottom: 0;
+}
+@media (max-width: 760px) {
+  .topic-perspective {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
