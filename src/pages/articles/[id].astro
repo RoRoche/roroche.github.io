@@ -1,4 +1,6 @@
 ---
+import { catalog, metadata } from '../../lib/content-catalog';
+import ExploreFurther from '../../components/ExploreFurther.astro';
 import { render } from 'astro:content';
 import CodeCopy from '../../components/CodeCopy.astro';
 import Layout from '../../layouts/Layout.astro';
@@ -15,6 +17,9 @@ const { article } = Astro.props;
 const { Content, headings } = await render(article);
 const articleUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(articleUrl)}`;
+const { find } = await catalog();
+const selection = find('articles/' + article.id + '/');
+const seo = metadata(selection, Astro.site!, article.data.tags);
 ---
 
 <Layout
@@ -22,13 +27,14 @@ const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${
   pageData={({ person, url, image }) => [
     {
       '@type': 'BlogPosting',
+      ...seo,
       headline: article.data.title,
       description: article.data.description,
       datePublished: article.data.date.toISOString(),
       author: person,
       url,
       image,
-      keywords: article.data.tags,
+
       articleSection: labels[article.data.category],
     },
   ]}
@@ -36,7 +42,7 @@ const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${
   article={{
     published: article.data.date.toISOString(),
     section: labels[article.data.category],
-    tags: article.data.tags,
+    tags: seo.keywords,
   }}
   description={article.data.description}
   image={asset(article.data.image)}
@@ -129,6 +135,7 @@ const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${
             Read the source on GitHub ↗
           </a>
         </p>
+        <ExploreFurther selection={selection} />
         {!article.data.draft && <Comments />}
       </div>
     </div>

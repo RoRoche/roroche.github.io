@@ -1,4 +1,6 @@
 ---
+import { catalog, metadata } from '../../../lib/content-catalog';
+import ExploreFurther from '../../../components/ExploreFurther.astro';
 import { render } from 'astro:content';
 import CodeCopy from '../../../components/CodeCopy.astro';
 import Layout from '../../../layouts/Layout.astro';
@@ -30,6 +32,9 @@ const html = rendered?.html.replace(/href="\/([^"]+)"/g, (_, path: string) => {
 const sections = html?.split('<!-- workflow -->');
 if (sections?.length !== 2)
   throw new Error('Expected one workflow marker in ' + id);
+const { find } = await catalog();
+const selection = find('case-studies/' + id + '/');
+const seo = metadata(selection, Astro.site!);
 ---
 
 <Layout
@@ -46,6 +51,7 @@ if (sections?.length !== 2)
   pageData={({ person, url, image }) => [
     {
       '@type': 'Article',
+      ...seo,
       headline: title,
       description,
       articleSection: domain,
@@ -94,6 +100,7 @@ if (sections?.length !== 2)
         <Fragment set:html={sections[1]} />
       </div>
     </div>
+    <ExploreFurther selection={selection} />
   </article>
   <CodeCopy />
 </Layout>

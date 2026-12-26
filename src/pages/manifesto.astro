@@ -1,8 +1,9 @@
 ---
+import { catalog, metadata } from '../lib/content-catalog';
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Principle from '../components/manifesto/Principle.astro';
-import { manifesto, values } from '../data/manifesto';
+import { manifesto, values, work } from '../data/manifesto';
 import { getArticles, href } from '../lib/content';
 import { site } from '../data/site';
 import '../styles/manifesto.css';
@@ -24,6 +25,7 @@ const date = new Intl.DateTimeFormat('en', {
   year: 'numeric',
   timeZone: 'UTC',
 }).format(new Date(manifesto.published));
+const { find } = await catalog();
 ---
 
 <Layout
@@ -34,6 +36,12 @@ const date = new Intl.DateTimeFormat('en', {
     {
       '@type': 'CreativeWork',
       name: manifesto.title,
+      hasPart: principles.map(({ entry }) => ({
+        '@type': 'CreativeWork' as const,
+        name: entry.data.title,
+        url: url + '#' + entry.id,
+        ...metadata(find('manifesto/#' + entry.id), Astro.site!),
+      })),
       description: manifesto.description,
       author: person,
       version: manifesto.version,
@@ -129,7 +137,15 @@ const date = new Intl.DateTimeFormat('en', {
           </p>
         </section>
         {principles.map(({ entry, number }) => (
-          <Principle entry={entry} number={number} articles={articles} />
+          <Principle
+            entry={entry}
+            number={number}
+            articles={articles}
+            selection={find(
+              'manifesto/#' + entry.id,
+              entry.data.work.map((key) => work[key as keyof typeof work]),
+            )}
+          />
         ))}
         <section id="commitment" tabindex="-1">
           <p class="eyebrow">A personal commitment</p>

@@ -5,6 +5,7 @@ interface Hit {
 interface Engine {
   search: (
     query: string,
+    options?: { filters: { topic: string } },
   ) => Promise<{ results: { data: () => Promise<Hit> }[] }>;
 }
 const trigger = document.querySelector<HTMLButtonElement>('#search-trigger')!;
@@ -63,10 +64,12 @@ function show(hits: Hit[], kind = 'All') {
   }
 }
 
-async function search(query: string, version: number) {
+async function search(query: string, version: number, topic?: string) {
   try {
     engine ??= import(/* @vite-ignore */ dialog.dataset.engine!);
-    const { results } = await (await engine).search(query);
+    const { results } = await (
+      await engine
+    ).search(query, topic ? { filters: { topic } } : undefined);
     if (version !== revision) return;
     const hits = await Promise.all(results.map((item) => item.data()));
     if (version !== revision) return;
@@ -80,7 +83,7 @@ async function search(query: string, version: number) {
   }
 }
 
-function update() {
+function update(topic?: string) {
   const version = ++revision;
   clearTimeout(timer);
   const query = input.value.trim();
@@ -99,28 +102,37 @@ function update() {
       feedback.textContent = 'No actions found.';
   } else if (/[\p{L}\d]/u.test(query)) {
     feedback.textContent = 'Searching…';
-    timer = window.setTimeout(() => search(query, version), 120);
+    timer = window.setTimeout(() => search(query, version, topic), 120);
   } else feedback.textContent = 'No results. Try another term.';
 }
-input.oninput = update;
+input.oninput = () => update();
 for (const button of suggestions.querySelectorAll('button'))
   button.onclick = () => {
     input.value = button.textContent ?? '';
     update();
     input.focus();
   };
-trigger.onclick = () => {
-  input.value = '';
-  update();
+let returnFocus = trigger;
+function openSearch(button: HTMLButtonElement, topic?: string) {
+  returnFocus = button;
+  input.value = topic ?? '';
+  update(topic);
   dialog.showModal();
   input.focus();
-};
+}
+trigger.onclick = () => openSearch(trigger);
+for (const badge of document.querySelectorAll<HTMLButtonElement>(
+  '[data-topic]',
+)) {
+  badge.disabled = false;
+  badge.onclick = () => openSearch(badge, badge.dataset.topic);
+}
 dialog.onclose = () => {
   // A queued close event can arrive after the next keyboard shortcut.
   if (dialog.open) return;
   revision++;
   clearTimeout(timer);
-  trigger.focus({ preventScroll: true });
+  returnFocus.focus({ preventScroll: true });
 };
 dialog.querySelector('button')!.onclick = () => dialog.close();
 actions.querySelector('button')!.onclick = () => {

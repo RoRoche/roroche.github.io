@@ -1,10 +1,10 @@
 ---
+import { catalog, metadata } from '../lib/content-catalog';
+import ExploreFurther from '../components/ExploreFurther.astro';
 import Layout from '../layouts/Layout.astro';
-import { getArticles } from '../lib/content';
-import ArticleCard from '../components/ArticleCard.astro';
-const related = (await getArticles())
-  .filter((a) => ['architecture', 'leadership'].includes(a.data.category))
-  .slice(0, 3);
+const { find } = await catalog();
+const selection = find('book/');
+const seo = metadata(selection, Astro.site!);
 ---
 
 <Layout
@@ -15,6 +15,7 @@ const related = (await getArticles())
   pageData={({ person, url }) => [
     {
       '@type': 'Book',
+      ...seo,
       name: 'From Code to Leadership',
       url,
       author: person,
@@ -100,15 +101,7 @@ const related = (await getArticles())
       ))}
     </div>
   </section>
-  {related.length > 0 && (
-    <section class="container section">
-      <p class="eyebrow">Related thinking</p>
-      <h2>Along the same path.</h2>
-      <div class="article-grid">
-        {related.map((article) => (
-          <ArticleCard article={article} />
-        ))}
-      </div>
-    </section>
-  )}
+  <div class="container">
+    <ExploreFurther selection={selection} />
+  </div>
 </Layout>

@@ -26,7 +26,7 @@ test('Speaking works without scripts or Sessionize', async ({
       await expect(item.locator('p:visible').first()).toHaveText(
         deck[lang].abstract[0],
       );
-      await expect(item.locator('a:visible')).toHaveAttribute(
+      await expect(item.locator('.abstract a:visible')).toHaveAttribute(
         'href',
         base + '/contact/#speaking',
       );

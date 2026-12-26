@@ -1,8 +1,8 @@
-import { getCollection } from 'astro:content';
+import { catalog } from '../../lib/content-catalog';
 import type { APIRoute } from 'astro';
 import { createIndex, type CustomRecord } from 'pagefind';
-import { projects } from '../../data/projects';
-import decks from '../../data/decks.json';
+import { topics } from '../../data/topics';
+
 import { searchable } from '../../lib/search.mjs';
 import { href } from '../../lib/content';
 
@@ -12,15 +12,17 @@ export async function getStaticPaths() {
     kind: string,
     path: string,
     title: string,
-    ...parts: (string | undefined)[]
+    text: string,
+    labels: string[] = [],
   ) {
     const url = href(path);
     records.push({
       url,
       language: 'en',
+      filters: { topic: labels },
       meta: { title, kind, path: url },
       content: searchable(
-        [title, ...parts]
+        [title, text, ...labels]
           .join(' ')
           .replace(/\]\([^)]+\)/g, ']')
           .replace(/[*#`[\]]/g, '')
@@ -28,69 +30,15 @@ export async function getStaticPaths() {
       ),
     });
   }
-  for (const { id, data, body } of await getCollection(
-    'articles',
-    (e) => !e.data.draft,
-  ))
+  for (const item of (await catalog()).items) {
     add(
-      'Articles',
-      'articles/' + id + '/',
-      data.title,
-      data.description,
-      body,
-      ...data.tags,
+      item.kind,
+      item.path,
+      item.title,
+      item.description + ' ' + item.body,
+      item.topics.map((id) => topics[id][0]),
     );
-  for (const { id, data, body } of await getCollection(
-    'caseStudies',
-    (e) => !e.data.draft,
-  ))
-    add(
-      'Case studies',
-      'case-studies/' + id + '/',
-      data.title,
-      data.description,
-      data.challenge,
-      body,
-      data.domain,
-    );
-  for (const { id, data, body } of await getCollection('manifesto'))
-    add(
-      'Principles',
-      'manifesto/#' + id,
-      data.title,
-      body,
-      ...data.practice,
-      ...data.questions,
-      data.pillar,
-      'Engineering Excellence Manifesto',
-    );
-  for (const p of projects)
-    add(
-      'Projects',
-      'open-source/' + p.name + '/',
-      p.name,
-      p.summary,
-      p.problem,
-      p.approach,
-      ...p.tech,
-      ...p.examples,
-      p.category,
-    );
-  for (const { id, en, fr } of decks)
-    add(
-      'Talks',
-      'talks/#' + id,
-      en.title,
-      ...en.abstract,
-      fr.title,
-      ...fr.abstract,
-    );
-  add(
-    'Book',
-    'book/',
-    'From Code to Leadership',
-    'A book about technical leadership, growing your impact and leading engineering teams.',
-  );
+  }
   add(
     'Pages',
     'about/',

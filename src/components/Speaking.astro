@@ -1,4 +1,10 @@
 ---
+import ExploreFurther from './ExploreFurther.astro';
+import type { catalog } from '../lib/content-catalog';
+interface Props {
+  find: Awaited<ReturnType<typeof catalog>>['find'];
+}
+const { find } = Astro.props;
 import { Image } from 'astro:assets';
 import portrait from '../assets/romain-rochegude.jpg';
 import lyon from '../assets/events/devfest-lyon-2026-1.jpg';
@@ -154,6 +160,7 @@ const invitation = href('contact/') + '#speaking';
                     </a>
                   </div>
                 ))}
+                <ExploreFurther compact selection={find('talks/#' + deck.id)} />
               </details>
             ))}
         </div>

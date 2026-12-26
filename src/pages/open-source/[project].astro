@@ -1,4 +1,6 @@
 ---
+import { catalog, metadata } from '../../lib/content-catalog';
+import ExploreFurther from '../../components/ExploreFurther.astro';
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import ProjectCode from '../../components/ProjectCode.astro';
@@ -84,6 +86,12 @@ const checks = [
       ),
   ],
 ] as const;
+const { find } = await catalog();
+const selection = find('open-source/' + name + '/', [
+  ...principles.map((p) => 'manifesto/#' + p.id),
+  ...(article ? ['articles/' + article.id + '/'] : []),
+]);
+const seo = metadata(selection, Astro.site!);
 ---
 
 <Layout
@@ -94,6 +102,7 @@ const checks = [
   pageData={({ person, url, image }) => [
     {
       '@type': 'SoftwareSourceCode',
+      ...seo,
       name,
       url,
       image,
@@ -339,5 +348,6 @@ assertTrue(outputTopic.isEmpty());`}
         </section>
       </div>
     </div>
+    <ExploreFurther selection={selection} />
   </div>
 </Layout>

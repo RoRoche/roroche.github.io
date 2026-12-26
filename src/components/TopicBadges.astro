@@ -1,0 +1,49 @@
+---
+import { topics, type Topic } from '../data/topics';
+interface Props {
+  ids: Topic[];
+}
+---
+
+<div class="topic-badges">
+  {Astro.props.ids.map((id) => {
+    const name = topics[id][0];
+    return (
+      <button
+        type="button"
+        disabled
+        data-topic={name}
+        aria-label={'Search for ' + name}
+        aria-haspopup="dialog"
+      >
+        {name}
+      </button>
+    );
+  })}
+</div>
+<style>
+  .topic-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0 0 1rem;
+  }
+  .topic-badges button {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--border-strong);
+    border-radius: 1rem;
+    padding: 0.3rem 0.75rem;
+    font: inherit;
+    font-size: 0.81rem;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .topic-badges button:disabled {
+    cursor: default;
+  }
+  .topic-badges button:enabled:hover {
+    background: var(--accent);
+    color: var(--button-text);
+  }
+</style>

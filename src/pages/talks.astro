@@ -1,4 +1,5 @@
 ---
+import { catalog, metadata } from '../lib/content-catalog';
 import Speaking from '../components/Speaking.astro';
 import decks from '../data/decks.json';
 import Layout from '../layouts/Layout.astro';
@@ -84,6 +85,7 @@ const sessionizeEmbedScriptUrlLight =
 const sessionizeEmbedScriptUrlDark =
   'https://sessionize.com/api/speaker/sessions/3vyqj2xx4l/1x1x3fb393x';
 import { site } from '../data/site';
+const { find } = await catalog();
 ---
 
 <Layout
@@ -96,6 +98,7 @@ import { site } from '../data/site';
       '@type': 'CreativeWork' as const,
       author: person,
       name: deck.en.title,
+      ...metadata(find('talks/#' + deck.id), Astro.site!),
       alternateName: deck.fr.title,
       inLanguage: 'fr',
       description: deck.en.abstract[0],
@@ -112,7 +115,7 @@ import { site } from '../data/site';
     })),
   ]}
 >
-  <Speaking />
+  <Speaking find={find} />
   <section id="previous" class="container section">
     <p class="eyebrow">On stage</p>
     <div class="talks-showcase" data-talks-timeline>

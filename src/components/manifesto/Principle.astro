@@ -1,9 +1,12 @@
 ---
+import ExploreFurther from '../ExploreFurther.astro';
+import type { Selection } from '../../lib/content-catalog';
 import type { CollectionEntry } from 'astro:content';
 import { render } from 'astro:content';
 import { reading, work } from '../../data/manifesto';
 import { href } from '../../lib/content';
 interface Props {
+  selection: Selection;
   entry: CollectionEntry<'manifesto'>;
   number: string;
   articles: Map<string, string>;
@@ -90,6 +93,7 @@ const links = entry.data.work.flatMap((key) => {
       </ul>
     </details>
   )}
+  <ExploreFurther compact selection={Astro.props.selection} />
   <div class="sharing">
     <a href={'#' + entry.id} data-copy>
       Link to principle {number}
