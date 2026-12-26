@@ -53,9 +53,13 @@ test('Slidev import keeps bilingual abstracts and ignores private notes and excl
     join(root, quality, 'abstract-en.md'),
     '# Why Quality Makes You Faster 🚀\n\nAn example.',
   );
+  writeFileSync(
+    join(root, quality, 'abstract-fr.md'),
+    '# Why Quality Makes You Faster ⚡\n\nUn exemple.',
+  );
   const session = readDecks(root).find((d) => d.id === quality);
   for (const lang of ['en', 'fr'])
-    assert.equal(session[lang].title, 'When Quality Makes You Faster ⚡');
+    assert.equal(session[lang].title, 'Why Quality Makes You Faster ⚡');
   deck('workshop', 120);
   assert.throws(() => readDecks(root), /workshop/);
 });

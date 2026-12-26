@@ -16,7 +16,7 @@ export function readDecks(root) {
       continue;
     const slides = join(root, id, 'slides.md');
     if (!existsSync(slides)) continue;
-    const { duration, title: slideTitle } = matter.read(slides).data;
+    const { duration } = matter.read(slides).data;
     const minutes = Number(/^(\d+)min$/.exec(duration)?.[1]);
     function translation(lang) {
       const [heading, ...paragraphs] = readFileSync(
@@ -46,10 +46,8 @@ export function readDecks(root) {
         !title.endsWith('🚀')
       )
         title += ' 🚀';
-      // The abstracts still use the former title and rocket.
       if (id === 'why-quality-makes-you-faster') {
-        title =
-          plain(slideTitle || title).replace(/\s*[🚀⚡]\uFE0F?$/u, '') + ' ⚡';
+        title = title.replace(/\s*[🚀⚡]\uFE0F?$/u, '') + ' ⚡';
       }
       return {
         title,
