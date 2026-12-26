@@ -162,3 +162,20 @@ unavailable service the site uses the reference version and examples in
 the published POM and running `extractDocs` on the tagged README. Keep the
 example labels in catalogue order. The Pages workflow runs validation again
 daily at 05:27 UTC to refresh public data before deployment.
+
+## Speaking
+
+Run `node scripts/sync-talks.mjs` to refresh the bilingual catalogue from
+`~/workspace/gitlab.com/talks`, or pass another root directory as the first
+argument. Review and commit `src/data/decks.json` with the site. CI builds
+from this snapshot without access to the local decks. Each Slidev directory
+supplies a duration in `slides.md` and the title and abstract in
+`abstract-en.md` and `abstract-fr.md`. The importer skips common, wishlist and whishlist.
+It rejects unsupported durations to avoid publishing the wrong format.
+
+Edit biographies in `src/data/speaker.ts` and past appearances in
+`src/data/talks.ts`. Sessionize supplies live public sessions separately.
+English is the default reading language. Both PDF downloads are generated
+from the printable catalogue and biographies, on demand in Astro dev and
+at build time for production. Preview `/talks/speaker-kit-en.pdf` and
+`/talks/speaker-kit-fr.pdf` after editing either language.

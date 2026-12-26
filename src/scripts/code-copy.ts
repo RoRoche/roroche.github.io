@@ -1,17 +1,21 @@
-export function enableCopy(sample: Element) {
+export function enableCopy(sample: Element, source = 'pre > code') {
   const button = sample.querySelector('button')!;
   const status = sample.querySelector('[role=status]')!;
-  const code = sample.querySelector('pre > code')!;
+  const code = sample.querySelector(source)!;
+  const french = button.lang === 'fr';
+  const initial = button.textContent;
   let timer: number | undefined;
   button.hidden = false;
   button.addEventListener('click', async () => {
     clearTimeout(timer);
     try {
       await navigator.clipboard.writeText(code.textContent ?? '');
-      status.textContent = 'Copied to clipboard';
-      button.textContent = 'Copied';
+      status.textContent = french
+        ? 'Texte copié dans le presse-papiers'
+        : 'Copied to clipboard';
+      button.textContent = french ? 'Copié' : 'Copied';
       timer = window.setTimeout(() => {
-        button.textContent = 'Copy';
+        button.textContent = initial;
         status.textContent = '';
       }, 2000);
     } catch {
@@ -20,8 +24,10 @@ export function enableCopy(sample: Element) {
       const selection = window.getSelection();
       selection?.removeAllRanges();
       selection?.addRange(range);
-      status.textContent = 'Code selected. Use your device’s copy command.';
-      button.textContent = 'Copy manually';
+      status.textContent = french
+        ? 'Texte sélectionné. Utilisez la commande de copie de votre appareil.'
+        : 'Text selected. Use your device’s copy command.';
+      button.textContent = french ? 'Copier manuellement' : 'Copy manually';
     }
   });
 }

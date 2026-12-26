@@ -1,0 +1,238 @@
+[
+  {
+    "id": "beyond-assert-equals",
+    "minutes": 45,
+    "en": {
+      "title": "Your Java tests deserve better than assertEquals() 🧪",
+      "abstract": [
+        "What if the biggest problem with your tests wasn't coverage, but ergonomics?",
+        "We've all seen tests that pass... but that nobody dares to change.",
+        "Too verbose. Too technical. Not expressive enough. And when they fail, error messages often don't help much either.",
+        "Yet tests are code, and they deserve the same level of care as the rest of the application.",
+        "In this talk, we'll explore how to improve the developer experience of Java testing with practical ideas: building a real testing language with Hamcrest, designing readable test APIs, producing useful diagnostics, removing accidental complexity with focused micro-libraries, and turning team conventions into enforceable rules with ArchUnit.",
+        "Through open-source libraries such as kstreamsmatchers, mktmp, maybeslow, and eorules, we'll see how hundreds of lines of code can radically change how enjoyable it is to write and maintain a test suite.",
+        "A pragmatic talk packed with concrete examples for all Java developers who write tests—or want to enjoy doing it."
+      ]
+    },
+    "fr": {
+      "title": "Vos tests Java méritent mieux que assertEquals() 🧪",
+      "abstract": [
+        "Et si le plus gros problème de vos tests n'était pas leur couverture... mais leur ergonomie ?",
+        "Nous avons tous connu ces tests qui passent... mais que personne n'ose modifier.",
+        "Trop verbeux. Trop techniques. Trop peu expressifs. Et lorsqu'ils échouent, leurs messages d'erreur n'aident souvent pas davantage.",
+        "Pourtant, les tests sont du code. Ils méritent donc la même attention que le reste de notre application.",
+        "Dans ce talk, nous verrons comment améliorer l'expérience développeur autour des tests Java grâce à quelques idées simples mais puissantes : construire un véritable langage de test avec Hamcrest, concevoir des APIs de test lisibles, produire des diagnostics utiles, supprimer la complexité accidentelle avec de petites bibliothèques spécialisées et transformer les conventions d'équipe en règles automatisées grâce à ArchUnit.",
+        "À travers plusieurs bibliothèques open source (dont kstreamsmatchers, mktmp, maybeslow et eorules), nous découvrirons qu'il suffit parfois de quelques centaines de lignes de code pour changer radicalement le plaisir d'écrire et de maintenir une suite de tests.",
+        "Un talk pragmatique, rempli d'exemples concrets, destiné à tous les développeurs Java qui écrivent des tests... ou qui aimeraient enfin prendre plaisir à le faire."
+      ]
+    }
+  },
+  {
+    "id": "code-less-lead-more",
+    "minutes": 45,
+    "en": {
+      "title": "Code less. Impact more. 💻",
+      "abstract": [
+        "The engineering work nobody taught you.",
+        "At the beginning of a developer's career, value often comes from writing code.",
+        "Then one day, that is no longer the main impact lever.",
+        "Yet nobody prepares us for this transition.",
+        "How do we decide when to code... and when coaching is the better move? How do we transfer knowledge instead of fixing everything ourselves? How do we arbitrate technical choices without becoming the team's bottleneck? How do we build an engineering culture that keeps producing quality even when we are no longer in every pull request?",
+        "Through concrete field experience, this talk explores the real work of a Tech Lead: making hard decisions, helping others grow, making choices explicit, convincing without imposing, and turning good intentions into sustainable practices.",
+        "You will leave with practical tools you can apply right away to increase your impact, not by writing more code... but by helping the whole team produce better code."
+      ]
+    },
+    "fr": {
+      "title": "Coder moins. Impacter plus. 💻",
+      "abstract": [
+        "Le travail d'ingénierie que personne ne vous a appris.",
+        "Au début de sa carrière, un développeur crée de la valeur en écrivant du code.",
+        "Puis, un jour, ce n'est plus son principal levier d'impact.",
+        "Pourtant, personne ne nous prépare vraiment à cette transition.",
+        "Comment décider quand il faut coder... et quand il vaut mieux coacher ? Comment transmettre plutôt que corriger ? Comment arbitrer des choix techniques sans devenir le goulot d'étranglement de l'équipe ? Comment construire une culture d'ingénierie qui continue de produire de la qualité même lorsque l'on n'est plus dans chaque Pull Request ?",
+        "À travers des retours d'expérience concrets, ce talk explore le véritable travail du Tech Lead : prendre les décisions difficiles, faire grandir les autres, rendre les choix explicites, convaincre sans imposer et transformer des bonnes intentions en pratiques durables.",
+        "Vous repartirez avec des outils immédiatement applicables pour augmenter votre impact, non pas en écrivant davantage de code... mais en aidant toute votre équipe à en produire un meilleur."
+      ]
+    }
+  },
+  {
+    "id": "nobody-should-release-from-their-laptop",
+    "minutes": 45,
+    "en": {
+      "title": "Stop releasing from your laptop! 🚀",
+      "abstract": [
+        "For reproducible, auditable... and boring releases",
+        "A release. Some Maven commands, a Git tag, a deploy... done. After all, it works on my laptop.",
+        "Yet we've known for a long time to distrust \"works on my machine.\" So why do we still accept it at the exact moment when our code becomes a distributed artifact?",
+        "Installed JDK, tool versions, local configuration, credentials, working tree state, and even maintainer memory: a release from a developer workstation depends on a large amount of implicit state. And a simple release.sh script is not enough to remove that.",
+        "Based on the publication process of my open-source Java libraries, we'll see how to transform this manual ritual into a real versioned release contract stored with the code: quality gates, isolated ephemeral environment, explicit secret handling, traceability from commit to artifact, and automated publishing to Maven Central. Rultor will be our concrete case study to explore this approach, without presenting it as a universal solution.",
+        "The goal is not to remove human decision-making. Humans authorize the release; the machine executes the ceremony.",
+        "You'll leave with a method you can apply to your own CI/CD, regardless of tooling, and with an intentionally unspectacular target: make your next release perfectly boring."
+      ]
+    },
+    "fr": {
+      "title": "Arrêtez de livrer depuis votre laptop ! 🚀",
+      "abstract": [
+        "Pour des releases reproductibles, auditables... et ennuyeuses",
+        "Une release. Quelques commandes Maven, un tag Git, un deploy... et c'est parti. Après tout, ça fonctionne sur mon laptop.",
+        "Pourtant, nous avons appris depuis longtemps à nous méfier du \"works on my machine\". Alors pourquoi continuons-nous à l'accepter au moment où notre code devient un artefact distribué ?",
+        "JDK installé, versions des outils, configuration locale, credentials, état du working tree et même mémoire du mainteneur : une release effectuée depuis un poste de développement dépend d'une quantité surprenante d’état implicite. Et un simple release.sh ne suffit pas à le faire disparaître.",
+        "À partir du processus de publication de mes bibliothèques Java open source, nous verrons comment transformer ce rituel manuel en un véritable contrat de release versionné avec le code : quality gates, environnement éphémère et isolé, gestion explicite des secrets, traçabilité du commit jusqu’à l'artefact et publication automatisée vers Maven Central. Rultor nous servira de cas concret pour explorer cette approche, sans en faire une solution universelle.",
+        "L'objectif n'est pas de retirer la décision à l'humain. L'humain autorise la release ; la machine exécute la cérémonie.",
+        "Vous repartirez avec une méthode applicable à votre propre CI/CD, quel que soit l'outil utilisé, et un objectif volontairement peu spectaculaire : faire de votre prochaine release un événement parfaitement ennuyeux."
+      ]
+    }
+  },
+  {
+    "id": "quality-gates",
+    "minutes": 45,
+    "en": {
+      "title": "Why is your CI annoying your developers? 👷",
+      "abstract": [
+        "The best code review comments are the ones nobody has to write.",
+        "A good code review is not the one where reviewers catch formatting issues, unused imports, or missing tests.",
+        "A good code review is the one where these issues never reach the reviewer.",
+        "In this talk, we'll see how to build a real Quality Gates strategy that automates team conventions, protects the main branch from regressions, and restores the full value of code review.",
+        "The goal is not to pile up tools, but to understand why some checks should be blocking, others merely informative, how to limit false positives, and above all how to make CI an ally for developers rather than an obstacle."
+      ]
+    },
+    "fr": {
+      "title": "Pourquoi votre CI énerve vos développeurs ? 👷",
+      "abstract": [
+        "Les meilleurs commentaires de revue de code sont ceux que personne n'écrit.",
+        "Une bonne revue de code n'est pas celle où l'on détecte des problèmes de formatage, des imports inutiles ou l'absence d'un test.",
+        "Une bonne revue de code est celle où ces problèmes n'arrivent jamais jusqu'au relecteur.",
+        "Dans cette conférence, nous verrons comment construire une véritable stratégie de Quality Gates qui automatise les conventions de l'équipe, protège la branche principale des régressions et redonne toute sa valeur à la revue de code.",
+        "L'objectif n'est pas d'empiler les outils, mais de comprendre pourquoi certains contrôles doivent être bloquants, d'autres simplement informatifs, comment limiter les faux positifs et surtout comment faire de la CI un allié des développeurs plutôt qu'un obstacle."
+      ]
+    }
+  },
+  {
+    "id": "why-quality-makes-you-faster",
+    "minutes": 45,
+    "en": {
+      "title": "When Quality Makes You Faster ⚡",
+      "abstract": [
+        "Fast feedback. Less rework. Sustainable delivery.",
+        "\"We don't have time to test, we need to ship.\" This sentence reflects a real constraint, but removing checks does not remove risk: it often pushes it onto users and the team.",
+        "This talk explores how quality can accelerate delivery when it reduces the total time between a need and a useful, reliable response. Using examples from testing, code reviews, DORA metrics, and CI/CD pipelines, we'll see how to shorten feedback loops, make rework costs visible, and design quality gates teams can trust.",
+        "Quality is neither free nor universal: practices must adapt to product risks, signals must remain understandable, and metrics must not become quotas. A pragmatic talk for developers and technical leaders who want to ship useful outcomes in a repeatable, sustainable way."
+      ]
+    },
+    "fr": {
+      "title": "When Quality Makes You Faster ⚡",
+      "abstract": [
+        "Fast feedback. Less rework. Sustainable delivery.",
+        "« Nous n'avons pas le temps de tester, il faut livrer. » Cette phrase traduit une vraie contrainte, mais supprimer les vérifications ne fait pas disparaître le risque : cela peut simplement le reporter sur les utilisateurs et l'équipe.",
+        "Ce talk explore comment la qualité peut accélérer la livraison lorsqu'elle réduit le temps total entre un besoin et une réponse utile et fiable. À partir d'exemples de tests, de revues de code, de métriques DORA et de pipelines CI/CD, nous verrons comment raccourcir les boucles de feedback, rendre le coût des reprises visible et concevoir des quality gates dignes de confiance.",
+        "La qualité n'est ni gratuite ni universelle : les pratiques doivent s'adapter aux risques du produit, les signaux doivent rester compréhensibles et les métriques ne doivent pas devenir des quotas. Un talk pragmatique pour les développeurs et les responsables techniques qui souhaitent livrer utilement, de façon répétée et soutenable."
+      ]
+    }
+  },
+  {
+    "id": "elegant-objects",
+    "minutes": 30,
+    "en": {
+      "title": "Elegant Objects: when our OOP certainties are no longer so SOLID 🌵",
+      "abstract": [
+        "What if some practices we now treat as obvious in object-oriented programming are, in the end, habits?",
+        "With its radical positions—no getters, no setters, no static methods, immutable objects, and encapsulation pushed to the extreme—_Elegant Objects_, imagined by Yegor Bugayenko, leaves no one indifferent. Some love it, some hate it... but it forces you to think.",
+        "In this talk, we will explore the founding principles of _Elegant Objects_ through concrete Java examples, demonstrations, and experience feedback. We'll see how these ideas challenge the way we design objects, why some of them remain relevant in real projects, where they reach their limits, and what we can still keep from them even without adopting the paradigm in full.",
+        "The goal is not to convince you that _Elegant Objects_ is the best way to program. It is to leave with a fresh perspective on encapsulation, object responsibilities, polymorphism, and, more broadly, on design choices we sometimes make out of habit rather than conviction.",
+        "Whether you're curious, skeptical, or already convinced, you probably won't look at your object-oriented code the same way again."
+      ]
+    },
+    "fr": {
+      "title": "Elegant Objects : quand nos certitudes OOP ne sont plus si SOLID 🌵",
+      "abstract": [
+        "Et si certaines des pratiques que nous considérons aujourd'hui comme des évidences en programmation orientée objet n'étaient finalement que des habitudes ?",
+        "Avec ses positions radicales — pas de getters, pas de setters, pas de méthodes statiques, des objets immuables et une encapsulation poussée à l'extrême — _Elegant Objects_, imaginé par Yegor Bugayenko, ne laisse personne indifférent. On l'adore, on le déteste… mais il oblige à réfléchir.",
+        "Dans cette conférence, nous explorerons les principes fondateurs d'_Elegant Objects_ à travers des exemples Java concrets, des démonstrations et des retours d'expérience. Nous verrons comment ces idées remettent en question notre façon de concevoir les objets, pourquoi certaines sont étonnamment pertinentes dans des projets réels, où elles atteignent leurs limites, et ce que l'on peut en retenir même sans adopter le paradigme dans son intégralité.",
+        "L'objectif n'est pas de convaincre qu'_Elegant Objects_ est la seule bonne manière de programmer. Il est de repartir avec un regard neuf sur l'encapsulation, les responsabilités des objets, le polymorphisme et, plus largement, sur les choix de conception que nous faisons parfois par habitude plutôt que par conviction.",
+        "Que vous soyez curieux, sceptique ou déjà convaincu, vous ne regarderez probablement plus votre code orienté objet de la même manière."
+      ]
+    }
+  },
+  {
+    "id": "remove-friction-not-developers",
+    "minutes": 30,
+    "en": {
+      "title": "Stop suffering from friction: small improvements that change developers' daily work 👩🏻‍💻",
+      "abstract": [
+        "Two minutes lost on a repetitive task is nothing. Multiply that by ten times a day, ten developers, and multiple years: those repeated frictions become a real engineering cost.",
+        "A painful test to write, a silent CI pipeline, the same comment repeated in every code review, a command known by one team member, a release still dependent on a checklist... We often end up accepting these irritants as part of the job.",
+        "What if, instead of asking developers to endure them better, we focused on making them disappear?",
+        "Through concrete examples from Java development, open source, and tech leading, we'll see how focused improvements—a dedicated matcher, a better test API, some lines of automation, an executable convention, or a reproducible process—can produce benefits that compound over time.",
+        "But be careful: not every difficulty is friction, and automating everything is not the answer. We'll also see how to distinguish repetitive work that should disappear from intellectual effort that actually creates value.",
+        "The goal is not to launch another \"Developer Experience transformation.\" It's pragmatic: learn to spot what keeps irritating your team again and again, then remove the smallest obstacle possible.",
+        "You'll leave with a simple framework to hunt these frictions as soon as you're back at work—and turn incremental improvements into real collective leverage."
+      ]
+    },
+    "fr": {
+      "title": "Arrêtez de subir la friction : ces petites améliorations qui changent la vie des développeurs 👩🏻‍💻",
+      "abstract": [
+        "Deux minutes perdues sur une tâche répétitive, ce n'est rien. Multipliez-les par dix fois par jour, dix développeurs et quelques années : ces petites frictions deviennent un véritable coût d'ingénierie.",
+        "Un test pénible à écrire, une CI qui reste silencieuse, le même commentaire répété à chaque code review, une commande que seul un membre de l'équipe connaît, une release qui dépend encore d'une checklist... Nous finissons souvent par accepter ces irritants comme faisant simplement partie du métier.",
+        "Et si, au lieu de demander aux développeurs de mieux les supporter, nous cherchions à les faire disparaître ?",
+        "À travers des exemples très concrets issus du développement Java, de l'open source et du Tech Leading, nous verrons comment de petites améliorations — un matcher dédié, une meilleure API de test, quelques lignes d'automatisation, une convention rendue exécutable ou un processus reproductible — peuvent produire des bénéfices qui se cumulent dans le temps.",
+        "Mais attention : toute difficulté n'est pas une friction, et tout automatiser n'est pas la solution. Nous verrons aussi comment distinguer le travail répétitif qui mérite de disparaître de l'effort intellectuel qui, lui, produit de la valeur.",
+        "L'objectif n'est pas de lancer une nouvelle \"transformation Developer Experience\". Il est beaucoup plus pragmatique : apprendre à repérer ce qui agace votre équipe encore et encore, puis supprimer le plus petit obstacle possible.",
+        "Vous repartirez avec une grille de lecture simple pour traquer ces frictions dès votre retour au travail — et transformer de minuscules améliorations en véritable effet de levier collectif."
+      ]
+    }
+  },
+  {
+    "id": "elegant-objects-refactoring",
+    "minutes": 15,
+    "en": {
+      "title": "From class to object: a refactoring in the Elegant Objects style 🌵",
+      "abstract": [
+        "An Order class with some data and getters. An OrderService that contains the business logic. Streams to compute totals. Clean, modern, tested Java... and object-oriented. Is it?",
+        "Elegant Objects proposes a far more radical view of OOP: no getters, immutable objects, explicit contracts, and above all behavior located where the data that drives decisions actually lives.",
+        "Rather than staying theoretical, we'll put this to the test.",
+        "In 15 minutes, we'll start from an ordinary Java codebase and refactor it step by step: remove the service, bring behavior back into Order, encapsulate state, then introduce discounts, taxes, and quantities without piling up if statements, thanks to object composition.",
+        "The goal is not to convert you to Elegant Objects. Some of its rules are intentionally radical. But after this refactoring, one question may follow you into your next code review:",
+        "are our classes really objects... or just data structures that let other classes decide for them?"
+      ]
+    },
+    "fr": {
+      "title": "De la classe à l'objet : un refactoring à la sauce Elegant Objects 🌵",
+      "abstract": [
+        "Une classe Order avec quelques données et des getters. Un OrderService qui contient la logique métier. Des Streams pour calculer le total. Du Java propre, moderne, testé... et orienté objet. Vraiment ?",
+        "Elegant Objects propose une vision beaucoup plus radicale de l'OOP : pas de getters, des objets immuables, des contrats explicites et surtout du comportement là où se trouvent les données qui permettent de prendre les décisions.",
+        "Plutôt que d'en faire la théorie, nous allons le mettre à l'épreuve.",
+        "En 15 minutes, nous partirons d'un code Java parfaitement banal pour le refactorer progressivement : supprimer le service, rendre son comportement à Order, encapsuler son état, puis introduire remises, taxes et quantités sans accumuler les if, grâce à la composition d'objets.",
+        "Le but n'est pas de vous convertir à Elegant Objects. Certaines de ses règles sont volontairement radicales. Mais après ce refactoring, une question risque de vous accompagner lors de votre prochaine code review :",
+        "nos classes sont-elles vraiment des objets... ou simplement des structures de données qui laissent d'autres classes décider à leur place ?"
+      ]
+    }
+  },
+  {
+    "id": "mutation-testing",
+    "minutes": 15,
+    "en": {
+      "title": "Mutation testing: when your tests are put to the test 🧬",
+      "abstract": [
+        "\"Program testing can be used to show the presence of bugs, but never to show their absence!\" (Edsger W. Dijkstra)",
+        "A green test suite feels reassuring. 90% coverage can feel reassuring too. But what happens if we introduce a defect into the code? Will your tests actually catch it?",
+        "What if we tested... our tests?",
+        "This is what mutation testing does: it automatically changes small parts of production code—flip a condition, change a return value, remove a call—then checks whether the test suite fails. If it stays green, the mutant survived... and exposed a weakness coverage alone could not reveal.",
+        "In this talk, we'll start with concrete Java examples to understand how mutation testing works, how to interpret its results, and above all how to use it without turning CI into an endless ordeal. We'll also look at a real case where a surviving mutant exposed an unexpected fragility in a test harness that still had strong coverage.",
+        "The goal is not to chase a 100% mutation score, but to use mutants as a questioning tool: what do my tests actually prove?",
+        "You'll leave with practical keys to introduce mutation testing progressively in a Java project, identify tests that create a false sense of safety, and strengthen your confidence in your test suite—not in its green color alone."
+      ]
+    },
+    "fr": {
+      "title": "Mutation testing : quand vos tests sont mis à l'épreuve 🧬",
+      "abstract": [
+        "\"Program testing can be used to show the presence of bugs, but never to show their absence!\" (Edsger W. Dijkstra)",
+        "Une suite de tests verte est rassurante. Une couverture à 90 % aussi. Mais que se passe-t-il si l'on introduit volontairement une erreur dans le code ? Vos tests la détecteront-ils vraiment ?",
+        "Et si on testait... nos tests ?",
+        "C'est précisément le principe du mutation testing : modifier automatiquement de petites parties du code de production — inverser une condition, changer une valeur de retour, supprimer un appel — puis vérifier que la suite de tests échoue. Si elle reste verte, le mutant a survécu... et vient de révéler une faiblesse que la couverture de code ne pouvait pas montrer.",
+        "Dans cette conférence, nous partirons d'exemples Java concrets pour comprendre comment fonctionne le mutation testing, comment interpréter ses résultats et surtout comment l'utiliser sans transformer sa CI en expérience interminable. Nous verrons également un cas réel où un mutant survivant a mis en évidence une fragilité inattendue dans un harnais de tests pourtant bien couvert.",
+        "L'objectif n'est pas de poursuivre aveuglément un score de mutation à 100 %, mais d'utiliser les mutants comme un outil de questionnement : qu'est-ce que mes tests prouvent réellement ?",
+        "Vous repartirez avec les clés pour introduire le mutation testing progressivement dans un projet Java, identifier les tests qui donnent une fausse impression de sécurité et renforcer votre confiance dans la suite de tests — pas simplement dans sa couleur verte."
+      ]
+    }
+  }
+]

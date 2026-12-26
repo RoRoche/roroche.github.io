@@ -1,4 +1,6 @@
 ---
+import Speaking from '../components/Speaking.astro';
+import decks from '../data/decks.json';
 import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import devFestLyon2026 from '../assets/events/devfest-lyon-2026.jpg';
@@ -87,10 +89,19 @@ import { site } from '../data/site';
 <Layout
   contact={{ label: 'Invite me to speak', topic: 'speaking' }}
   card="talks"
-  title="Software Engineering Talks & Teaching — Romain Rochegude"
-  description="Explore Romain Rochegude’s conference talks, technical presentations and teaching activities on software engineering and quality."
-  pageData={({ person }) =>
-    talks.map((talk) => ({
+  title="Speaking in French — Java & Software Engineering — Romain Rochegude"
+  description="Invite Romain Rochegude to speak in French at your conference or Java User Group. Browse talks, slides, bilingual biographies and portraits."
+  pageData={({ person, url }) => [
+    ...decks.map((deck) => ({
+      '@type': 'CreativeWork' as const,
+      author: person,
+      name: deck.en.title,
+      alternateName: deck.fr.title,
+      inLanguage: 'fr',
+      description: deck.en.abstract[0],
+      url: url + '#' + deck.id,
+    })),
+    ...talks.map((talk) => ({
       '@type': 'Event' as const,
       name: talk.title.replaceAll('`', ''),
       description: talk.lead,
@@ -98,68 +109,11 @@ import { site } from '../data/site';
       url: talk.officialUrl,
       organizer: { '@type': 'Organization' as const, name: talk.organizer },
       performer: person,
-    }))
-  }
+    })),
+  ]}
 >
-  <section class="container page-intro">
-    <p class="eyebrow">Learning, together</p>
-    <h1>
-      Make knowledge
-      <br />
-      travel<span class="accent">.</span>
-    </h1>
-    <p>
-      Conversations, practical demonstrations and classroom sessions that
-      connect engineering ideas to everyday work.
-    </p>
-  </section>
-  <section class="container section">
-    <p class="eyebrow">Speaker profile</p>
-    <div class="speaker-profile-card">
-      <div class="speaker-profile-head">
-        <div>
-          <h2>Sessionize speaker profile</h2>
-          <p>
-            Talks catalog, event history and submitted sessions in one place.
-          </p>
-        </div>
-        <a
-          class="text-link"
-          href={site.sessionize}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Open full profile ↗
-        </a>
-      </div>
-      <div class="speaker-profile-embed">
-        <div class="speaker-profile-theme speaker-profile-theme-dark">
-          <script
-            type="text/javascript"
-            src={sessionizeEmbedScriptUrlDark}
-          ></script>
-        </div>
-        <div class="speaker-profile-theme speaker-profile-theme-light">
-          <script
-            type="text/javascript"
-            src={sessionizeEmbedScriptUrlLight}
-          ></script>
-        </div>
-        <p class="speaker-profile-empty-note" data-sessionize-empty-note hidden>
-          No session is currently planned for me.
-        </p>
-        <noscript>
-          <div class="speaker-profile-placeholder" role="status">
-            <strong>JavaScript required</strong>
-            <p>
-              Enable JavaScript to display the Sessionize speaker profile embed.
-            </p>
-          </div>
-        </noscript>
-      </div>
-    </div>
-  </section>
-  <section class="container section">
+  <Speaking />
+  <section id="previous" class="container section">
     <p class="eyebrow">On stage</p>
     <div class="talks-showcase" data-talks-timeline>
       <div class="talks-timeline" role="tablist" aria-label="Talks timeline">
@@ -543,6 +497,50 @@ import { site } from '../data/site';
           </div>
         </div>
       )}
+    </div>
+  </section>
+  <section id="sessionize" class="container section">
+    <p class="eyebrow">Speaker profile</p>
+    <div class="speaker-profile-card">
+      <div class="speaker-profile-head">
+        <div>
+          <h2>Sessionize speaker profile</h2>
+          <p>Find my public sessions and event updates on Sessionize.</p>
+        </div>
+        <a
+          class="text-link"
+          href={site.sessionize}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open full profile ↗
+        </a>
+      </div>
+      <div class="speaker-profile-embed">
+        <div class="speaker-profile-theme speaker-profile-theme-dark">
+          <script
+            type="text/javascript"
+            src={sessionizeEmbedScriptUrlDark}
+          ></script>
+        </div>
+        <div class="speaker-profile-theme speaker-profile-theme-light">
+          <script
+            type="text/javascript"
+            src={sessionizeEmbedScriptUrlLight}
+          ></script>
+        </div>
+        <p class="speaker-profile-empty-note" data-sessionize-empty-note hidden>
+          No public sessions are listed on Sessionize yet.
+        </p>
+        <noscript>
+          <div class="speaker-profile-placeholder" role="status">
+            <strong>JavaScript required</strong>
+            <p>
+              Enable JavaScript to display the Sessionize speaker profile embed.
+            </p>
+          </div>
+        </noscript>
+      </div>
     </div>
   </section>
 </Layout>

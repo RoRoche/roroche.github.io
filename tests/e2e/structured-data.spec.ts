@@ -40,7 +40,23 @@ for (const [path, type] of [
   test('structured data for ' + path, async ({ page }) => {
     await page.goto(base + path, { waitUntil: 'domcontentloaded' });
     const entities = await readGraph(page);
+    if (type === 'Event')
+      expect(
+        entities.some(
+          (entity: Record<string, string>) => entity['@type'] === 'Event',
+        ),
+      ).toBe(true);
     for (const entity of entities) {
+      if (type === 'Event' && entity['@type'] === 'CreativeWork') {
+        expect(entity.inLanguage).toBe('fr');
+        await expect(
+          page
+            .locator('#available')
+            .getByText(entity.name, { exact: true })
+            .filter({ visible: true }),
+        ).toHaveCount(1);
+        continue;
+      }
       expect(entity['@type']).toBe(type);
       if (type === 'SoftwareSourceCode') {
         expect(entity.codeRepository).toBe(

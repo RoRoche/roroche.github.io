@@ -1,0 +1,250 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/romain-rochegude.jpg';
+import lyon from '../assets/events/devfest-lyon-2026-1.jpg';
+import { href } from '../lib/content';
+import { site } from '../data/site';
+import decks from '../data/decks.json';
+import { bios } from '../data/speaker';
+import { talks } from '../data/talks';
+import '../styles/speaking.css';
+const languages = ['en', 'fr'] as const;
+const photos = [
+  { image: portrait, label: 'Headshot', fr: 'Portrait' },
+  {
+    image: lyon,
+    label: 'DevFest Lyon portrait',
+    fr: 'Portrait au DevFest Lyon',
+  },
+];
+const formats = [
+  { label: 'Conference talks', fr: 'Conférences', short: false },
+  { label: 'Lightning talks', fr: 'Conférences éclair', short: true },
+];
+const invitation = href('contact/') + '#speaking';
+---
+
+<div class="container speaking">
+  <section class="speaker-intro">
+    <div>
+      <p class="eyebrow">
+        Romain Rochegude / <span data-lang="en">Speaker kit</span>
+        <span lang="fr" data-lang="fr">
+          Dossier de présentation
+        </span>
+      </p>
+      <h1>
+        <span data-lang="en">Speaking</span>
+        <span data-lang="fr" lang="fr">
+          Conférences
+        </span>
+        <span class="accent">.</span>
+      </h1>
+      <p class="lead">
+        <span data-lang="en">
+          I speak in French at francophone conferences and Java User Groups.
+        </span>
+        <span lang="fr" data-lang="fr">
+          J’interviens en français dans les conférences francophones et les Java
+          User Groups.
+        </span>
+      </p>
+      <p>
+        <span data-lang="en">
+          From tests that miss bugs to releases tied to one laptop, I use real
+          engineering problems to explore Java, software quality, delivery and
+          technical leadership.
+        </span>
+        <span lang="fr" data-lang="fr">
+          Des tests qui laissent passer des bugs aux livraisons qui dépendent
+          d’un seul ordinateur, je pars de situations concrètes pour explorer
+          Java, la qualité logicielle, la livraison et le leadership technique.
+        </span>
+      </p>
+      <div class="actions">
+        <a class="button" href={invitation}>
+          <span data-lang="en">Invite me to speak →</span>
+          <span lang="fr" data-lang="fr">
+            M’inviter à intervenir →
+          </span>
+        </a>
+        <a class="text-link" href="#media-kit">
+          <span data-lang="en">Media kit ↓</span>
+          <span lang="fr" data-lang="fr">
+            Kit de communication ↓
+          </span>
+        </a>
+      </div>
+    </div>
+    <Image
+      src={lyon}
+      width={460}
+      height={540}
+      fit="cover"
+      position="center"
+      loading="eager"
+      alt="Romain Rochegude at DevFest Lyon"
+    />
+  </section>
+  <nav class="speaker-nav" aria-label="Speaking sections">
+    <a href="#available">
+      <span data-lang="en">Available talks</span>
+      <span lang="fr" data-lang="fr">
+        Conférences disponibles
+      </span>
+    </a>
+    <a href="#media-kit">
+      <span data-lang="en">Media kit</span>
+      <span lang="fr" data-lang="fr">
+        Kit de communication
+      </span>
+    </a>
+    <a href="#previous">
+      <span data-lang="en">Past talks & slides</span>
+      <span lang="fr" data-lang="fr">
+        Interventions et supports
+      </span>
+    </a>
+    <a href="#sessionize">Sessionize</a>
+    <fieldset class="kit-language">
+      <legend class="sr-only">Talk and biography language</legend>
+      <label>
+        <input type="radio" name="kit-language" value="en" checked /> English
+      </label>
+      <label lang="fr">
+        <input type="radio" name="kit-language" value="fr" /> Français
+      </label>
+    </fieldset>
+  </nav>
+  <section id="available">
+    <p class="eyebrow">
+      <span data-lang="en">Available talks / Delivered in French</span>
+      <span lang="fr" data-lang="fr">
+        Conférences disponibles / En français
+      </span>
+    </p>
+    {formats.map(({ label, short, fr }) => (
+      <div class="deck-group">
+        <h2 data-lang="en">{label}</h2>
+        <h2 lang="fr" data-lang="fr">
+          {fr}
+        </h2>
+        <div>
+          {decks
+            .filter((d) => d.minutes <= 15 === short)
+            .map((deck) => (
+              <details id={deck.id}>
+                <summary>
+                  <span>{deck.minutes} min</span>
+                  {languages.map((lang) => (
+                    <strong lang={lang} data-lang={lang}>
+                      {deck[lang].title}
+                    </strong>
+                  ))}
+                </summary>
+                {languages.map((lang) => (
+                  <div class="abstract" lang={lang} data-lang={lang}>
+                    {deck[lang].abstract.map((text) => (
+                      <p>{text}</p>
+                    ))}
+                    <a class="text-link" href={invitation}>
+                      {lang === 'en'
+                        ? 'Invite me to speak →'
+                        : 'Proposer une date →'}
+                    </a>
+                  </div>
+                ))}
+              </details>
+            ))}
+        </div>
+      </div>
+    ))}
+  </section>
+  <section id="media-kit">
+    <div class="media-title">
+      <h2 data-lang="en">Media kit</h2>
+      <h2 lang="fr" data-lang="fr">
+        Kit de communication
+      </h2>
+      <div class="kit-files">
+        {languages.map((lang) => (
+          <a
+            class="button"
+            lang={lang}
+            hreflang={lang}
+            href={href('talks/speaker-kit-' + lang + '.pdf')}
+            download={'speaker-kit-' + lang + '.pdf'}
+          >
+            {lang === 'en' ? 'English PDF ↓' : 'PDF français ↓'}
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="media-grid">
+      <div class="speaker-photos">
+        {photos.map(({ image, label, fr }) => (
+          <a download href={image.src}>
+            <Image
+              src={image}
+              alt={label + ' of Romain Rochegude'}
+              width={350}
+            />
+            <span data-lang="en">{label} ↓</span>
+            <span lang="fr" data-lang="fr">
+              {fr} ↓
+            </span>
+            <small>
+              JPG · {image.width} × {image.height}
+            </small>
+          </a>
+        ))}
+      </div>
+      {languages.map((lang) => (
+        <div lang={lang} data-lang={lang}>
+          {bios[lang].map(({ label, text }) => (
+            <div class="bio">
+              <div>
+                <h3>{label}</h3>
+                <button
+                  hidden
+                  type="button"
+                  lang={lang}
+                  aria-label={
+                    (lang === 'en' ? 'Copy' : 'Copier') + ' · ' + label
+                  }
+                >
+                  {lang === 'en' ? 'Copy' : 'Copier'}
+                </button>
+                <span class="sr-only" lang={lang} role="status"></span>
+              </div>
+              <p>{text}</p>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  </section>
+  <div class="print-contact">
+    <a href={'mailto:' + site.email}>{site.email}</a> ·{' '}
+    <a href={new URL(href('talks/'), Astro.site).href}>
+      <span data-lang="en">Abstracts, portraits and slides</span>
+      <span lang="fr" data-lang="fr">
+        Résumés, portraits et supports
+      </span>
+    </a>
+  </div>
+  <noscript>
+    <h2>Past talks and slides</h2>
+    {talks.map((t) => (
+      <p>
+        <a href={t.slidesUrl}>
+          {t.organizer} · {t.title.replaceAll('`', '')}
+        </a>
+      </p>
+    ))}
+  </noscript>
+</div>
+<script>
+  import { enableCopy } from '../scripts/code-copy';
+  for (const bio of document.querySelectorAll('.bio')) enableCopy(bio, 'p');
+</script>

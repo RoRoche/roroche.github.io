@@ -33,7 +33,7 @@ export const cards = {
     'Java tools',
     'Test better. Make design rules executable.',
   ],
-  talks: ['Talks &', 'teaching', 'Lessons from the stage and the classroom.'],
+  talks: ['Speaking', 'in French', 'Conference talks and lightning talks.'],
   book: [
     'From Code',
     'to Leadership',

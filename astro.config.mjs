@@ -1,4 +1,4 @@
-import { manifestoPdf } from './scripts/manifesto-pdf.mjs';
+import { sitePdfs } from './scripts/manifesto-pdf.mjs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
@@ -7,6 +7,6 @@ export default defineConfig({
   base: process.env.BASE_PATH || '/',
   output: 'static',
   trailingSlash: 'always',
-  integrations: [sitemap(), manifestoPdf],
+  integrations: [sitemap(), sitePdfs],
   markdown: { shikiConfig: { theme: 'github-dark', wrap: true } },
 });
