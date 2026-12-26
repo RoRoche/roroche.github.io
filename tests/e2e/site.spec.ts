@@ -201,6 +201,8 @@ const studyPaths = [
   '/case-studies/ci-cd-for-python-data-products/',
 ];
 const accessibilityPaths = [
+  '/topics/',
+  '/topics/automation/',
   ...studyPaths,
   ...projects.map(({ name }) => '/open-source/' + name + '/'),
   '/',

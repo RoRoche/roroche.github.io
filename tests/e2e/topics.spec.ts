@@ -1,0 +1,71 @@
+import { test, expect } from '@playwright/test';
+const base = (process.env.BASE_PATH ?? '/').replace(/\/+$/, '');
+const root = base + '/topics/';
+test('the topic directory and all resource lists work without JavaScript', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.goto(base + '/book/');
+  await page.locator('.topic-badges a').first().click();
+  await expect(page).toHaveURL(new RegExp('/topics/leadership/$'));
+  await page.locator('header.site-header nav a').first().click();
+  await expect(page.locator('.topic-pillar')).toHaveCount(4);
+  const cards = page.locator('.topic-card');
+  await expect(cards).toHaveCount(12);
+  const entries = await cards.evaluateAll((links) =>
+    links.map((a) => ({
+      url: a.getAttribute('href')!,
+      total: (
+        a.querySelector('.topic-counts')!.textContent!.match(/\d+/g) ?? []
+      ).reduce((s, n) => s + Number(n), 0),
+    })),
+  );
+  expect(new Set(entries.map((i) => i.url)).size).toBe(12);
+  for (const { url, total } of entries) {
+    await page.goto(url);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      url,
+    ).toBeLessThanOrEqual(320);
+    await expect(page.locator('.topic-meta button')).toBeHidden();
+    const links = await page
+      .locator('.topic-group a')
+      .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')));
+    expect(links.length).toBe(total);
+    expect(new Set(links).size).toBe(total);
+    const picks = await page
+      .locator('.topic-start a')
+      .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')));
+    expect(picks.length).toBe(Math.min(3, total));
+    expect(links).toEqual(expect.arrayContaining(picks));
+    const related = await page
+      .locator('.topic-related a')
+      .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')));
+    expect(related.length).toBeLessThanOrEqual(3);
+    expect(related).not.toContain(url);
+    expect(entries.map((i) => i.url)).toEqual(expect.arrayContaining(related));
+  }
+  await page.close();
+});
+for (const width of [390, 1280]) {
+  test('topics visual ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(root);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.topics-intro')).toHaveScreenshot(
+      'directory-' + width + '.png',
+      { maxDiffPixels: 2 },
+    );
+    await page.goto(root + 'mutation-testing/');
+    await page.evaluate(() => document.fonts.ready);
+    await page.addStyleTag({ content: '.back-to-top{visibility:hidden}' });
+    await expect(page.locator('.topic-start')).toHaveScreenshot(
+      'start-' + width + '.png',
+      { maxDiffPixels: 2 },
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  });
+}

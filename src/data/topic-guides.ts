@@ -1,0 +1,104 @@
+import type { Topic } from './topics';
+
+export const pillars = {
+  Architecture: ['architecture', 'oop', 'elegant-objects'],
+  Quality: ['quality', 'testing', 'mutation-testing', 'craftsmanship'],
+  Automation: ['automation', 'developer-experience', 'ai'],
+  Leadership: ['leadership', 'open-source'],
+} satisfies Record<string, Topic[]>;
+
+interface Guide {
+  description: string;
+  icon: string;
+  start?: string[];
+  related?: Topic[];
+}
+export const guides: Record<Topic, Guide> = {
+  architecture: {
+    description:
+      'Review dependencies, record design decisions and spot structural changes in a pull request.',
+    icon: 'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4H6v4m6-4h6v4',
+    start: [
+      'manifesto/#01-continuous-feedback',
+      'open-source/class-diagram-maven-plugin/',
+    ],
+  },
+  oop: {
+    description:
+      'Explore how objects share responsibilities through encapsulation, composition and small interfaces.',
+    icon: 'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
+    start: ['open-source/eoconfig/'],
+  },
+  'elegant-objects': {
+    description:
+      'Follow a refactoring from a procedural class to collaborating objects, then enforce the design with ArchUnit.',
+    icon: 'M3 3h8v8H3zM13 13h8v8h-8zM15 7h5m-2.5-2.5v5M4 17h5',
+    start: [
+      'talks/#elegant-objects',
+      'talks/#elegant-objects-refactoring',
+      'open-source/eorules/',
+    ],
+  },
+  quality: {
+    description:
+      'Choose checks that expose defects early and help a team deliver changes with confidence.',
+    icon: 'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-6',
+    start: ['manifesto/#04-quality', 'talks/#why-quality-makes-you-faster'],
+  },
+  testing: {
+    description:
+      'Design tests that explain behavior, cover edge cases and make failures easier to diagnose.',
+    icon: 'M9 3h6M10 3v7L4 20q0 1 1 1h14q1 0 1-1L14 10V3M8 14h8',
+    start: ['manifesto/#05-testing', 'talks/#beyond-assert-equals'],
+  },
+  'mutation-testing': {
+    description:
+      'Change production code on purpose to find defects that survive a passing test suite.',
+    icon: 'M5 3c0 10 14 8 14 18M19 3c0 10-14 8-14 18M6 6h12M6 18h12',
+    start: ['manifesto/#05-testing', 'talks/#mutation-testing'],
+    related: ['testing', 'quality', 'automation'],
+  },
+  craftsmanship: {
+    description:
+      'Practice incremental refactoring, simplify code and share design knowledge across a team.',
+    icon: 'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4M4 16l4 4',
+    start: ['manifesto/#03-simplicity'],
+  },
+  automation: {
+    description:
+      'Move builds, tests and releases into repeatable pipelines that teams can maintain together.',
+    icon: 'M2 9h6v6H2zM16 9h6v6h-6zM8 12h8M11 3l3 3-3 3M5 9V6h9M19 15v4H7m3-3-3 3 3 3',
+    start: [
+      'manifesto/#07-automation',
+      'case-studies/java-releases-with-rultor/',
+      'case-studies/ci-cd-for-python-data-products/',
+    ],
+  },
+  'developer-experience': {
+    description:
+      'Find friction in everyday engineering work, from slow builds to confusing error messages.',
+    icon: 'M3 4h18v16H3zM7 9l3 3-3 3M13 15h4',
+    start: [
+      'manifesto/#11-developer-experience',
+      'talks/#remove-friction-not-developers',
+    ],
+  },
+  ai: {
+    description:
+      'Decide what to delegate to AI and how to review, test and take responsibility for generated code.',
+    icon: 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5zM19 2v5m-2.5-2.5h5',
+    start: ['manifesto/#09-ownership'],
+  },
+  leadership: {
+    description:
+      'Explore the shift from writing code to coaching engineers and helping teams own their decisions.',
+    icon: 'M9 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0M5 21v-2a7 6 0 0 1 14 0v2M4 6v6m-3-3h6',
+    start: ['manifesto/#10-leadership', 'talks/#code-less-lead-more', 'book/'],
+  },
+  'open-source': {
+    description:
+      'Explore Java libraries and the work behind maintaining, documenting and releasing them.',
+    icon: 'M7 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M7 19a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 7v10M19 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 9q0 6-12 6',
+    start: ['open-source/eoconfig/', 'open-source/eorules/'],
+  },
+};

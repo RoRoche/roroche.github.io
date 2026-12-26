@@ -48,6 +48,7 @@ const copyrightYear =
     ? `${siteStartYear}-${currentYear}`
     : String(siteStartYear);
 const nav = [
+  ['Topics', 'topics/'],
   ['Articles', 'articles/'],
   ['Manifesto', 'manifesto/'],
   ['Open Source', 'open-source/'],
@@ -252,6 +253,7 @@ const nav = [
         <a href={site.linkedin} target="_blank" rel="noreferrer">
           LinkedIn ↗
         </a>
+        <a href={href('topics/')}>Topics →</a>
         <a href={href('articles/')}>Articles →</a>
         <a href={href('manifesto/')}>Manifesto →</a>
         <a href={href('contact/')}>Contact →</a>

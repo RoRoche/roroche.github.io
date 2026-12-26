@@ -34,7 +34,7 @@ test('editorial links and metadata work without JavaScript', async ({
   await page.close();
 });
 
-test('topic badges open filtered Pagefind results and restore focus', async ({
+test('topic links lead to scoped search with focus restoration', async ({
   page,
 }) => {
   const study = base + '/case-studies/ci-cd-for-python-data-products/';
@@ -43,13 +43,31 @@ test('topic badges open filtered Pagefind results and restore focus', async ({
     'href',
     base + '/talks/#quality-gates',
   );
-  const badge = page.locator('[data-topic="CI/CD & Automation"]');
+  await page.locator('.topic-badges a[href$="/topics/automation/"]').click();
+  const badge = page.getByRole('button', { name: 'Search within this topic' });
   await badge.click();
-  await expect(page.getByRole('searchbox')).toHaveValue('CI/CD & Automation');
+  await expect(page.locator('#search-scope')).toContainText(
+    'CI/CD & Automation',
+  );
   await expect(page.locator('#matches a[href="' + study + '"]')).toBeVisible();
   await expect(page.locator('#matches a[href="' + book + '"]')).toHaveCount(0);
+  await page.getByRole('searchbox').fill('Databricks');
+  await expect(page.locator('#matches a[href="' + study + '"]')).toBeVisible();
+  await page.getByRole('searchbox').fill('eoconfig');
+  await expect(
+    page.locator('#matches a[href$="/open-source/eoconfig/"]'),
+  ).toHaveCount(0);
+  await expect(page.locator('#search [role=status]')).not.toHaveText(
+    'Searching…',
+  );
   await page.keyboard.press('Escape');
   await expect(badge).toBeFocused();
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#search-scope')).toBeHidden();
+  await page.getByRole('searchbox').fill('eoconfig');
+  await expect(
+    page.locator('#matches a[href$="/open-source/eoconfig/"]'),
+  ).toBeVisible();
 });
 
 for (const width of [390, 1280]) {
@@ -57,7 +75,7 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(book);
     const block = page.locator('.explore');
-    const cards = block.locator('a');
+    const cards = block.locator('.recommendations a');
     await expect(cards.nth(1)).toBeVisible();
     const [first, second] = await cards.evaluateAll((nodes) =>
       nodes.map((node) => node.getBoundingClientRect()),

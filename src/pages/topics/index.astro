@@ -1,0 +1,66 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { catalog } from '../../lib/content-catalog';
+import { href } from '../../lib/content';
+import { pillars } from '../../data/topic-guides';
+import { topicGuide } from '../../lib/topic-guide';
+import '../../styles/topics.css';
+const { items } = await catalog();
+const description =
+  'Browse articles, projects, talks and case studies across software architecture, quality, automation and technical leadership.';
+---
+
+<Layout title="Engineering Topics — Romain Rochegude" {description}>
+  <div class="container topics">
+    <header class="topics-intro">
+      <p class="eyebrow">Explore by subject</p>
+      <h1>
+        Engineering Topics<span class="accent">.</span>
+      </h1>
+      <p class="topics-lead">{description}</p>
+      <nav class="topic-jumps" aria-label="Engineering pillars">
+        {Object.keys(pillars).map((name) => (
+          <a href={'#' + name.toLowerCase()}>{name} ↓</a>
+        ))}
+      </nav>
+    </header>
+    {Object.entries(pillars).map(([name, ids], i) => (
+      <section class="topic-pillar" id={name.toLowerCase()}>
+        <h2>
+          <span class="eyebrow">0{i + 1} / </span>
+          {name}
+        </h2>
+        <div class="topic-grid">
+          {ids.map((id) => {
+            const guide = topicGuide(id, items);
+            return (
+              <a class="topic-card" href={href('topics/' + id + '/')}>
+                <span class="topic-line">
+                  <svg
+                    width="26"
+                    height="26"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d={guide.icon} />
+                  </svg>
+                  <span aria-hidden="true">→</span>
+                </span>
+                <h3>{guide.title}</h3>
+                <p>{guide.description}</p>
+                <span class="topic-counts">
+                  {guide.groups.map((g) => g.count).join(' · ')}
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+  </div>
+</Layout>

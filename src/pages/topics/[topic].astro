@@ -1,0 +1,114 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import TopicBadges from '../../components/TopicBadges.astro';
+import { catalog } from '../../lib/content-catalog';
+import { href } from '../../lib/content';
+import { pillars } from '../../data/topic-guides';
+import { formats, topicGuide } from '../../lib/topic-guide';
+import '../../styles/topics.css';
+export async function getStaticPaths() {
+  const { items } = await catalog();
+  return Object.values(pillars)
+    .flat()
+    .map((id) => ({
+      params: { topic: id },
+      props: { guide: topicGuide(id, items) },
+    }));
+}
+const { guide } = Astro.props;
+const { title, description, total, groups, start, related } = guide;
+const contact =
+  guide.id === 'open-source'
+    ? 'Discuss an open source project'
+    : 'Discuss ' + title;
+---
+
+<Layout
+  title={title + ' — Engineering Topics — Romain Rochegude'}
+  {description}
+  contact={{ label: contact, topic: 'collaboration' }}
+>
+  <div class="container topics">
+    <header class="topics-intro">
+      <nav class="eyebrow" aria-label="Breadcrumb">
+        <a href={href('topics/')}>Topics</a> /{' '}
+        <span aria-current="page">{title}</span>
+      </nav>
+      <h1>
+        {title}
+        <span class="accent">.</span>
+      </h1>
+      <p class="topics-lead">{description}</p>
+      <div class="topic-meta">
+        <span>
+          {total} {total === 1 ? 'resource' : 'resources'} · {groups.length}{' '}
+          content {groups.length === 1 ? 'type' : 'types'}
+        </span>
+        <button
+          type="button"
+          data-search-topic={title}
+          aria-haspopup="dialog"
+          hidden
+        >
+          Search within this topic
+        </button>
+      </div>
+    </header>
+    {start.length > 0 && (
+      <section class="topic-start">
+        <h2>Where to start</h2>
+        <div class="topic-grid">
+          {start.map((entry, i) => (
+            <a class="topic-card" href={href(entry.path)}>
+              <span class="topic-line">
+                <span class="eyebrow">
+                  0{i + 1} / {formats[entry.kind][0]}
+                </span>
+                <span aria-hidden="true">→</span>
+              </span>
+              <h3>{entry.title}</h3>
+              <p>{entry.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+    {groups.length > 0 && (
+      <div class="topic-library">
+        <nav class="topic-jumps" aria-label="Resources by format">
+          {groups.map((g) => (
+            <a href={'#' + g.kind.toLowerCase().replace(' ', '-')}>
+              {g.label} ({g.entries.length})
+            </a>
+          ))}
+        </nav>
+        <div>
+          {groups.map((g) => (
+            <section
+              class="topic-group"
+              id={g.kind.toLowerCase().replace(' ', '-')}
+            >
+              <h2>{g.label}</h2>
+              <ul>
+                {g.entries.map((entry) => (
+                  <li>
+                    <a href={href(entry.path)}>
+                      {entry.title}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </div>
+    )}
+    {related.length > 0 && (
+      <section class="topic-related">
+        <h2>Related topics</h2>
+        <TopicBadges ids={related} />
+      </section>
+    )}
+  </div>
+</Layout>

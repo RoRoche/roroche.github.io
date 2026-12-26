@@ -83,26 +83,31 @@ async function search(query: string, version: number, topic?: string) {
   }
 }
 
-function update(topic?: string) {
+let scope: string | undefined;
+const scopeLabel = dialog.querySelector<HTMLElement>('#search-scope')!;
+function update() {
   const version = ++revision;
   clearTimeout(timer);
   const query = input.value.trim();
   kinds.replaceChildren();
   matches.replaceChildren();
   feedback.textContent = '';
-  suggestions.hidden = !!query;
+  suggestions.hidden = !!query || !!scope;
   actions.hidden = !query.startsWith('>');
   dialog.querySelector('.search-body')!.scrollTop = 0;
-  if (!query) return;
+  if (!query && !scope) return;
   if (!actions.hidden) {
     const term = query.slice(1).trim().toLowerCase();
     for (const item of actions.querySelectorAll<HTMLElement>('a,button'))
       item.hidden = !item.textContent?.toLowerCase().includes(term);
     if (!actions.querySelector(':not([hidden])'))
       feedback.textContent = 'No actions found.';
-  } else if (/[\p{L}\d]/u.test(query)) {
+  } else if (/[\p{L}\d]/u.test(query) || (!query && scope)) {
     feedback.textContent = 'Searching…';
-    timer = window.setTimeout(() => search(query, version, topic), 120);
+    timer = window.setTimeout(
+      () => search(query || scope || '', version, scope),
+      120,
+    );
   } else feedback.textContent = 'No results. Try another term.';
 }
 input.oninput = () => update();
@@ -115,17 +120,20 @@ for (const button of suggestions.querySelectorAll('button'))
 let returnFocus = trigger;
 function openSearch(button: HTMLButtonElement, topic?: string) {
   returnFocus = button;
-  input.value = topic ?? '';
-  update(topic);
+  scope = topic;
+  scopeLabel.hidden = !scope;
+  scopeLabel.textContent = scope ? 'Searching within ' + scope : '';
+  input.value = '';
+  update();
   dialog.showModal();
   input.focus();
 }
 trigger.onclick = () => openSearch(trigger);
 for (const badge of document.querySelectorAll<HTMLButtonElement>(
-  '[data-topic]',
+  '[data-search-topic]',
 )) {
-  badge.disabled = false;
-  badge.onclick = () => openSearch(badge, badge.dataset.topic);
+  badge.hidden = false;
+  badge.onclick = () => openSearch(badge, badge.dataset.searchTopic);
 }
 dialog.onclose = () => {
   // A queued close event can arrive after the next keyboard shortcut.

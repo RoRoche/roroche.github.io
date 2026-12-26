@@ -208,4 +208,10 @@ Pagefind and the recommendation cards share the published catalog in `src/lib/co
 - Edit labels and matching patterns in `src/data/topics.ts`. The classifier reuses search synonyms and weights matches in titles (4), summaries and tags (2), and body text (1).
 - Use `include` and `exclude` in `src/data/relationships.ts` to adjust the inferred topics. The first of up to four topics is primary. Add each editorial pair once, using paths relative to the site root. The build checks both directions and rejects duplicate or unknown references. External articles can be absent in fixture builds.
 - A shared primary topic scores 30 points. Each other shared topic adds 10, a different format adds 5, and an editorial link adds 100. At 10 points or more, the engine fills up to four slots, prioritizing editorial links and distinct formats. Existing curated links can be omitted from the cards.
-- Recommendations are static links. Topic badges open a local Pagefind filter with JavaScript enabled. Structured data exposes topics and explicit references independently of the ranking.
+- Recommendations are static links. Topic badges link to the static topic pages. Structured data exposes topics and explicit references independently of the ranking.
+
+## Engineering Topics
+
+The directory at `/topics/` groups twelve subjects under four pillars. Set the pillar order, short descriptions, SVG paths and optional editorial picks in `src/data/topic-guides.ts`. Use catalog paths in `start` and topic IDs in `related`.
+
+Each page lists published resources by format. The introduction offers up to three picks, filling available slots from different formats. Related topics are ranked by shared resources after any editorial choices. The directory, recommendations and resource lists work without JavaScript. **Search within this topic** keeps Pagefind scoped to the current subject until the dialog closes.
