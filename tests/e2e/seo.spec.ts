@@ -1,3 +1,4 @@
+import { projects } from '../../src/data/projects';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 
@@ -16,6 +17,7 @@ test('unique page metadata and consistent social previews', async ({
     'about',
     'articles',
     'open-source',
+    ...projects.map(({ name }) => 'open-source/' + name),
     'talks',
     'book',
     'contact',
@@ -69,7 +71,8 @@ test('unique page metadata and consistent social previews', async ({
     if (!paths.includes(path)) {
       const section = path.slice(base.length + 1, -1) || 'home';
       expect(image.href).toBe(
-        new URL(base + '/social/' + section + '.png', site).href,
+        new URL(base + '/social/' + section.split('/').pop() + '.png', site)
+          .href,
       );
     }
     if (image.origin === new URL(site).origin) {

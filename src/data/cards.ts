@@ -1,4 +1,20 @@
 export const cards = {
+  eoconfig: [
+    'eoconfig',
+    'Configuration',
+    'Compose sources and trace every value.',
+  ],
+  eorules: ['eorules', 'Architecture', 'Make design principles executable.'],
+  kstreamsmatchers: [
+    'Kafka Streams',
+    'matchers',
+    'Readable assertions for streaming data.',
+  ],
+  'class-diagram-maven-plugin': [
+    'Class diagram',
+    'Maven plugin',
+    'Turn compiled classes into PlantUML.',
+  ],
   contact: [
     'Let’s start a',
     'conversation.',

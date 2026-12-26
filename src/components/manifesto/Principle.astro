@@ -25,7 +25,7 @@ const links = entry.data.work.flatMap((key) => {
   const label =
     path.startsWith('articles/') && path !== 'articles/'
       ? articles.get(path)
-      : (labels[key] ?? path.split('#')[1]);
+      : (labels[key] ?? path.split('/')[1]);
   return label
     ? [{ label, url: path.startsWith('https://') ? path : href(path) }]
     : [];

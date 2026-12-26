@@ -109,16 +109,14 @@ The site is configured for **https://roroche.github.io/**, using the user-site r
 
 1. Push the code to `main` in the destination repository.
 2. In **Settings → Pages → Build and deployment**, select **GitHub Actions**.
-3. Run **Publish to GitHub Pages**, or push to `main`.
+3. Check **Validate** and **Publish to GitHub Pages** in Actions.
 4. Check the workflow's deployment URL before sharing the site.
 
 No custom domain or `CNAME` is needed. The workflow imports the public `RoRoche/articles` repository at build time, validates the site, builds static output, uploads the Pages artifact, then deploys it using short-lived OIDC permissions. No personal access token is needed for article reads.
 
 ### Publishing updates from the articles repository
 
-Deployments run on a website push, manual dispatch, a daily schedule (06:17 UTC), or a `repository_dispatch` event of type `articles-updated`. Every run checks out the current articles `main` branch. The daily schedule picks up article changes without configuring cross-repository credentials.
-
-For immediate publication, the articles repository can send a repository dispatch to the website repository using a narrowly scoped GitHub App installation token or fine-grained token with the required destination repository permission. The articles repository's standard `GITHUB_TOKEN` does not grant cross-repository writes. Alternatively, run the website workflow manually after publishing an article.
+A successful Validate run for a push to main triggers deployment. The daily build at 05:27 UTC also retrieves current articles and project data. Both paths run the dependency audit and full site validation before publishing.
 
 ## Editing the site
 
@@ -148,3 +146,19 @@ Published article pages and cards display a discreet visit count next to the dat
 For an article not yet recorded, GoatCounter returns HTTP 404 with an explicit zero; the site displays that value as “0 visits”. The count stays hidden when public counters are disabled or the request is blocked, fails, or returns invalid data. It never substitutes a fabricated zero for an error. GoatCounter may cache public counts for up to four hours. See the [official counter documentation](https://www.goatcounter.com/help/visitor-counter).
 
 The integration lives in `src/scripts/analytics.mjs`. Update its account origin and production hostname if the site moves. Statistics start after deployment; existing traffic is not reconstructed. Export history regularly from GoatCounter if you want an independent archive.
+
+## Open source catalogue
+
+Only entries in `src/data/projects.ts` appear in the catalogue and homepage count.
+Astro fetches Maven Central metadata and POMs at build time. GitHub release notes
+are independent of the installable version. Examples come from the matching
+README tag, then a v-prefixed tag, then the main branch with its source shown.
+The build also collects public GitHub statistics, Actions results, Codecov
+coverage and Stryker mutation scores for main. Missing scores link to badges.
+
+Set `PROJECTS_OFFLINE=true` to skip project requests. After a timeout or
+unavailable service the site uses the reference version and examples in
+`src/data/project-docs.json` where needed. Refresh those entries by checking
+the published POM and running `extractDocs` on the tagged README. Keep the
+example labels in catalogue order. The Pages workflow runs validation again
+daily at 05:27 UTC to refresh public data before deployment.

@@ -8,7 +8,6 @@ import { projects } from '../data/projects';
 import { getHomepageBookmarks } from '../lib/raindrop';
 import { talks } from '../data/talks';
 import { careerYears, publishedCounts } from '../lib/metrics.mjs';
-import { additionalTools } from '../lib/tools';
 const allArticles = await getArticles();
 const articles = allArticles.slice(0, 3);
 const now = new Date();
@@ -16,7 +15,7 @@ const counts = publishedCounts(allArticles, talks, now);
 const metrics = [
   { value: careerYears(now) + '+', label: 'Years in software', path: 'about/' },
   {
-    value: projects.length + (await additionalTools).length,
+    value: projects.length,
     label: 'Open source tools',
     path: 'open-source/',
   },
@@ -230,7 +229,7 @@ const bookmarks = await getHomepageBookmarks();
     </div>
     <div class="project-list">
       {projects.map((project, index) => (
-        <a class="project-row" href={href(`open-source/#${project.name}`)}>
+        <a class="project-row" href={href(`open-source/${project.name}/`)}>
           <span class="item-number">0{index + 1}</span>
           <div>
             <h3>{project.name}</h3>

@@ -1,3 +1,4 @@
+import { projects } from '../../src/data/projects';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -194,6 +195,7 @@ test('skip link is the first keyboard stop and targets main content', async ({
 });
 
 const accessibilityPaths = [
+  ...projects.map(({ name }) => '/open-source/' + name + '/'),
   '/',
   '/articles/',
   '/open-source/',
@@ -619,9 +621,7 @@ test('homepage metrics link to their sources and reflow without JavaScript', asy
       .count(),
   );
   await page.goto(sitePath('/open-source/'));
-  expect(Number(values[1])).toBe(
-    await page.locator('.project-detail, [data-additional-tool]').count(),
-  );
+  expect(Number(values[1])).toBe(await page.locator('.project-card').count());
   await page.goto(sitePath('/talks/'), { waitUntil: 'domcontentloaded' });
   const graph = JSON.parse(
     (await page.locator('script[type="application/ld+json"]').textContent())!,

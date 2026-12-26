@@ -1,0 +1,343 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import ProjectCode from '../../components/ProjectCode.astro';
+import { tools } from '../../lib/tools';
+import { installation } from '../../lib/project-feed';
+import { getArticles, href } from '../../lib/content';
+import { work } from '../../data/manifesto';
+import { talks } from '../../data/talks';
+import { site } from '../../data/site';
+import '../../styles/projects.css';
+export async function getStaticPaths() {
+  return (await tools).map((project) => ({
+    params: { project: project.name },
+    props: { project },
+  }));
+}
+const { project } = Astro.props;
+const { name, feed } = project;
+const { github, maven, version, docs, latest } = feed;
+const plugin = name === 'class-diagram-maven-plugin';
+const readme =
+  github + (docs.ref === 'local' ? '#readme' : '/tree/' + docs.ref + '#readme');
+const principles = (await getCollection('manifesto'))
+  .filter((entry) =>
+    entry.data.work.some(
+      (key) => work[key as keyof typeof work] === 'open-source/' + name + '/',
+    ),
+  )
+  .sort((a, b) => a.id.localeCompare(b.id));
+const article = (await getArticles()).find(
+  (a) => !a.data.draft && 'articles/' + a.id + '/' === work[project.article],
+);
+const talk = project.talk
+  ? talks.find((t) => t.officialUrl === work[project.talk!])
+  : undefined;
+const related = Boolean(article || talk);
+const sections = [
+  ['problem', 'The problem'],
+  ['approach', 'The approach'],
+  ['features', 'Key features'],
+  ['installation', 'Getting started'],
+  ['usage', 'Usage examples'],
+  ['release', 'What’s new'],
+  ['quality', 'Engineering quality'],
+  ['principles', 'Engineering principles'],
+  ...(related ? [['related', 'Related work']] : []),
+  ['contribute', 'Contributing'],
+];
+const stats = [
+  [feed.verified ? 'Maven Central' : 'Reference version', version, maven],
+  ['Java', feed.java, readme],
+  ['License', feed.license, github + '/blob/main/LICENSE'],
+  ['Stars', feed.stars, github + '/stargazers'],
+  ['Forks', feed.forks, github + '/forks'],
+  ['Contributors', feed.contributors, github + '/graphs/contributors'],
+] as const;
+const checks = [
+  [
+    'Java build',
+    feed.build,
+    github + '/actions/workflows/build-java.yml',
+    github + '/actions/workflows/build-java.yml/badge.svg?branch=main',
+  ],
+  [
+    'Code coverage',
+    feed.coverage,
+    'https://app.codecov.io/github/RoRoche/' + name,
+    'https://codecov.io/github/RoRoche/' +
+      name +
+      '/graph/badge.svg?branch=main',
+  ],
+  [
+    'Mutation score',
+    feed.mutation,
+    'https://dashboard.stryker-mutator.io/reports/github.com/RoRoche/' +
+      name +
+      '/main',
+    'https://img.shields.io/endpoint?url=' +
+      encodeURIComponent(
+        'https://badge-api.stryker-mutator.io/github.com/RoRoche/' +
+          name +
+          '/main',
+      ),
+  ],
+] as const;
+---
+
+<Layout
+  card={name}
+  title={name + ' — ' + project.category + ' — ' + site.name}
+  description={project.approach}
+  contact={{ label: 'Let’s collaborate', topic: 'collaboration' }}
+  pageData={({ person, url, image }) => [
+    {
+      '@type': 'SoftwareSourceCode',
+      name,
+      url,
+      image,
+      version,
+      description: project.approach,
+      author: person,
+      codeRepository: github,
+      programmingLanguage: 'Java',
+      license: feed.license ? github + '/blob/main/LICENSE' : undefined,
+      datePublished: feed.date,
+      runtimePlatform: feed.java ? 'Java ' + feed.java : undefined,
+    },
+  ]}
+>
+  <div class="container product">
+    <header class="product-intro">
+      <a class="text-link" href={href('open-source/')}>
+        ← All open source projects
+      </a>
+      <p class="eyebrow">
+        {project.category} / {plugin ? 'Maven plugin' : 'Java library'}
+      </p>
+      <h1>
+        {name}
+        <span class="accent">.</span>
+      </h1>
+      <p class="lead">{project.summary}</p>
+      <div class="actions">
+        <a class="button" href="#installation">
+          Get started ↓
+        </a>
+        <a class="text-link" href={github}>
+          GitHub ↗
+        </a>
+        <a class="text-link" href={maven}>
+          Maven Central ↗
+        </a>
+        <a class="text-link" href={readme}>
+          Documentation ↗
+        </a>
+      </div>
+    </header>
+    <dl class="project-stats" data-live>
+      {stats.map(([label, value, url]) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>
+            <a href={url}>{value ?? 'View ↗'}</a>
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <div class="article-layout">
+      <aside class="toc">
+        <p class="eyebrow">On this page</p>
+        <nav aria-label="Project contents">
+          {sections.map(([key, label]) => (
+            <a href={'#' + key}>{label}</a>
+          ))}
+        </nav>
+      </aside>
+      <div class="prose product-body">
+        <section id="problem">
+          <h2>The problem</h2>
+          <p>{project.problem}</p>
+        </section>
+        <section id="approach">
+          <h2>The approach</h2>
+          <p>{project.approach}</p>
+        </section>
+        <section id="features">
+          <h2>Key features</h2>
+          <ul>
+            {docs.features.map((feature) => (
+              <li>{feature}</li>
+            ))}
+          </ul>
+        </section>
+        <section id="installation">
+          <h2>Getting started</h2>
+          <p>
+            {feed.verified
+              ? 'Published on Maven Central'
+              : 'Bundled reference version'}{' '}
+            · <a href={maven + '/' + version}>{version}</a>
+            {feed.java && ' · Java ' + feed.java + '+'}
+          </p>
+          {name === 'eorules' && (
+            <p>
+              Keep eorules on the test classpath. The separate annotations
+              artifact lets you mark exceptions in production code without
+              adding ArchUnit to it.
+            </p>
+          )}
+          {plugin && (
+            <p>
+              Run Maven with the required JDK. Configure the plugin in your
+              project’s build and compile your classes before generating a
+              diagram.
+            </p>
+          )}
+          {installation(name, version).map(({ label, code, lang }, i) => (
+            <details open={i === 0}>
+              <summary>{label}</summary>
+              <ProjectCode label={label} code={code} lang={lang} />
+            </details>
+          ))}
+        </section>
+        <section id="usage">
+          <h2>Usage examples</h2>
+          <p>
+            Adapt these excerpts from the{' '}
+            <a href={readme}>
+              {docs.ref === 'local'
+                ? 'saved README for ' + feed.exampleVersion
+                : 'README · ' + docs.ref}
+            </a>{' '}
+            to your project.
+          </p>
+          {name === 'kstreamsmatchers' && (
+            <>
+              <p>
+                A manual test drains the output and checks each record
+                separately. The matcher expresses the expected sequence in one
+                assertion. Each example assumes a fresh test fixture.
+              </p>
+              <ProjectCode
+                label="Manual record checks"
+                lang="java"
+                code={`assertEquals(new KeyValue<>("hello", 1L), outputTopic.readKeyValue());
+assertEquals(new KeyValue<>("kafka", 2L), outputTopic.readKeyValue());
+assertEquals(new KeyValue<>("streams", 1L), outputTopic.readKeyValue());
+assertTrue(outputTopic.isEmpty());`}
+              />
+            </>
+          )}
+          {docs.snippets.map((snippet, i) => (
+            <ProjectCode
+              label={project.examples[i]}
+              code={snippet.replaceAll(
+                '${latest.version}',
+                feed.exampleVersion,
+              )}
+              lang={plugin ? (i === 0 ? 'xml' : 'bash') : 'java'}
+            />
+          ))}
+          {plugin && (
+            <p>
+              Preserve the first snapshot as <code>base.snapshot.txt</code>{' '}
+              before generating a second snapshot from the changed code.
+            </p>
+          )}
+        </section>
+        <section id="release">
+          <h2>What’s new</h2>
+          <p>
+            <a href={maven + '/' + version}>Maven Central · {version}</a>
+            {feed.date && ' · ' + feed.date}
+          </p>
+          {latest ? (
+            <>
+              <p>
+                <a href={latest.url}>GitHub release · {latest.tag}</a> ·{' '}
+                {latest.date}
+              </p>
+              {latest.notes.length > 0 && (
+                <ul>
+                  {latest.notes.map((note) => (
+                    <li>{note}</li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : (
+            <p>
+              <a href={github + '/commits/main/'}>
+                Browse the commit history ↗
+              </a>
+            </p>
+          )}
+        </section>
+        <section id="quality">
+          <h2>Engineering quality</h2>
+          <p>Build and test reports for the main branch.</p>
+          <ul class="project-checks">
+            {checks.map(([label, value, report, badge]) => (
+              <li>
+                <a href={report}>{label}</a>
+                {value ? (
+                  <strong>{value}</strong>
+                ) : (
+                  <a class="badge-link" href={badge}>
+                    View badge ↗
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section id="principles">
+          <h2>Engineering principles</h2>
+          <ul>
+            {principles.map((p) => (
+              <li>
+                <a href={href('manifesto/#' + p.id)}>{p.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+        {related && (
+          <section id="related">
+            <h2>Related work</h2>
+            <ul>
+              {article && (
+                <li>
+                  Article ·{' '}
+                  <a href={href('articles/' + article.id + '/')}>
+                    {article.data.title}
+                  </a>
+                </li>
+              )}
+              {talk && (
+                <li>
+                  Talk ·{' '}
+                  <a href={talk.officialUrl}>
+                    {talk.title.replaceAll('`', '')}
+                  </a>
+                </li>
+              )}
+            </ul>
+          </section>
+        )}
+        <section id="contribute">
+          <h2>Contributing</h2>
+          <p>
+            Have an example that exposes a bug or a proposal for a new feature?
+            Include the version and a small reproduction in{' '}
+            <a href={github + '/issues'}>a GitHub issue</a>.
+          </p>
+          {feed.guide !== github + '/issues' && (
+            <a href={feed.guide}>Read the contribution guide ↗</a>
+          )}
+        </section>
+      </div>
+    </div>
+  </div>
+</Layout>

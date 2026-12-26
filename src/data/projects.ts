@@ -8,7 +8,9 @@ export const projects = [
     approach:
       'Small, immutable Java objects provide type-safe access and compose configuration sources through a common interface.',
     tech: ['Java', 'Composition', 'Immutability'],
-    artifact: 'eoconfig',
+    examples: ['Compose sources and trace a property', 'Inspect all keys'],
+    article: 'hex',
+    talk: null,
   },
   {
     name: 'eorules',
@@ -19,7 +21,13 @@ export const projects = [
     approach:
       'Custom ArchUnit rules turn Elegant Objects principles into automated checks that run alongside the test suite.',
     tech: ['Java', 'ArchUnit', 'Elegant Objects'],
-    artifact: 'eorules',
+    examples: [
+      'Apply the recommended profile',
+      'Baseline existing violations',
+      'Suppress a specific rule',
+    ],
+    article: 'quality',
+    talk: 'assertions',
   },
   {
     name: 'kstreamsmatchers',
@@ -30,7 +38,12 @@ export const projects = [
     approach:
       'Custom Hamcrest matchers express expectations for Kafka Streams applications with composable assertions.',
     tech: ['Java', 'Kafka Streams', 'Hamcrest'],
-    artifact: 'kstreamsmatchers',
+    examples: [
+      'Check records from a test driver',
+      'Check records from a consumer',
+    ],
+    article: 'quality',
+    talk: 'assertions',
   },
   {
     name: 'class-diagram-maven-plugin',
@@ -41,6 +54,13 @@ export const projects = [
     approach:
       'ClassGraph analyzes compiled Java classes and generates configurable PlantUML diagrams within the Maven lifecycle.',
     tech: ['Java', 'Maven', 'ClassGraph', 'PlantUML'],
-    artifact: 'class-diagram-maven-plugin',
+    examples: [
+      'Select packages in pom.xml',
+      'Generate PlantUML after compilation',
+      'Capture an architecture snapshot',
+      'Compare it with a saved baseline',
+    ],
+    article: 'hex',
+    talk: null,
   },
-];
+] as const;

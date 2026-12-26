@@ -1,0 +1,69 @@
+{
+  "eoconfig": {
+    "version": "0.0.5",
+    "java": 21,
+    "features": [
+      "Immutable configuration objects",
+      "Clear and discoverable API",
+      "Type-safe accessors",
+      "Composable configuration sources",
+      "Easy unit testing"
+    ],
+    "snippets": [
+      "Configuration cfg = new OverlayConfiguration(\n    new OverlayConfiguration(\n        new NamedConfiguration(\n            \"defaults.properties\",\n            new FileConfiguration(\"defaults.properties\")\n        ),\n        new NamedConfiguration(\n            \"application.yaml\",\n            new YamlConfiguration(\"application.yml\")\n        )\n    ),\n    new NamedConfiguration(\n        \"Environment variables\",\n        new EnvironmentConfiguration(\"bootstrap.servers\", \"client.id\")\n    )\n);\n\nPropertyTrace trace = new ConfigurationInspectorOf(cfg).trace(\"bootstrap.servers\");",
+      "Map<String, PropertyTrace> traces = new ConfigurationInspectorOf(cfg).traces();"
+    ]
+  },
+  "eorules": {
+    "version": "0.0.3",
+    "java": 21,
+    "features": [
+      "Check that classes are abstract or final",
+      "Check that classes have no static methods",
+      "Check that classes have no getters and no setters",
+      "Check that classes have no private methods",
+      "Check that fields are final",
+      "Check that public methods are defined in interface"
+    ],
+    "snippets": [
+      "import com.github.roroche.eorules.ProfileRule;\nimport com.github.roroche.eorules.RecommendedProfile;\nimport com.tngtech.archunit.junit.AnalyzeClasses;\nimport com.tngtech.archunit.junit.ArchTest;\nimport com.tngtech.archunit.lang.ArchRule;\n\n@AnalyzeClasses(packages = \"com.example\")\nclass ArchitectureTest {\n\n    @ArchTest\n    static final ArchRule elegantObjects =\n        new ProfileRule(new RecommendedProfile());\n}",
+      "import com.github.roroche.eorules.BaselinedProfile;\nimport com.github.roroche.eorules.ProfileRule;\nimport com.github.roroche.eorules.StrictProfile;\nimport com.tngtech.archunit.junit.AnalyzeClasses;\nimport com.tngtech.archunit.junit.ArchTest;\nimport com.tngtech.archunit.lang.ArchRule;\n\n@AnalyzeClasses(packages = \"com.example\")\nclass ArchitectureTest {\n\n    @ArchTest\n    static final ArchRule elegantObjects =\n        new ProfileRule(new BaselinedProfile(new StrictProfile()));\n}",
+      "import com.github.roroche.eorules.SuppressEoRule;\n\n@SuppressEoRule(\"no-private-methods\")\npublic final class Example {\n    private void helper() {\n        // Suppressed only for the no-private-methods rule.\n    }\n}"
+    ]
+  },
+  "kstreamsmatchers": {
+    "version": "0.0.3",
+    "java": 21,
+    "features": [
+      "A custom Hamcrest matcher to check the contents of records coming from TopologyTestDriver.",
+      "A custom Hamcrest matcher to check the contents of records consumed from a topic."
+    ],
+    "snippets": [
+      "TopologyTestDriver driver = new TopologyTestDriver(topology, config);\nTestOutputTopic<String, Long> outputTopic = driver.createOutputTopic(/*...*/);\nMatcherAssert.assertThat(\n        outputTopic,\n        new OutputTopicContains<>(\n                new KeyValue<>(\"hello\", 1L),\n                new KeyValue<>(\"kafka\", 2L),\n                new KeyValue<>(\"streams\", 1L)\n        )\n);",
+      "KafkaConsumer<String, Long> consumer = new KafkaConsumer<>(/*...*/);\nconsumer.subscribe(Collections.singletonList(\"output-topic\"));\nMatcherAssert.assertThat(\n        consumer,\n        new ConsumerPolls<>(\n                new KeyValue<>(\"hello\", 1L),\n                new KeyValue<>(\"kafka\", 2L),\n                new KeyValue<>(\"streams\", 1L)\n        )\n);"
+    ]
+  },
+  "class-diagram-maven-plugin": {
+    "version": "0.0.5",
+    "java": 25,
+    "features": [
+      "Generate a class diagram from one or more Java packages",
+      "Generate a single aggregated diagram or one diagram per package",
+      "Define named diagrams in the same Maven configuration",
+      "Include or hide class fields, constructors, and methods",
+      "Exclude packages from the scan",
+      "Exclude classes with glob-style patterns",
+      "Customize the output directory and file name",
+      "Fail the build when a configured diagram contains no classes",
+      "Integrate diagram generation into the Maven lifecycle",
+      "Capture architecture snapshots for pull request reviews",
+      "Compare snapshots to surface structural architecture changes"
+    ],
+    "snippets": [
+      "<plugin>\n    <groupId>com.github.roroche</groupId>\n    <artifactId>class-diagram-maven-plugin</artifactId>\n    <version>${latest.version}</version>\n    <configuration>\n        <packages>\n            <package>com.github.roroche</package>\n        </packages>\n    </configuration>\n</plugin>",
+      "mvn compile class-diagram:generate",
+      "mvn compile class-diagram:snapshot",
+      "mvn class-diagram:diff \\\n  -DclassDiagram.baselineSnapshot=target/class-diagrams/base.snapshot.txt \\\n  -DclassDiagram.snapshotFile=target/class-diagrams/class-diagram.snapshot.txt"
+    ]
+  }
+}

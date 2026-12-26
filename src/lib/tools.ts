@@ -1,5 +1,17 @@
 import { projects } from '../data/projects';
-import { discoverTools } from './metrics.mjs';
+import snapshots from '../data/project-docs.json';
+import { collectProject } from './project-feed';
 
-// Share one build-time lookup between the hero and the project catalogue.
-export const additionalTools: Promise<string[]> = discoverTools(projects);
+// Only the editorial catalogue can introduce new public pages.
+export const tools = Promise.all(
+  projects.map(async (project) => ({
+    ...project,
+    feed: await collectProject(
+      project.name,
+      snapshots[project.name],
+      process.env.PROJECTS_OFFLINE === 'true'
+        ? async () => new Response(null, { status: 503 })
+        : fetch,
+    ),
+  })),
+);

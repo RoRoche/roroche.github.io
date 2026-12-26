@@ -1,9 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { site } from '../data/site';
-import { additionalTools } from '../lib/tools';
-import { projects } from '../data/projects';
-const tools = await additionalTools;
+import { href } from '../lib/content';
+import { tools } from '../lib/tools';
+import '../styles/projects.css';
+const catalogue = await tools;
 ---
 
 <Layout
@@ -11,14 +11,17 @@ const tools = await additionalTools;
   card="open-source"
   title="Open Source Java Libraries & Tools — Romain Rochegude"
   description="Discover open-source Java libraries and Maven plugins for executable architecture rules, testing, configuration and documentation."
-  pageData={({ person }) =>
-    projects.map((project) => ({
+  pageData={({ person, url }) =>
+    catalogue.map(({ name, approach, feed }) => ({
       '@type': 'SoftwareSourceCode' as const,
-      name: project.name,
-      description: project.approach,
+      name,
+      description: approach,
       author: person,
-      programmingLanguage: project.tech[0],
-      codeRepository: site.github + '/' + project.name,
+      programmingLanguage: 'Java',
+      codeRepository: feed.github,
+      url: new URL(href('open-source/' + name + '/'), url).href,
+      version: feed.version,
+      license: feed.license ? feed.github + '/blob/main/LICENSE' : undefined,
     }))
   }
 >
@@ -27,7 +30,9 @@ const tools = await additionalTools;
     <h1>
       Useful by design<span class="accent">.</span>
       <br />
-      <span class="muted-heading">Open by choice.</span>
+      <span class="muted-heading">
+        Open by choice<span class="accent">.</span>
+      </span>
     </h1>
     <p>
       Focused tools for problems I care about: clearer configuration, executable
@@ -35,75 +40,32 @@ const tools = await additionalTools;
       code.
     </p>
   </section>
-  <section class="container project-details">
-    {projects.map((project, index) => (
-      <article class="project-detail" id={project.name}>
-        <div>
-          <p class="eyebrow">
-            0{index + 1} / {project.category}
-          </p>
-          <h2>{project.name}</h2>
-          <p class="lead">{project.summary}</p>
-          <div class="tags">
-            {project.tech.map((tech) => (
-              <span>{tech}</span>
-            ))}
-          </div>
-          <div class="actions">
-            <a
-              class="text-link"
-              href={`${site.github}/${project.name}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub ↗
-              <span class="project-stars">
-                <img
-                  src={`https://img.shields.io/github/stars/RoRoche/${project.name}?style=flat&label=stars&color=2d3a50&labelColor=171e2a&logo=github&logoColor=91bfff`}
-                  alt={`${project.name} GitHub stars`}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-            </a>
-            <a
-              class="text-link"
-              href={`https://central.sonatype.com/artifact/com.github.roroche/${project.artifact}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Maven Central ↗
-            </a>
-          </div>
-        </div>
-        <div class="project-explanation">
-          <h3>The problem</h3>
-          <p>{project.problem}</p>
-          <h3>The approach</h3>
-          <p>{project.approach}</p>
-          <code>com.github.roroche:{project.artifact}</code>
+  <div class="container project-grid">
+    {catalogue.map(({ name, category, summary, approach, feed }, i) => (
+      <article class="project-card" id={name}>
+        <p class="eyebrow">
+          {String(i + 1).padStart(2, '0')} / {category}
+        </p>
+        <h2>
+          <a href={href('open-source/' + name + '/')}>{name}</a>
+        </h2>
+        <p class="project-summary">{summary}</p>
+        <p>{approach}</p>
+        <div class="project-foot">
+          <span data-live>
+            {feed.verified ? 'Maven' : 'Reference'} {feed.version}
+            {feed.java && ' · Java ' + feed.java}
+            {feed.stars !== undefined && ' · ' + feed.stars + ' stars'}
+          </span>
+          <a
+            class="text-link"
+            href={href('open-source/' + name + '/')}
+            aria-label={'Explore ' + name}
+          >
+            Explore →
+          </a>
         </div>
       </article>
     ))}
-  </section>
-  {tools.length > 0 && (
-    <section class="section container">
-      <h2>More tools on Maven Central</h2>
-      <ul>
-        {tools.map((name) => (
-          <li class="actions" data-additional-tool>
-            <a class="text-link" href={`${site.github}/${name}`}>
-              {name} ↗
-            </a>
-            <a
-              class="text-link"
-              href={`https://central.sonatype.com/artifact/com.github.roroche/${name}`}
-            >
-              Maven Central ↗
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
+  </div>
 </Layout>
