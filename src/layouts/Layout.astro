@@ -36,6 +36,7 @@ const imageAlt = card
     : pageTitle;
 const fixedSize =
   card ||
+  image.startsWith(href('social/')) ||
   image === href('social.png') ||
   image.startsWith(href('article-covers/'));
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -49,6 +50,7 @@ const nav = [
   ['Articles', 'articles/'],
   ['Manifesto', 'manifesto/'],
   ['Open Source', 'open-source/'],
+  ['Case Studies', 'case-studies/'],
   ['Speaking', 'talks/'],
   ['Book', 'book/'],
   ['About', 'about/'],

@@ -1,4 +1,9 @@
 export const cards = {
+  'case-studies': [
+    'Case Studies',
+    'in engineering',
+    'Decisions, trade-offs and lessons from practice.',
+  ],
   eoconfig: [
     'eoconfig',
     'Configuration',

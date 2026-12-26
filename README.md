@@ -179,3 +179,18 @@ English is the default reading language. Both PDF downloads are generated
 from the printable catalogue and biographies, on demand in Astro dev and
 at build time for production. Preview `/talks/speaker-kit-en.pdf` and
 `/talks/speaker-kit-fr.pdf` after editing either language.
+
+## Case Studies
+
+Each Markdown file in `src/content/case-studies/` supplies a stable URL
+under `/case-studies/`. Keep its filename unchanged after publication.
+Set `draft: false` and provide a publication date to publish. Drafts are
+hidden by default. Preview them with `INCLUDE_DRAFTS=true npm run dev`.
+Production excludes them from routes, diagrams and social previews.
+
+Use level-two headings for the table of contents. Place one
+`<!-- workflow -->` marker where the Mermaid diagram belongs. The build
+renders the `diagram` field as light and dark SVGs and uses `diagramAlt`
+as the visible text equivalent. The three lines in `card` supply the social
+preview. Check that internal references resolve and that professional
+examples contain no identifying client information before publication.

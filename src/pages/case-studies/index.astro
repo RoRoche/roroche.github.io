@@ -1,0 +1,66 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getStudies, readingTime, studyPath } from '../../lib/studies';
+import '../../styles/studies.css';
+const studies = await getStudies();
+const description =
+  'Explore Romain Rochegude’s engineering case studies on release automation, software quality and technical leadership in data engineering.';
+---
+
+<Layout
+  title="Engineering Case Studies — Romain Rochegude"
+  {description}
+  card="case-studies"
+  contact={{ label: 'Discuss a similar challenge', topic: 'collaboration' }}
+  pageData={({ person, url }) => [
+    {
+      '@type': 'CollectionPage',
+      url,
+      author: person,
+      name: 'Case Studies',
+      description,
+      hasPart: studies
+        .filter((s) => !s.data.draft)
+        .map(({ id, data }) => ({
+          '@type': 'Article' as const,
+          headline: data.title,
+          url: new URL(studyPath(id), url).href,
+        })),
+    },
+  ]}
+>
+  <section class="container page-intro">
+    <p class="eyebrow">Engineering in practice</p>
+    <h1>
+      Case Studies<span class="accent">.</span>
+    </h1>
+    <p>
+      What I changed, why I chose that approach and what happened after the work
+      passed into other hands.
+    </p>
+  </section>
+  <div class="container studies">
+    {studies.map((study, index) => (
+      <article class="study-card">
+        <p class="eyebrow">
+          {String(index + 1).padStart(2, '0')} / {study.data.domain}
+          {study.data.draft && ' / Draft preview'}
+        </p>
+        <h2>
+          <a href={studyPath(study.id)}>{study.data.title}</a>
+        </h2>
+        <p>{study.data.challenge}</p>
+        <dl>
+          <dt>Context</dt>
+          <dd>{study.data.context}</dd>
+          <dt>My role</dt>
+          <dd>{study.data.role}</dd>
+        </dl>
+        <div>
+          <span>{readingTime(study)}</span>
+          <span aria-hidden="true">Read case study →</span>
+        </div>
+      </article>
+    ))}
+  </div>
+</Layout>

@@ -1,11 +1,16 @@
+import { getStudies } from '../../lib/studies';
 import { createRequire } from 'node:module';
 import type { APIRoute } from 'astro';
 import sharp from 'sharp';
 import { cards } from '../../data/cards';
 import { site } from '../../data/site';
 
-export function getStaticPaths() {
-  return Object.entries(cards).map(([section, lines]) => ({
+export async function getStaticPaths() {
+  const studies = await getStudies();
+  return [
+    ...Object.entries(cards),
+    ...studies.map(({ id, data }) => [id, data.card] as const),
+  ].map(([section, lines]) => ({
     params: { section },
     props: { lines },
   }));

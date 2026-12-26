@@ -48,4 +48,20 @@ const manifesto = defineCollection({
     questions: z.array(z.string()),
   }),
 });
-export const collections = { articles, manifesto };
+const caseStudies = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/case-studies' }),
+  schema: z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    date: z.coerce.date(),
+    domain: z.string().min(1),
+    context: z.string().min(1),
+    role: z.string().min(1),
+    challenge: z.string().min(1),
+    card: z.tuple([z.string(), z.string(), z.string()]),
+    diagram: z.string().min(1),
+    diagramAlt: z.string().min(1),
+    draft: z.boolean().default(true),
+  }),
+});
+export const collections = { articles, manifesto, caseStudies };

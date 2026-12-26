@@ -20,6 +20,8 @@ async function collectPublishedArticles(directory) {
 
 await collectPublishedArticles(articlesDirectory);
 
+await collectPublishedArticles(resolve('src/content/case-studies'));
+
 if (articles.length === 0) {
   console.log('No published articles to lint.');
 } else {

@@ -194,7 +194,13 @@ test('skip link is the first keyboard stop and targets main content', async ({
   await expect(page).toHaveURL(/#main$/);
 });
 
+const studyPaths = [
+  '/case-studies/',
+  '/case-studies/java-releases-with-rultor/',
+  '/case-studies/ci-cd-for-python-data-products/',
+];
 const accessibilityPaths = [
+  ...studyPaths,
   ...projects.map(({ name }) => '/open-source/' + name + '/'),
   '/',
   '/articles/',
@@ -524,6 +530,7 @@ test('internal links resolve to generated pages and assets', async ({
   request,
 }) => {
   const paths = [
+    ...studyPaths,
     '/',
     '/articles/',
     '/articles/category/testing/',

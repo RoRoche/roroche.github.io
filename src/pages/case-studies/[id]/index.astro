@@ -1,0 +1,99 @@
+---
+import { render } from 'astro:content';
+import CodeCopy from '../../../components/CodeCopy.astro';
+import Layout from '../../../layouts/Layout.astro';
+import { href, articleDate, getArticles } from '../../../lib/content';
+import { getStudies, studyPath, readingTime } from '../../../lib/studies';
+import { site } from '../../../data/site';
+import '../../../styles/studies.css';
+
+export async function getStaticPaths() {
+  return (await getStudies()).map((study) => ({
+    params: { id: study.id },
+    props: { study },
+  }));
+}
+const { study } = Astro.props;
+const { id, data, rendered } = study;
+const { title, description, domain, date, role, draft } = data;
+const headings = (await render(study)).headings.filter((h) => h.depth === 2);
+const articles = await getArticles();
+const html = rendered?.html.replace(/href="\/([^"]+)"/g, (_, path: string) => {
+  // Local previews can omit articles that are already available on the public site.
+  const target =
+    path.startsWith('articles/') &&
+    !articles.some((a) => 'articles/' + a.id + '/' === path && !a.data.draft)
+      ? new URL(href(path), Astro.site).href
+      : href(path);
+  return 'href="' + target + '"';
+});
+const sections = html?.split('<!-- workflow -->');
+if (sections?.length !== 2)
+  throw new Error('Expected one workflow marker in ' + id);
+---
+
+<Layout
+  title={title + ' — ' + site.name}
+  {description}
+  image={href('social/' + id + '.png')}
+  noindex={draft}
+  article={{
+    published: date.toISOString(),
+    section: domain,
+    tags: [data.context, domain],
+  }}
+  contact={{ label: 'Discuss a similar challenge', topic: 'collaboration' }}
+  pageData={({ person, url, image }) => [
+    {
+      '@type': 'Article',
+      headline: title,
+      description,
+      articleSection: domain,
+      genre: 'Case study',
+      author: person,
+      datePublished: date.toISOString(),
+      url,
+      image,
+    },
+  ]}
+>
+  <article class="container article-page study">
+    <header class="article-header">
+      <a class="text-link" href={href('case-studies/')}>
+        ← All case studies
+      </a>
+      <p class="eyebrow">
+        {domain} / {data.context}
+        {draft && ' / Draft preview'}
+      </p>
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      <div class="article-meta">
+        <span>{role}</span>
+        <time datetime={date.toISOString()}>{articleDate(date, draft)}</time>
+        <span>{readingTime(study)}</span>
+      </div>
+    </header>
+    <div class="article-layout">
+      <aside class="toc">
+        <p class="eyebrow">On this page</p>
+        <nav aria-label="Case study contents">
+          {headings.map((h) => (
+            <a href={'#' + h.slug}>{h.text}</a>
+          ))}
+        </nav>
+      </aside>
+      <div class="prose" data-article-body>
+        <Fragment set:html={sections[0]} />
+        <figure class="study-diagram">
+          {['dark', 'light'].map((theme) => (
+            <img class={theme} src={studyPath(id) + theme + '.svg'} alt="" />
+          ))}
+          <figcaption>{data.diagramAlt}</figcaption>
+        </figure>
+        <Fragment set:html={sections[1]} />
+      </div>
+    </div>
+  </article>
+  <CodeCopy />
+</Layout>

@@ -33,6 +33,9 @@ for (const [path, type] of [
   ['/book/', 'Book'],
   ['/contact/', 'ContactPage'],
   ['/manifesto/', 'CreativeWork'],
+  ['/case-studies/', 'CollectionPage'],
+  ['/case-studies/java-releases-with-rultor/', 'Article'],
+  ['/case-studies/ci-cd-for-python-data-products/', 'Article'],
   ['/articles/', 'CollectionPage'],
   ['/talks/', 'Event'],
   ['/open-source/', 'SoftwareSourceCode'],
@@ -79,7 +82,7 @@ test('published article metadata matches the page', async ({ page }) => {
     .locator('.article-card a')
     .first()
     .getAttribute('href');
-  await page.goto(url!);
+  await page.goto(url!, { waitUntil: 'domcontentloaded' });
   const [post] = await readGraph(page);
   for (const [field, value] of Object.entries({
     'og:type': 'article',

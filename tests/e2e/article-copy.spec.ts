@@ -79,5 +79,12 @@ test('article copy toolbar on mobile', async ({ page }) => {
     .first()
     .evaluate((node) => (node.textContent = 'java'));
   await page.evaluate(() => document.fonts.ready);
+  // Different article lengths can put the toolbar between device pixels.
+  // Align its top edge without changing the toolbar's size or typography.
+  await bar.evaluate((node: HTMLElement) => {
+    const { top } = node.getBoundingClientRect();
+    node.style.position = 'relative';
+    node.style.top = Math.round(top) - top + 'px';
+  });
   await expect(bar).toHaveScreenshot('copy-mobile.png', { maxDiffPixels: 2 });
 });

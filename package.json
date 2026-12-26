@@ -50,6 +50,7 @@
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.1",
     "@stryker-mutator/core": "^10.1.1",
+    "beautiful-mermaid": "1.1.3",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-astro": "^3.2.1",

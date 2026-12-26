@@ -1,0 +1,119 @@
+.studies {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem;
+  padding-block: 3rem;
+}
+.study-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  background: var(--panel);
+  padding: clamp(1.3rem, 3vw, 2.7rem);
+}
+.study-card h2 {
+  font-size: clamp(1.65rem, 3vw, 2.7rem);
+  margin-bottom: 1.3rem;
+}
+.study-card h2 a:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.study-card:hover,
+.study-card:focus-within {
+  border-color: var(--accent);
+}
+.study-card:hover h2,
+.study-card:focus-within h2 {
+  color: var(--accent);
+}
+.study-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.45rem 1rem;
+  margin: auto 0 0;
+  padding-block: 1.5rem;
+  font-size: 0.95rem;
+}
+.study-card dd {
+  margin: 0;
+}
+.study-card dt,
+.study-card > div {
+  color: var(--muted);
+}
+.study-card > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.2rem;
+}
+.study-card > div span:last-child {
+  color: var(--accent);
+  font-weight: 600;
+}
+.study .prose > p:first-child {
+  font-size: 1.2rem;
+  color: var(--text);
+}
+.study-diagram {
+  margin: 2rem 0;
+  padding-block: 1.5rem;
+  border-block: 1px solid var(--line);
+}
+.study-diagram img {
+  display: block;
+  margin: auto;
+  width: auto;
+  max-width: 100%;
+}
+.study-diagram .light,
+[data-theme='light'] .study-diagram .dark {
+  display: none;
+}
+[data-theme='light'] .study-diagram .light {
+  display: block;
+}
+.study-diagram figcaption {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 1.4rem;
+}
+.study .prose table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+.study .prose th {
+  text-align: left;
+  background: var(--panel);
+}
+.study .prose th:first-child {
+  width: 24%;
+}
+.study .prose td {
+  vertical-align: top;
+}
+@media (max-width: 760px) {
+  .studies {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .study .prose th,
+  .study .prose td {
+    padding: 0.35rem;
+  }
+  .study .prose blockquote {
+    padding-left: 1rem;
+  }
+  .study .toc nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
