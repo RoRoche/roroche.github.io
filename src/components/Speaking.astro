@@ -247,4 +247,10 @@ const invitation = href('contact/') + '#speaking';
 <script>
   import { enableCopy } from '../scripts/code-copy';
   for (const bio of document.querySelectorAll('.bio')) enableCopy(bio, 'p');
+  function revealTalk() {
+    const talk = document.getElementById(location.hash.slice(1));
+    if (talk instanceof HTMLDetailsElement) talk.open = true;
+  }
+  revealTalk();
+  window.addEventListener('hashchange', revealTalk);
 </script>

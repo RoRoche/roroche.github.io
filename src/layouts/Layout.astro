@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/roboto';
+import Search from '../components/Search.astro';
 import Analytics from '../components/Analytics.astro';
 import '../styles/global.css';
 import { site } from '../data/site';
@@ -168,6 +169,28 @@ const nav = [
           Get in touch <span aria-hidden="true">↗</span>
         </a>
         <button
+          type="button"
+          id="search-trigger"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Meta+k Control+k /"
+          hidden
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="M15 15l6 6" />
+          </svg>
+          <span class="sr-only">Search</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <button
           class="theme-toggle"
           type="button"
           data-theme-toggle
@@ -238,6 +261,7 @@ const nav = [
         <span>Thoughtfully built with Astro.</span>
       </div>
     </footer>
+    <Search />
     <a class="back-to-top" href="#top" aria-label="Back to top">
       <svg
         aria-hidden="true"

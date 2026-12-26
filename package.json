@@ -59,6 +59,7 @@
     "html-validate": "^11.21.1",
     "husky": "^9.1.7",
     "knip": "^6.48.0",
+    "pagefind": "1.6.0",
     "prettier": "^3.9.10",
     "prettier-plugin-astro": "^1.1.2",
     "schema-dts": "^2.1.0",

@@ -1,3 +1,4 @@
+import { isolateTalkEmbeds } from './talk-embeds';
 import { test, expect } from '@playwright/test';
 import decks from '../../src/data/decks.json' with { type: 'json' };
 const base = (process.env.BASE_PATH ?? '/').replace(/\/+$/, '');
@@ -7,6 +8,7 @@ test('Speaking works without scripts or Sessionize', async ({
   request,
 }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
+  await isolateTalkEmbeds(page);
   await page.goto(path);
   await expect(page.locator('header nav a[aria-current=page]')).toHaveText(
     'Speaking',
@@ -61,6 +63,7 @@ test('Speaking copies both languages of the biographies and stage introduction',
       },
     }),
   );
+  await isolateTalkEmbeds(page);
   await page.goto(path);
   for (const lang of ['en', 'fr']) {
     await page.locator('.kit-language input[value=' + lang + ']').check();
@@ -84,6 +87,7 @@ test('Speaking copies both languages of the biographies and stage introduction',
 for (const width of [390, 1280]) {
   test('Speaking visual ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
+    await isolateTalkEmbeds(page);
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
     await page.addStyleTag({ content: '.back-to-top{visibility:hidden}' });

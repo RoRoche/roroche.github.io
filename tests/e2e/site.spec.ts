@@ -1,3 +1,4 @@
+import { isolateTalkEmbeds } from './talk-embeds';
 import { projects } from '../../src/data/projects';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -97,7 +98,7 @@ const expectNoOverlapBetweenTopAndRestorative = async (page: Page) => {
 };
 
 test.beforeEach(async ({ page }) => {
-  await page.route('https://noti.st/**', (route) => route.abort());
+  await isolateTalkEmbeds(page);
 });
 
 test('main navigation works and marks the current page', async ({ page }) => {

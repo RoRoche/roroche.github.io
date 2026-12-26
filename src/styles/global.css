@@ -215,7 +215,7 @@ h3 {
   letter-spacing: -0.03em;
   color: var(--accent);
 }
-.theme-toggle {
+:is(.theme-toggle, #search-trigger) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -229,11 +229,11 @@ h3 {
   cursor: pointer;
   white-space: nowrap;
 }
-.theme-toggle:hover {
+:is(.theme-toggle, #search-trigger):hover {
   border-color: var(--accent);
   color: var(--accent);
 }
-.theme-toggle svg {
+:is(.theme-toggle, #search-trigger) svg {
   width: 16px;
   height: 16px;
 }
@@ -246,7 +246,7 @@ h3 {
 .theme-toggle[data-theme-target='dark'] [data-theme-icon='dark'] {
   display: block;
 }
-.theme-toggle[hidden] {
+:is(.theme-toggle, #search-trigger)[hidden] {
   display: none;
 }
 .skip-link {
@@ -1105,7 +1105,7 @@ hr {
     padding-block: 4px;
     line-height: 1.4;
   }
-  .theme-toggle {
+  :is(.theme-toggle, #search-trigger) {
     padding: 6px 9px;
   }
   .wordmark {

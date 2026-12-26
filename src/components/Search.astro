@@ -1,0 +1,186 @@
+---
+import { getArticles, href } from '../lib/content';
+import { getStudies } from '../lib/studies';
+import { site } from '../data/site';
+const latest = [
+  ...(await getArticles()).map((entry) => ({ ...entry, path: 'articles/' })),
+  ...(await getStudies()).map((entry) => ({ ...entry, path: 'case-studies/' })),
+]
+  .filter((e) => !e.data.draft)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+---
+
+<dialog
+  id="search"
+  aria-label="Site search"
+  data-engine={href('pagefind/pagefind.js')}
+>
+  <div class="query">
+    <input
+      type="search"
+      aria-label="Search the site"
+      placeholder="Search or type > for actions"
+      autocomplete="off"
+      maxlength="160"
+    />
+    <button type="button" aria-label="Esc – Close search">
+      Esc
+    </button>
+  </div>
+  <div class="search-body">
+    <div id="suggestions">
+      <h2>Explore topics</h2>
+      {[
+        'Architecture',
+        'Mutation Testing',
+        'Elegant Objects',
+        'Technical Leadership',
+        'CI/CD',
+        'Developer Experience',
+      ].map((topic) => (
+        <button type="button">{topic}</button>
+      ))}
+      {latest.length > 0 && <h2>Latest publications</h2>}
+      {latest.map(({ path, id, data }) => (
+        <a href={href(path + id + '/')}>{data.title}</a>
+      ))}
+    </div>
+    <div id="actions" hidden>
+      <a href={site.github}>Open GitHub profile</a>
+      <a href={site.linkedin}>Open LinkedIn profile</a>
+      <a download href={href('talks/speaker-kit-en.pdf')}>
+        Download Speaker Kit · English
+      </a>
+      <a download href={href('talks/speaker-kit-fr.pdf')}>
+        Download Speaker Kit · French
+      </a>
+      <a download href={href('manifesto/manifesto.pdf')}>
+        Download Manifesto
+      </a>
+      <button type="button">Switch theme</button>
+      <a href={href('contact/')}>Get in touch</a>
+      <a href={href('open-source/')}>Browse open source projects</a>
+    </div>
+    <div id="kinds"></div>
+    <div role="status"></div>
+    <div id="matches"></div>
+  </div>
+  <div class="hints">↑ ↓ Navigate · Enter Select · &gt; Actions</div>
+</dialog>
+<script>
+  import '../scripts/search';
+</script>
+<style is:global>
+  html:has(#search[open]) {
+    overflow: hidden;
+  }
+  @media (width <= 1050px) {
+    #search-trigger kbd {
+      display: none;
+    }
+  }
+  #search {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    padding: 0;
+    width: min(42rem, 94vw);
+    max-height: 85dvh;
+    margin: auto;
+    box-shadow: 0 20px 70px #0005;
+  }
+  #search[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  #search::backdrop {
+    background: #050a14aa;
+    backdrop-filter: blur(4px);
+  }
+  #search .query {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    border-bottom: 1px solid var(--line);
+    gap: 8px;
+  }
+  #search .query button {
+    align-self: flex-start;
+    height: 37px;
+  }
+  #search input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    padding: 6px;
+    border: 0;
+  }
+  #search input::placeholder {
+    color: var(--muted);
+  }
+  #search .search-body {
+    overflow: auto;
+    padding: 1rem;
+    overscroll-behavior: contain;
+  }
+  #search h2,
+  #search small {
+    font-size: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+    display: block;
+    margin: 0.5rem 0;
+  }
+  #search button {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 6px 10px;
+    margin: 2px;
+    border: 1px solid var(--border-strong);
+    background: var(--panel);
+    color: inherit;
+    cursor: pointer;
+  }
+  #search a:not([hidden]),
+  #actions button:not([hidden]) {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 10px;
+    text-align: left;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    color: inherit;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+  #search :is(a, button):is(:hover, :focus, [aria-pressed='true']) {
+    background: var(--accent);
+    color: var(--button-text);
+  }
+  #search :is(a:hover, a:focus) :is(small, span) {
+    color: inherit;
+  }
+  #search span,
+  #search .hints,
+  #search [role='status'] {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  #search .hints {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--line);
+  }
+  #search [role='status']:not(:empty) {
+    margin: 0.75rem 0;
+  }
+  #search mark {
+    background: var(--accent);
+    color: var(--button-text);
+  }
+</style>

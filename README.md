@@ -194,3 +194,9 @@ renders the `diagram` field as light and dark SVGs and uses `diagramAlt`
 as the visible text equivalent. The three lines in `card` supply the social
 preview. Check that internal references resolve and that professional
 examples contain no identifying client information before publication.
+
+## Site search
+
+Use Cmd+K, Ctrl+K or / to search, then the arrow keys and Enter to follow a result. Cmd+Enter or Ctrl+Enter opens a new tab. Type > to list actions and Esc to close.
+
+Astro generates Pagefind files from published collections, project summaries, bilingual talk abstracts and short page descriptions in `src/pages/pagefind/[...path].ts`. Each talk has one result. Extend the synonym groups in `src/lib/search.mjs`. Search loads on demand and runs in the browser without storing or tracking queries.
