@@ -70,19 +70,26 @@ for (const width of [390, 1280]) {
   });
 }
 
-for (const width of [390, 1280]) {
-  test('architecture perspective visual ' + width, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto(root + 'architecture/');
-    await expect(page.locator('.topics-lead')).toHaveText(
-      'Architecture is a continuous engineering activity.',
-    );
-    const section = page.locator('.topic-perspective');
-    await expect(section.locator('li')).toHaveCount(3);
-    await page.evaluate(() => document.fonts.ready);
-    await page.addStyleTag({ content: '.back-to-top{visibility:hidden}' });
-    await expect(section).toHaveScreenshot('architecture-' + width + '.png', {
-      maxDiffPixels: 2,
+for (const [topic, headline] of [
+  ['architecture', 'Architecture is a continuous engineering activity.'],
+  ['oop', 'Object-oriented programming begins with responsibility.'],
+] as const) {
+  for (const width of [390, 1280]) {
+    test(topic + ' perspective visual ' + width, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(root + topic + '/');
+      await expect(page.locator('.topics-lead')).toHaveText(headline);
+      const section = page.locator('.topic-perspective');
+      await expect(section.locator('li')).toHaveCount(3);
+      if (topic === 'oop')
+        await expect(section.locator('li').last()).toHaveText(
+          'Immutability should be the default.',
+        );
+      await page.evaluate(() => document.fonts.ready);
+      await page.addStyleTag({ content: '.back-to-top{visibility:hidden}' });
+      await expect(section).toHaveScreenshot(topic + '-' + width + '.png', {
+        maxDiffPixels: 2,
+      });
     });
-  });
+  }
 }

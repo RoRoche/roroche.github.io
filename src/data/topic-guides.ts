@@ -43,6 +43,21 @@ export const guides: Record<Topic, Guide> = {
     ],
   },
   oop: {
+    perspective: {
+      headline: 'Object-oriented programming begins with responsibility.',
+      paragraphs: [
+        'If a shopping cart exposes a mutable list of items, who keeps its total correct?',
+        'I used to take getters, setters and stateless services for granted in Java. Following framework conventions, I put business rules in services and left the cart with private fields and public accessors. I had an anemic domain model.',
+        'Today I tell the cart to add an item and ask it for the total. The cart protects its invariants. Callers never reach through it to edit a collection. That’s how I apply Tell, Don’t Ask and the Law of Demeter.',
+        'I compose small, cohesive objects around immutable values. At checkout, the cart accepts a payment interface. Dependency inversion and polymorphism let me switch providers without changing the cart.',
+        'Reading Yegor Bugayenko’s Elegant Objects changed the first question I ask in a code review. Which object owns this decision?',
+      ],
+      convictions: [
+        'Objects should encapsulate behavior and protect their invariants.',
+        'Composition should be preferred over inheritance.',
+        'Immutability should be the default.',
+      ],
+    },
     description:
       'Explore how objects share responsibilities through encapsulation, composition and small interfaces.',
     icon: 'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',
