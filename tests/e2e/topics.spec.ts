@@ -73,6 +73,7 @@ for (const width of [390, 1280]) {
 for (const [topic, headline] of [
   ['architecture', 'Architecture is a continuous engineering activity.'],
   ['oop', 'Object-oriented programming begins with responsibility.'],
+  ['quality', 'Sustainable speed comes from quality.'],
   [
     'elegant-objects',
     'What if our object-oriented certainties were merely habits?',
@@ -96,6 +97,19 @@ for (const [topic, headline] of [
             page.locator('.topic-group a[href$="/open-source/' + name + '/"]'),
           ).toHaveCount(1);
         }
+      }
+      if (topic === 'quality') {
+        await expect(section.locator('.topic-references a')).toHaveText([
+          'Accelerate ↗',
+          'Continuous Delivery ↗',
+          'Angry Tests, Volumes 1 & 2 ↗',
+        ]);
+        await expect(section.locator('.topic-references small')).toHaveCount(3);
+        await expect(
+          page.locator(
+            '.topic-start a[href$="/case-studies/ci-cd-for-python-data-products/"]',
+          ),
+        ).toHaveCount(1);
       }
       if (topic === 'oop')
         await expect(section.locator('ol li').last()).toHaveText(

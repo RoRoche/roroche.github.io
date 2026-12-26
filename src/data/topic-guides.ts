@@ -12,7 +12,8 @@ interface Guide {
     headline: string;
     paragraphs: string[];
     convictions: [string, string, string];
-    references?: { title: string; url: string }[];
+    referencesHeading?: string;
+    references?: { title: string; url: string; authors?: string }[];
   };
   description: string;
   icon: string;
@@ -78,6 +79,7 @@ export const guides: Record<Topic, Guide> = {
         'Behavior belongs where the decisions are made.',
         'Design principles should be challenged through practice.',
       ],
+      referencesHeading: 'Books by Yegor Bugayenko',
       references: [
         {
           title: 'Elegant Objects, Volumes 1 & 2',
@@ -103,10 +105,46 @@ export const guides: Record<Topic, Guide> = {
     ],
   },
   quality: {
+    perspective: {
+      headline: 'Sustainable speed comes from quality.',
+      paragraphs: [
+        'When deadlines become challenging, negotiate scope before compromising quality.',
+        'A shortcut can cost the team days of rework, interruptions and maintenance. I shift quality left by bringing developers, architects, testers and product owners together to clarify acceptance criteria. Managers make room for that conversation and for paying down technical debt.',
+        'I use test-driven development to clarify behavior, property-based testing to explore edge cases and mutation testing to challenge the tests. In continuous integration, static analysis and automated quality gates complement peer review and Continuous Architecture Review.',
+        'I spent a year helping five data engineers automate delivery for Python data products. Unit tests ran faster, deployments became automatic and the tech leads kept improving the pipeline after handover.',
+        'I read technical indicators alongside DORA metrics and ask developers where they lose time. A green pipeline alone can’t answer that question.',
+      ],
+      convictions: [
+        'Quality should be built into every stage of software development.',
+        'Quality is a shared responsibility.',
+        'Metrics should inform engineering decisions, never replace judgment.',
+      ],
+      references: [
+        {
+          title: 'Accelerate',
+          authors: 'Nicole Forsgren, Jez Humble & Gene Kim',
+          url: 'https://itrevolution.com/product/accelerate/',
+        },
+        {
+          title: 'Continuous Delivery',
+          authors: 'Jez Humble & David Farley',
+          url: 'https://www.informit.com/store/continuous-delivery-reliable-software-releases-through-build-9780321601919',
+        },
+        {
+          title: 'Angry Tests, Volumes 1 & 2',
+          authors: 'Yegor Bugayenko',
+          url: 'https://www.yegor256.com/angry-tests.html',
+        },
+      ],
+    },
     description:
       'Choose checks that expose defects early and help a team deliver changes with confidence.',
     icon: 'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-6',
-    start: ['manifesto/#04-quality', 'talks/#why-quality-makes-you-faster'],
+    start: [
+      'manifesto/#04-quality',
+      'talks/#why-quality-makes-you-faster',
+      'case-studies/ci-cd-for-python-data-products/',
+    ],
   },
   testing: {
     description:

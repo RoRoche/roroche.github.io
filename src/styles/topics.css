@@ -226,3 +226,9 @@
 .topic-references span {
   color: var(--accent);
 }
+
+.topic-references small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 0.55rem;
+}
