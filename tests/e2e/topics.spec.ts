@@ -73,6 +73,10 @@ for (const width of [390, 1280]) {
 for (const [topic, headline] of [
   ['architecture', 'Architecture is a continuous engineering activity.'],
   ['oop', 'Object-oriented programming begins with responsibility.'],
+  [
+    'elegant-objects',
+    'What if our object-oriented certainties were merely habits?',
+  ],
 ] as const) {
   for (const width of [390, 1280]) {
     test(topic + ' perspective visual ' + width, async ({ page }) => {
@@ -80,9 +84,21 @@ for (const [topic, headline] of [
       await page.goto(root + topic + '/');
       await expect(page.locator('.topics-lead')).toHaveText(headline);
       const section = page.locator('.topic-perspective');
-      await expect(section.locator('li')).toHaveCount(3);
+      await expect(section.locator('ol li')).toHaveCount(3);
+      if (topic === 'elegant-objects') {
+        await expect(section.locator('ol li').nth(1)).toHaveText(
+          'Behavior belongs where the decisions are made.',
+        );
+        await expect(section).toContainText('production Java 8');
+        await expect(section.locator('.topic-references a')).toHaveCount(3);
+        for (const name of ['eoconfig', 'eorules', 'kstreamsmatchers']) {
+          await expect(
+            page.locator('.topic-group a[href$="/open-source/' + name + '/"]'),
+          ).toHaveCount(1);
+        }
+      }
       if (topic === 'oop')
-        await expect(section.locator('li').last()).toHaveText(
+        await expect(section.locator('ol li').last()).toHaveText(
           'Immutability should be the default.',
         );
       await page.evaluate(() => document.fonts.ready);

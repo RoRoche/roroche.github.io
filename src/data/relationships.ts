@@ -21,7 +21,7 @@ export const overrides: Record<string, Editorial> = {
   [work.hex]: { include: ['elegant-objects', 'architecture', 'oop'] },
   [work.rules]: { include: ['elegant-objects', 'architecture', 'oop'] },
   [work.config]: { include: ['oop', 'elegant-objects'] },
-  [work.matchers]: { include: ['testing'] },
+  [work.matchers]: { include: ['testing', 'elegant-objects'] },
   [work.diagram]: { include: ['architecture', 'automation'] },
   'case-studies/ci-cd-for-python-data-products/': {
     include: ['automation', 'leadership'],

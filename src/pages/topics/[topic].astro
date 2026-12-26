@@ -63,13 +63,29 @@ const contact =
             <p>{text}</p>
           ))}
         </div>
-        <div class="topic-convictions">
-          <h3 class="eyebrow">Three convictions</h3>
-          <ol>
-            {perspective.convictions.map((text) => (
-              <li>{text}</li>
-            ))}
-          </ol>
+        <div>
+          <div class="topic-convictions">
+            <h3 class="eyebrow">Three convictions</h3>
+            <ol>
+              {perspective.convictions.map((text) => (
+                <li>{text}</li>
+              ))}
+            </ol>
+          </div>
+          {perspective.references && (
+            <div class="topic-references">
+              <h3 class="eyebrow">Books by Yegor Bugayenko</h3>
+              <ul>
+                {perspective.references.map(({ title, url }) => (
+                  <li>
+                    <a href={url}>
+                      {title} <span aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </section>
     )}

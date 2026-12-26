@@ -12,6 +12,7 @@ interface Guide {
     headline: string;
     paragraphs: string[];
     convictions: [string, string, string];
+    references?: { title: string; url: string }[];
   };
   description: string;
   icon: string;
@@ -64,6 +65,34 @@ export const guides: Record<Topic, Guide> = {
     start: ['open-source/eoconfig/'],
   },
   'elegant-objects': {
+    perspective: {
+      headline: 'What if our object-oriented certainties were merely habits?',
+      paragraphs: [
+        'An Order exposes its data through getters. An OrderService applies discounts and calculates the total. What happens if we give that responsibility back to the order?',
+        'Yegor Bugayenko’s Elegant Objects made me revisit my interpretation of SOLID. I question getters and setters, mutable objects, implementation inheritance and stateless services that separate data from behavior. I also look for decisions hidden in static utility methods, constructor logic and null checks.',
+        'I put these ideas into practice on a production Java 8 project, managing access rights for groups of objects in a modeling system. In my talks and training sessions, I use live refactoring to show where a design improves and where a rule deserves scrutiny.',
+        'I explore composition and immutability in eoconfig, automate design checks with ArchUnit in eorules, and compose expressive test matchers in kstreamsmatchers.',
+      ],
+      convictions: [
+        'Objects should be small, cohesive and immutable.',
+        'Behavior belongs where the decisions are made.',
+        'Design principles should be challenged through practice.',
+      ],
+      references: [
+        {
+          title: 'Elegant Objects, Volumes 1 & 2',
+          url: 'https://www.yegor256.com/elegant-objects.html',
+        },
+        {
+          title: 'Code Ahead',
+          url: 'https://www.yegor256.com/code-ahead.html',
+        },
+        {
+          title: 'Angry Tests, Volumes 1 & 2',
+          url: 'https://www.yegor256.com/angry-tests.html',
+        },
+      ],
+    },
     description:
       'Follow a refactoring from a procedural class to collaborating objects, then enforce the design with ArchUnit.',
     icon: 'M3 3h8v8H3zM13 13h8v8h-8zM15 7h5m-2.5-2.5v5M4 17h5',
