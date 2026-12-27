@@ -104,6 +104,8 @@ for (const width of [390, 1280]) {
       { maxDiffPixels: 2 },
     );
     await page.locator('.kit-language input[value=fr]').check();
+    // The language switch can move a copy button under the pointer.
+    await page.mouse.move(0, 0);
     await expect(page.locator('#media-kit')).toHaveScreenshot(
       'media-kit-fr-' + width + '.png',
       { maxDiffPixels: 2 },
