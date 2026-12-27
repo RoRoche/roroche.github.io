@@ -1,3 +1,4 @@
+import { paths } from './learning-paths.ts';
 import { topics, type Topic, type Editorial } from '../data/topics.ts';
 import { searchable } from './search.mjs';
 
@@ -8,6 +9,7 @@ export interface Item {
   title: string;
   description: string;
   body: string;
+  links?: string[];
   topics: Topic[];
 }
 
@@ -44,16 +46,48 @@ export function classify(
     .slice(0, Math.max(4, included.length));
 }
 
+type Kind = Item['kind'];
+const preferred: Record<Kind, Kind[]> = {
+  Articles: ['Talks', 'Projects', 'Principles', 'Case studies'],
+  Projects: ['Articles', 'Talks', 'Principles', 'Case studies'],
+  Talks: ['Articles', 'Projects', 'Principles', 'Book'],
+  'Case studies': ['Projects', 'Principles', 'Talks', 'Articles'],
+  Principles: ['Articles', 'Projects', 'Talks', 'Case studies'],
+  Book: ['Talks', 'Articles', 'Principles', 'Case studies'],
+};
+
+function progression(a: Item, b: Item) {
+  const from = a.topics[0],
+    to = b.topics[0];
+  if (!from || !to || from === to) return 0;
+  let bonus = 0;
+  for (const { steps } of paths) {
+    const start = steps.indexOf(from),
+      end = steps.indexOf(to);
+    if (start < 0 || end <= start) continue;
+    if (end === start + 1) return 35;
+    bonus = 15;
+  }
+  return bonus;
+}
+
 export function score(a: Item, b: Item, explicit: boolean) {
   if (a.path === b.path) return 0;
   const primary = a.topics.length > 0 && a.topics[0] === b.topics[0];
   const common = a.topics.filter((t) => b.topics.includes(t)).length;
+  const bonus = progression(a, b);
+  if (!explicit && !common && !bonus) return 0;
   return (
     (explicit ? 100 : 0) +
     (primary ? 30 : 0) +
     10 * (primary ? common - 1 : common) +
-    (a.kind === b.kind ? 0 : 5)
+    (a.kind === b.kind ? 0 : 10) +
+    bonus
   );
+}
+
+export function continuesPath(a: Item, b: Item) {
+  return progression(a, b) === 35;
 }
 
 export function connect(
@@ -82,31 +116,48 @@ export function connect(
     const item = byPath.get(path);
     if (!item) return;
     const explicit = edges.get(path);
+    const limit = item.kind === 'Principles' ? 3 : 4;
+    const excluded = new Set([...omit, ...(item.links ?? [])]);
     const ranked = items
-      .filter((other) => !omit.includes(other.path))
-      .map((other) => ({
-        other,
-        points: score(item, other, !!explicit?.has(other.path)),
-      }))
-      .filter((row) => row.points >= 10)
+      .filter((other) => !excluded.has(other.path))
+      .map((other) => {
+        const curated = explicit?.has(other.path) ?? false;
+        return { other, curated, points: score(item, other, curated) };
+      })
+      .filter((row) => row.points > 0)
       .sort(
         (a, b) =>
-          b.points - a.points || a.other.path.localeCompare(b.other.path, 'en'),
+          Number(b.curated) - Number(a.curated) ||
+          b.points - a.points ||
+          a.other.path.localeCompare(b.other.path, 'en'),
       );
     const selected: Item[] = [];
-    for (const { other, points } of ranked) {
-      if (points >= 100 || !selected.some((s) => s.kind === other.kind))
+    const seen = new Set<Kind>();
+    const take = (other: Item) => {
+      if (selected.length < limit && !selected.includes(other)) {
         selected.push(other);
-      if (selected.length === 4) break;
+        seen.add(other.kind);
+      }
+    };
+    const editorial = ranked.filter((row) => row.curated);
+    // Keep the first published editorial association as the lead recommendation.
+    const lead = [...(explicit ?? [])].find((key) =>
+      editorial.some((row) => row.other.path === key),
+    );
+    if (lead) take(byPath.get(lead)!);
+    for (const { other } of editorial) if (!seen.has(other.kind)) take(other);
+    for (const { other } of editorial) take(other);
+    for (const kind of preferred[item.kind]) {
+      if (seen.has(kind)) continue;
+      const best = ranked.find((row) => row.other.kind === kind);
+      if (best) take(best.other);
     }
-    for (const { other } of ranked) {
-      if (selected.length === 4) break;
-      if (!selected.includes(other)) selected.push(other);
-    }
+    for (const { other } of ranked) if (!seen.has(other.kind)) take(other);
+    for (const { other } of ranked) take(other);
     return {
       item,
       related: selected,
-      mentions: items.filter((i) => explicit?.has(i.path)),
+      mentions: [...(explicit ?? [])].flatMap((key) => byPath.get(key) ?? []),
     };
   };
 }

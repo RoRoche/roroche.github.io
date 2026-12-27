@@ -16,6 +16,7 @@ export async function catalog() {
     description: string,
     summary: string,
     body = '',
+    html = '',
   ) {
     const ids = classify(
       title,
@@ -29,10 +30,14 @@ export async function catalog() {
       title,
       description,
       topics: ids,
+      links: Array.from(
+        html.matchAll(/<a\s[^>]*?href="([^"]+)"/gi),
+        (m) => m[1],
+      ),
       body: body + ' ' + summary,
     });
   }
-  for (const { id, data, body } of await getCollection(
+  for (const { id, data, body, rendered } of await getCollection(
     'articles',
     (e) => !e.data.draft,
   ))
@@ -43,8 +48,9 @@ export async function catalog() {
       data.description,
       [data.category, ...data.tags].join(' '),
       body,
+      rendered?.html,
     );
-  for (const { id, data, body } of await getCollection(
+  for (const { id, data, body, rendered } of await getCollection(
     'caseStudies',
     (e) => !e.data.draft,
   ))
@@ -55,6 +61,7 @@ export async function catalog() {
       data.description,
       data.domain + ' ' + data.challenge,
       body,
+      rendered?.html,
     );
   for (const { id, data, body } of await getCollection('manifesto'))
     add(
@@ -93,6 +100,17 @@ export async function catalog() {
   );
   // External articles can be absent in draft previews and the pre-commit fixture.
   const optional = [work.hex, work.quality, work.ai];
+  const home = new URL(href(), import.meta.env.SITE);
+  for (const item of items) {
+    item.links = item.links?.flatMap((link) => {
+      const target = URL.parse(link, new URL(item.path, home));
+      if (!target || target.origin !== home.origin) return [];
+      const path = target.pathname.startsWith(home.pathname)
+        ? target.pathname.slice(home.pathname.length)
+        : target.pathname.slice(1);
+      return [path, path + target.hash];
+    });
+  }
   const find = connect(items, relationships, optional);
   for (const path of Object.keys(overrides))
     if (!items.some((i) => i.path === path) && !optional.includes(path))

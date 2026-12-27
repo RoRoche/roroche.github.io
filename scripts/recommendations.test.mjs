@@ -26,9 +26,9 @@ test('classification prioritizes the title, expands aliases and applies exclusio
 test('scoring counts the primary topic once and excludes self links', () => {
   const source = item('a');
   assert.equal(score(source, source, true), 0);
-  assert.equal(score(source, item('b', 'Talks'), true), 145);
-  assert.equal(score(source, item('b', 'Articles', ['testing']), false), 10);
-  assert.equal(score(source, item('c', 'Talks', []), false), 5);
+  assert.equal(score(source, item('b', 'Talks'), true), 150);
+  assert.equal(score(source, item('b', 'Articles', ['testing']), false), 45);
+  assert.equal(score(source, item('c', 'Talks', []), false), 0);
 });
 test('recommendations are bidirectional, varied and stable under input reordering', () => {
   const items = [
@@ -48,12 +48,12 @@ test('recommendations are bidirectional, varied and stable under input reorderin
     const find = connect(order, pairs, ['optional']);
     assert.deepEqual(
       find('a').related.map((i) => i.path),
-      ['f', 'b', 'e', 'c'],
+      ['f', 'e', 'b', 'c'],
     );
     assert.deepEqual(find('f').related, [items[0]]);
     assert.deepEqual(
       find('a', ['f']).related.map((i) => i.path),
-      ['b', 'e', 'c', 'd'],
+      ['e', 'b', 'c', 'd'],
     );
     assert.deepEqual(find('g').related, []);
     assert.equal(find('optional'), undefined);
@@ -89,4 +89,33 @@ test('explicit topics can exceed four without expanding automatic classification
     classify(text, '', '', { include, exclude: ['mutation-testing'] }),
     include.slice(0, 4),
   );
+});
+
+test('learning paths reward forward steps once and never reverse the path', () => {
+  const a = item('a', 'Articles', ['architecture']);
+  const b = item('b', 'Articles', ['oop']);
+  const c = item('c', 'Articles', ['elegant-objects']);
+  assert.equal(score(a, b, false), 35);
+  assert.equal(score(a, c, false), 15);
+  assert.equal(score(c, a, false), 0);
+});
+test('principles exclude cited and omitted links even when curated and keep three slots', () => {
+  const source = { ...item('principle', 'Principles'), links: ['cited'] };
+  const find = connect(
+    [
+      source,
+      ...['cited', 'omitted', 'a', 'b', 'c', 'd'].map((path) => item(path)),
+    ],
+    [
+      ['principle', 'cited'],
+      ['principle', 'omitted'],
+      ['principle', 'd'],
+    ],
+  );
+  const result = find('principle', ['omitted']);
+  assert.deepEqual(
+    result.related.map((i) => i.path),
+    ['d', 'a', 'b'],
+  );
+  assert.equal(result.mentions.length, 3);
 });

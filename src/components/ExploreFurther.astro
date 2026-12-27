@@ -1,4 +1,5 @@
 ---
+import { continuesPath } from '../lib/recommendations';
 import { href } from '../lib/content';
 import type { Selection } from '../lib/content-catalog';
 import TopicBadges from './TopicBadges.astro';
@@ -14,6 +15,14 @@ const labels = {
   Principles: 'Manifesto',
   'Case studies': 'Case study',
   Book: 'Book',
+};
+const prompts = {
+  Projects: 'Explore the implementation',
+  Articles: 'Read the full story',
+  Talks: 'Explore the talk',
+  Principles: 'Related principle',
+  'Case studies': 'See it in practice',
+  Book: 'Explore the book',
 };
 const icons = {
   Projects: 'M8 6l-6 6 6 6m8-12 6 6-6 6M14 3l-4 18',
@@ -52,6 +61,13 @@ const icons = {
             </span>
             <strong>{other.title}</strong>
             {!compact && <span class="blurb">{other.description}</span>}
+            {!compact && (
+              <span class="prompt">
+                {continuesPath(selection.item, other)
+                  ? 'Continue this learning path'
+                  : prompts[other.kind]}
+              </span>
+            )}
             <span class="arrow" aria-hidden="true">
               →
             </span>
@@ -113,6 +129,11 @@ const icons = {
     font-size: 1.14rem;
     line-height: 1.35;
     letter-spacing: -0.015em;
+  }
+  .prompt {
+    color: var(--accent);
+    font-size: 0.83rem;
+    margin-top: auto;
   }
   .blurb {
     color: var(--muted);

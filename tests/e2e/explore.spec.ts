@@ -39,10 +39,9 @@ test('topic links lead to scoped search with focus restoration', async ({
 }) => {
   const study = base + '/case-studies/ci-cd-for-python-data-products/';
   await page.goto(study);
-  await expect(page.locator('.recommendations a').first()).toHaveAttribute(
-    'href',
-    base + '/talks/#quality-gates',
-  );
+  await expect(
+    page.locator('main a[href$="/talks/#quality-gates"]'),
+  ).toHaveCount(1);
   await page.locator('.topic-badges a[href$="/topics/automation/"]').click();
   const badge = page.getByRole('button', { name: 'Search within this topic' });
   await badge.click();
@@ -102,3 +101,40 @@ for (const width of [390, 1280]) {
     });
   });
 }
+
+test('case studies and articles do not recommend resources already cited', async ({
+  page,
+}) => {
+  await page.goto(base + '/articles/');
+  const articles = await page
+    .locator('.article-card a.article-image')
+    .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')!));
+  for (const path of [
+    ...articles,
+    base + '/case-studies/java-releases-with-rultor/',
+    base + '/case-studies/ci-cd-for-python-data-products/',
+  ]) {
+    await page.goto(path);
+    const links = await page.locator('main a[href]').evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        url: node.getAttribute('href'),
+        card: !!node.closest('.recommendations'),
+      })),
+    );
+    const cards = links.filter((link) => link.card).map((link) => link.url);
+    expect(cards.length).toBeLessThanOrEqual(4);
+    for (const url of cards)
+      expect(
+        links.filter((link) => link.url === url),
+        path + ' ' + url,
+      ).toHaveLength(1);
+    if (path.includes('ai-is-eating-software'))
+      expect(links.map((link) => link.url)).toContain(
+        base + '/manifesto/#09-ownership',
+      );
+  }
+  await page.goto(base + '/manifesto/');
+  for (const group of await page.locator('.recommendations').all()) {
+    expect(await group.locator('a').count()).toBeLessThanOrEqual(3);
+  }
+});
