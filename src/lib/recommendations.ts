@@ -36,9 +36,12 @@ export function classify(
     .filter((t) => t.weight)
     .sort((a, b) => b.weight - a.weight)
     .map((t) => t.id);
-  return [...new Set([...(edit.include ?? []), ...inferred])]
+  const included = [...new Set(edit.include)].filter(
+    (id) => !edit.exclude?.includes(id),
+  );
+  return [...new Set([...included, ...inferred])]
     .filter((id) => !edit.exclude?.includes(id))
-    .slice(0, 4);
+    .slice(0, Math.max(4, included.length));
 }
 
 export function score(a: Item, b: Item, explicit: boolean) {

@@ -190,6 +190,38 @@ export const guides: Record<Topic, Guide> = {
     start: ['manifesto/#05-testing', 'talks/#beyond-assert-equals'],
   },
   'mutation-testing': {
+    perspective: {
+      headline:
+        'Code coverage tells you what you executed. Mutation testing tells you what you verified.',
+      paragraphs: [
+        'Every software project deserves a test suite whose effectiveness has been challenged.',
+        'Imagine changing a free shipping threshold from “at least €50” to “more than €50”. Tests for €49 and €51 orders still pass. Only the €50 order exposes the difference.',
+        'When a mutant survives, I check whether it changes observable behavior. An equivalent mutant needs no extra test. In my talk, I share how a survivor revealed a weakness in a test harness despite high coverage.',
+        'I use PIT (PITEST) for Java and Stryker for JavaScript, including on this site. In CI, I prioritize changed code, parallelize runs and schedule full analyses periodically. I review survivors with the team and introduce quality thresholds gradually.',
+        'As AI makes generating tests easier, challenging their effectiveness becomes even more important.',
+      ],
+      convictions: [
+        'Code coverage alone cannot establish confidence.',
+        'A surviving mutant deserves investigation.',
+        'Mutation testing should improve engineering decisions, not encourage score chasing.',
+      ],
+      referencesHeading: 'Reading and documentation',
+      references: [
+        {
+          title: 'Angry Tests, Volumes 1 & 2',
+          authors: 'Yegor Bugayenko',
+          url: 'https://www.yegor256.com/angry-tests.html',
+        },
+        {
+          title: 'PIT (PITEST) for Java',
+          url: 'https://pitest.org/quickstart/',
+        },
+        {
+          title: 'Stryker for JavaScript and TypeScript',
+          url: 'https://stryker-mutator.io/docs/stryker-js/introduction/',
+        },
+      ],
+    },
     description:
       'Change production code on purpose to find defects that survive a passing test suite.',
     icon: 'M5 3c0 10 14 8 14 18M19 3c0 10-14 8-14 18M6 6h12M6 18h12',

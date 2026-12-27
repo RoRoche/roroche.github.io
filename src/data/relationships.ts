@@ -18,6 +18,15 @@ export const relationships: [string, string][] = [
 ];
 
 export const overrides: Record<string, Editorial> = {
+  [work.quality]: {
+    include: [
+      'quality',
+      'testing',
+      'automation',
+      'leadership',
+      'mutation-testing',
+    ],
+  },
   [work.hex]: { include: ['elegant-objects', 'architecture', 'oop'] },
   [work.rules]: { include: ['elegant-objects', 'architecture', 'oop'] },
   [work.config]: { include: ['oop', 'elegant-objects'] },

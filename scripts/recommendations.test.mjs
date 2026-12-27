@@ -73,3 +73,20 @@ test('the catalog rejects missing targets, duplicate paths and repeated edges', 
   );
   assert.throws(() => connect(items, [['b', 'b']]), /self/);
 });
+
+test('explicit topics can exceed four without expanding automatic classification', () => {
+  const include = [
+    'quality',
+    'testing',
+    'automation',
+    'leadership',
+    'mutation-testing',
+  ];
+  const text = 'Quality, testing, automation, leadership, mutation testing, AI';
+  assert.equal(classify(text, '', '').length, 4);
+  assert.deepEqual(classify(text, '', '', { include }), include);
+  assert.deepEqual(
+    classify(text, '', '', { include, exclude: ['mutation-testing'] }),
+    include.slice(0, 4),
+  );
+});

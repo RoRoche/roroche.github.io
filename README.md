@@ -206,7 +206,7 @@ Astro generates Pagefind files from published collections, project summaries, bi
 Pagefind and the recommendation cards share the published catalog in `src/lib/content-catalog.ts`. Each bilingual talk has one entry. Drafts never enter the catalog.
 
 - Edit labels and matching patterns in `src/data/topics.ts`. The classifier reuses search synonyms and weights matches in titles (4), summaries and tags (2), and body text (1).
-- Use `include` and `exclude` in `src/data/relationships.ts` to adjust the inferred topics. The first of up to four topics is primary. Add each editorial pair once, using paths relative to the site root. The build checks both directions and rejects duplicate or unknown references. External articles can be absent in fixture builds.
+- Use `include` and `exclude` in `src/data/relationships.ts` to adjust the inferred topics. The first topic is primary. Automatic classification fills up to four slots. An explicit list can exceed four topics. Add each editorial pair once, using paths relative to the site root. The build checks both directions and rejects duplicate or unknown references. External articles can be absent in fixture builds.
 - A shared primary topic scores 30 points. Each other shared topic adds 10, a different format adds 5, and an editorial link adds 100. At 10 points or more, the engine fills up to four slots, prioritizing editorial links and distinct formats. Existing curated links can be omitted from the cards.
 - Recommendations are static links. Topic badges link to the static topic pages. Structured data exposes topics and explicit references independently of the ranking.
 

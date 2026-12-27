@@ -60,8 +60,12 @@ for (const width of [390, 1280]) {
     await page.goto(root + 'mutation-testing/');
     await page.evaluate(() => document.fonts.ready);
     await page.addStyleTag({ content: '.back-to-top{visibility:hidden}' });
+    // The pre-commit catalog omits the external articles.
+    const withArticle = await page
+      .locator('.topic-start a[href*="/articles/"]')
+      .count();
     await expect(page.locator('.topic-start')).toHaveScreenshot(
-      'start-' + width + '.png',
+      (withArticle ? 'mutation-start-' : 'start-') + width + '.png',
       { maxDiffPixels: 2 },
     );
     expect(
@@ -74,6 +78,10 @@ for (const [topic, headline] of [
   ['architecture', 'Architecture is a continuous engineering activity.'],
   ['oop', 'Object-oriented programming begins with responsibility.'],
   ['quality', 'Sustainable speed comes from quality.'],
+  [
+    'mutation-testing',
+    'Code coverage tells you what you executed. Mutation testing tells you what you verified.',
+  ],
   [
     'testing',
     'The quality of your tests determines the confidence you deserve.',
@@ -99,6 +107,22 @@ for (const [topic, headline] of [
         for (const name of ['eoconfig', 'eorules', 'kstreamsmatchers']) {
           await expect(
             page.locator('.topic-group a[href$="/open-source/' + name + '/"]'),
+          ).toHaveCount(1);
+        }
+      }
+      if (topic === 'mutation-testing') {
+        await expect(section.locator('.topic-references a')).toHaveText([
+          'Angry Tests, Volumes 1 & 2 ↗',
+          'PIT (PITEST) for Java ↗',
+          'Stryker for JavaScript and TypeScript ↗',
+        ]);
+        await expect(
+          page.locator('.topic-start a[href$="/talks/#mutation-testing"]'),
+        ).toHaveCount(1);
+        const article = base + '/articles/why-quality-makes-you-faster/';
+        if ((await page.request.get(article)).ok()) {
+          await expect(
+            page.locator('.topic-start a[href="' + article + '"]'),
           ).toHaveCount(1);
         }
       }
