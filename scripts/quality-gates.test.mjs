@@ -41,3 +41,38 @@ test('refuses missing, ambiguous or non-blocking gates', () => {
     /mutation score/,
   );
 });
+
+test('Lighthouse blocks category regressions and warns on median timing and layout budgets', () => {
+  // Arrange
+  const {
+    collect,
+    assert: { assertions },
+  } = lighthouse.ci;
+
+  // Act
+  const [, , audit] = qualityGates(coverage, mutation, lighthouse.ci);
+
+  // Assert
+  assert.equal(collect.numberOfRuns, 3);
+  assert.deepEqual(audit.values, [
+    ['Performance', '95%'],
+    ['Accessibility', '100%'],
+    ['Best practices', '95%'],
+    ['SEO', '100%'],
+  ]);
+  for (const [key, rule] of Object.entries(assertions)) {
+    if (key.startsWith('categories:'))
+      assert.equal(rule[1].aggregationMethod, 'median');
+  }
+  for (const [key, maxNumericValue] of Object.entries({
+    'first-contentful-paint': 1800,
+    'largest-contentful-paint': 2500,
+    'total-blocking-time': 200,
+    'cumulative-layout-shift': 0.1,
+  })) {
+    assert.deepEqual(assertions[key], [
+      'warn',
+      { maxNumericValue, aggregationMethod: 'median' },
+    ]);
+  }
+});

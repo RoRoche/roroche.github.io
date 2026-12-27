@@ -10,6 +10,16 @@ export const browserFiles = [
 ];
 
 export const testPlans = [
+  [
+    'lighthouserc.cjs',
+    {
+      browser: true,
+      unitTests: [
+        'scripts/quality-gates.test.mjs',
+        'scripts/quality-report.test.mjs',
+      ],
+    },
+  ],
   ['scripts/seo.mjs', { browser: true, unitTests: ['scripts/seo.test.mjs'] }],
   [
     'scripts/audit-seo.mjs',

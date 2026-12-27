@@ -6,6 +6,7 @@ export function stagedTestPlan(files) {
       /^(src|public|tests\/e2e|tests\/fixtures)\//.test(file) ||
       [
         'astro.config.mjs',
+        'lighthouserc.cjs',
         'playwright.config.ts',
         'tsconfig.json',
         'package.json',
@@ -15,6 +16,10 @@ export function stagedTestPlan(files) {
   const unitTests = new Set();
   for (const file of files) {
     if (/^scripts\/.*\.test\.mjs$/.test(file)) unitTests.add(file);
+    if (file === 'lighthouserc.cjs') {
+      unitTests.add('scripts/quality-gates.test.mjs');
+      unitTests.add('scripts/quality-report.test.mjs');
+    }
     if (seo.includes(file)) unitTests.add('scripts/seo.test.mjs');
     const fixture =
       /^scripts\/fixtures\/(analytics|check-staged|staged-test-plan|sync-articles)\.mjs$/.exec(
