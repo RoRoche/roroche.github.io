@@ -242,6 +242,10 @@ for (const path of accessibilityPaths) {
           'data-theme',
           'light',
         );
+      if (path === '/about-this-website/') {
+        for (const summary of await page.locator('#principles summary').all())
+          await summary.click();
+      }
       const results = await new AxeBuilder({ page })
         .exclude('iframe')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

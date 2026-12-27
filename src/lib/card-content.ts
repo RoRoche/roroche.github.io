@@ -9,6 +9,7 @@ const book = 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14';
 const document = 'M5 2h10l4 4v16H5ZM14 2v5h5M8 11h8M8 15h8M8 19h5';
 const sections: Record<keyof typeof cards, [string, string]> = {
   home: ['Software engineering', guides.oop.icon],
+  'about-this-website': ['Behind the scenes', guides.automation.icon],
   about: ['About', guides.leadership.icon],
   'case-studies': ['Case studies', document],
   'open-source': ['Open source', guides['open-source'].icon],

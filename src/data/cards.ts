@@ -1,6 +1,11 @@
 import type { Topic } from './topics';
 
 export const cards = {
+  'about-this-website': [
+    'Engineering',
+    'This Website',
+    'From a Git commit to GitHub Pages.',
+  ],
   'case-studies': [
     'Case Studies',
     'in engineering',

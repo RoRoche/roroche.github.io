@@ -3,7 +3,7 @@ import { Code } from 'astro:components';
 interface Props {
   label: string;
   code: string;
-  lang: 'xml' | 'java' | 'bash' | 'kotlin' | 'groovy';
+  lang: 'xml' | 'java' | 'bash' | 'kotlin' | 'groovy' | 'js' | 'ts' | 'json';
 }
 const { label, code, lang } = Astro.props;
 ---

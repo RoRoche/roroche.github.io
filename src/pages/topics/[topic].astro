@@ -1,4 +1,5 @@
 ---
+import { website } from '../../data/website';
 import { site } from '../../data/site';
 import { topicMetadata } from '../../lib/topic-metadata';
 import LearningPaths from '../../components/LearningPaths.astro';
@@ -147,6 +148,24 @@ const contact =
       </div>
     )}
     <LearningPaths current={guide.id} />
+    {website.topics.some((id) => id === guide.id) && (
+      <p>
+        <a
+          class="text-link"
+          href={href(
+            website.path +
+              '#' +
+              (guide.id === 'ai'
+                ? 'ai'
+                : guide.id === 'architecture'
+                  ? 'delivery'
+                  : 'principles'),
+          )}
+        >
+          How I apply this on my website →
+        </a>
+      </p>
+    )}
     {related.length > 0 && (
       <section class="topic-related">
         <h2>Related topics</h2>

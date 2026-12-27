@@ -1,0 +1,122 @@
+---
+import { readFileSync } from 'node:fs';
+import { catalog } from '../lib/content-catalog';
+import { href } from '../lib/content';
+import { practices, website } from '../data/website';
+import ProjectCode from './ProjectCode.astro';
+import TopicBadges from './TopicBadges.astro';
+import '../styles/projects.css';
+interface Props {
+  repository: string;
+}
+const { repository } = Astro.props;
+const { items } = await catalog();
+const titles = new Map(items.map((item) => [item.path, item.title]));
+const entries = practices.map((entry) => {
+  const path = 'manifesto/#' + entry.principle;
+  const title = titles.get(path);
+  const lines = readFileSync(entry.source, 'utf8').split(/\r?\n/);
+  const first = lines.findIndex((line) =>
+    line.trimStart().startsWith(entry.start),
+  );
+  const last =
+    'end' in entry
+      ? lines.findIndex(
+          (line, i) => i >= first && line.trimStart().startsWith(entry.end),
+        )
+      : first;
+  if (!title || first < 0 || last < first)
+    throw new Error('Invalid website example: ' + entry.title);
+  const indent = lines[first].length - lines[first].trimStart().length;
+  const code = lines
+    .slice(first, last + 1)
+    .map((line) => line.slice(indent))
+    .join('\n');
+  const source =
+    repository +
+    '/blob/main/' +
+    entry.source +
+    '#L' +
+    (first + 1) +
+    '-L' +
+    (last + 1);
+  const related = 'related' in entry ? entry.related : '';
+  return {
+    ...entry,
+    path,
+    titleOfPrinciple: title,
+    code,
+    sourceUrl: source,
+    related,
+  };
+});
+---
+
+<section id="principles">
+  <p class="eyebrow">The Engineering Excellence Manifesto</p>
+  <h2>Principles in practice</h2>
+  <p>
+    These seven examples come from the code that builds and tests this site.
+    Open a practice to inspect the implementation or follow the principle back
+    to <a href={href('manifesto/')}>the manifesto</a>.
+  </p>
+  <TopicBadges ids={website.topics} />
+  {entries.map((entry, i) => (
+    <details>
+      <summary>
+        <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        {entry.title}
+      </summary>
+      <p>
+        <a href={href(entry.path)}>{entry.titleOfPrinciple}</a>
+      </p>
+      <p>{entry.body}</p>
+      <ProjectCode label={entry.source} code={entry.code} lang={entry.lang} />
+      <div class="links">
+        <a href={entry.sourceUrl}>View source ↗</a>
+        {titles.has(entry.related) && (
+          <a href={href(entry.related)}>{titles.get(entry.related)} →</a>
+        )}
+      </div>
+    </details>
+  ))}
+</section>
+<style>
+  section {
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 1rem;
+  }
+  p {
+    max-width: 70ch;
+    margin: 1.25rem 0;
+  }
+  details {
+    border-top: 1px solid var(--line);
+    padding-block: 1.2rem;
+  }
+  summary {
+    cursor: pointer;
+    font-size: clamp(1.05rem, 2vw, 1.35rem);
+    font-weight: 500;
+  }
+  summary::marker,
+  summary span,
+  a {
+    color: var(--accent);
+  }
+  summary span {
+    font: 0.86rem monospace;
+    margin-inline: 0.6rem 1rem;
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+  }
+</style>

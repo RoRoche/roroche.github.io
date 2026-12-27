@@ -1,3 +1,4 @@
+import { website, practices } from '../../data/website';
 import { catalog } from '../../lib/content-catalog';
 import type { APIRoute } from 'astro';
 import { createIndex, type CustomRecord } from 'pagefind';
@@ -82,6 +83,18 @@ export async function getStaticPaths() {
     'contact/',
     'Contact Romain Rochegude',
     'Get in touch about speaking, conferences, Java User Groups, podcasts, teaching, writing and collaboration.',
+  );
+  add(
+    'Pages',
+    website.path,
+    website.title,
+    [
+      website.description,
+      'Astro Pagefind Lighthouse CI Playwright Stryker GitHub Actions GitHub Pages quality gates site architecture couverture des tests accessibilité du site',
+      ...practices.map((entry) => entry.title + ' ' + entry.body),
+    ].join(' '),
+    website.topics.map((id) => topics[id][0]),
+    { icon: 'automation' },
   );
   const { index, errors } = await createIndex();
   if (!index) throw new Error(errors.join('\n'));

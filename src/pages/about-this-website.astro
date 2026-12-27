@@ -1,4 +1,6 @@
 ---
+import WebsitePrinciples from '../components/WebsitePrinciples.astro';
+import { website } from '../data/website';
 import WebsiteDelivery from '../components/WebsiteDelivery.astro';
 import Layout from '../layouts/Layout.astro';
 import { site } from '../data/site';
@@ -45,14 +47,39 @@ const decisions = [
 ---
 
 <Layout
-  title={'Engineering This Website — ' + site.name}
-  description="How I build and publish this site with Astro, review AI-assisted changes and test the decisions behind each release."
+  card="about-this-website"
+  title={website.title + ' — ' + site.name}
+  description={website.description}
+  pageData={({ person, url, image }) => [
+    {
+      '@type': 'WebPage',
+      '@id': url,
+      name: website.title,
+      description: website.description,
+      url,
+      image,
+      author: person,
+      inLanguage: 'en',
+      mainEntity: { '@id': url + '#source' },
+    },
+    {
+      '@type': 'SoftwareSourceCode',
+      '@id': url + '#source',
+      name: site.name + ' — website',
+      codeRepository: repository,
+      url: repository,
+      author: person,
+      programmingLanguage: ['TypeScript', 'JavaScript'],
+      runtimePlatform: 'Node.js',
+    },
+  ]}
 >
   <article class="container engineering">
     <header class="page-intro">
       <p class="eyebrow">Behind the scenes</p>
       <h1>
-        Engineering This Website<span class="accent">.</span>
+        {website.title}
+        <span class="accent">.</span>
       </h1>
       <p>
         A personal website built with the same engineering principles I advocate
@@ -63,6 +90,7 @@ const decisions = [
         <a href="#delivery">Delivery ↓</a>
         <a href="#quality">Quality gates ↓</a>
         <a href="#validation">Results ↓</a>
+        <a href="#principles">Principles ↓</a>
         <a href="#ai">AI and ownership ↓</a>
         <a href="#privacy">Privacy ↓</a>
         <a href="#next">What’s next ↓</a>
@@ -91,10 +119,14 @@ const decisions = [
       </ol>
     </section>
     <WebsiteDelivery repository={repository} />
+    <WebsitePrinciples repository={repository} />
     <section id="ai">
       <p class="eyebrow">Development workflow</p>
       <h2>AI-assisted, human-owned</h2>
       <p>
+        <a href={href('manifesto/#09-ownership')}>
+          Code ownership cannot be delegated to AI.
+        </a>{' '}
         I use AI assistants to explore designs, write code and suggest tests. I
         keep the working instructions in the repository so the same expectations
         apply whichever tool I use.

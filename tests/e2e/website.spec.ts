@@ -53,6 +53,18 @@ test('the engineering page and source references work without scripts', async ({
     await expect(validation).toContainText('No matching validation report');
     await expect(validation.locator('table')).toHaveCount(0);
   }
+  await page.getByText('Principles ↓').click();
+  const practices = page.locator('#principles details');
+  await expect(practices).toHaveCount(7);
+  for (const practice of await practices.all()) {
+    await practice.locator('summary').click();
+    await expect(practice.locator('pre code')).toBeVisible();
+    await expect(practice.locator('a[href*="manifesto/#"]')).toHaveCount(1);
+    await expect(practice.getByText('View source ↗')).toHaveAttribute(
+      'href',
+      /#L[0-9]+-L[0-9]+$/,
+    );
+  }
   await page.getByText('AI and ownership ↓').click();
   await expect(page.locator('#ai h2')).toBeInViewport();
   await expect(page.locator('#ai')).not.toContainText(/Copilot|Codex/i);
@@ -89,6 +101,12 @@ for (const width of [390, 1280]) {
         { maxDiffPixels: 2 },
       );
     }
+    const example = page.locator('#principles details').first();
+    await example.locator('summary').click();
+    await page.mouse.move(0, 0);
+    await expect(example).toHaveScreenshot('practice-' + width + '.png', {
+      maxDiffPixels: 2,
+    });
     await page.getByRole('button', { name: 'Switch to light theme' }).click();
     await expect(page.locator('#delivery img:visible')).toHaveAttribute(
       'src',
@@ -100,3 +118,40 @@ for (const width of [390, 1280]) {
     );
   });
 }
+test('the website links its source, social card, topics and copyable examples', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto(base + '/topics/automation/');
+  await page.getByRole('link', { name: /How I apply this/ }).click();
+  await expect(page).toHaveURL(new RegExp(path + '#principles$'));
+  const first = page.locator('#principles details').first();
+  await first.locator('summary').click();
+  await first
+    .getByRole('button', { name: 'Copy scripts/test-staged.mjs' })
+    .click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    await first.locator('pre code').textContent(),
+  );
+  const image = await page
+    .locator('meta[property="og:image"]')
+    .getAttribute('content');
+  expect(new URL(image!).pathname).toBe(
+    base + '/social/about-this-website.png',
+  );
+  expect((await page.request.get(new URL(image!).pathname)).ok()).toBe(true);
+  const graph = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent())!,
+  )['@graph'];
+  const [person, web, source] = graph;
+  expect(web).toMatchObject({
+    '@type': 'WebPage',
+    mainEntity: { '@id': source['@id'] },
+    author: { '@id': person['@id'] },
+  });
+  expect(source).toMatchObject({
+    '@type': 'SoftwareSourceCode',
+    codeRepository: 'https://github.com/RoRoche/roroche.github.io',
+  });
+});

@@ -138,3 +138,9 @@ for (const width of [390, 1280]) {
     });
   });
 }
+test('Pagefind finds the engineering page by its tools', async ({ page }) => {
+  await page.getByRole('searchbox').fill('Lighthouse Stryker');
+  await expect(
+    page.locator('#matches a[href="' + base + '/about-this-website/"]'),
+  ).toContainText('Engineering This Website');
+});
