@@ -35,6 +35,7 @@ export const overrides: Record<string, Editorial> = {
       'oop',
       'open-source',
       'developer-experience',
+      'ai',
     ],
   },
   [work.config]: { include: ['oop', 'elegant-objects'] },

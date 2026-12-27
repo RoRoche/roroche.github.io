@@ -57,6 +57,12 @@ test('the topic directory and all resource lists work without JavaScript', async
           (id) => root + id + '/',
         ),
       );
+    } else if (url === root + 'ai/') {
+      expect(related).toEqual(
+        ['quality', 'testing', 'automation', 'leadership'].map(
+          (id) => root + id + '/',
+        ),
+      );
     } else expect(related.length).toBeLessThanOrEqual(3);
     expect(related).not.toContain(url);
     expect(entries.map((i) => i.url)).toEqual(expect.arrayContaining(related));
@@ -98,6 +104,10 @@ for (const [topic, headline] of [
   ['oop', 'Object-oriented programming begins with responsibility.'],
   ['quality', 'Sustainable speed comes from quality.'],
   ['automation', 'Automation is an engineering responsibility.'],
+  [
+    'ai',
+    'AI changes how we write software. It raises the bar for engineering excellence.',
+  ],
   ['developer-experience', 'Small frictions become expensive at scale.'],
   [
     'mutation-testing',
@@ -128,6 +138,26 @@ for (const [topic, headline] of [
         for (const name of ['eoconfig', 'eorules', 'kstreamsmatchers']) {
           await expect(
             page.locator('.topic-group a[href$="/open-source/' + name + '/"]'),
+          ).toHaveCount(1);
+        }
+      }
+      if (topic === 'ai') {
+        await expect(section).toContainText('cognitive debt');
+        await expect(section).not.toContainText('Code Ahead');
+        const picks = page.locator('.topic-start a');
+        const article =
+          base +
+          '/articles/ai-is-eating-software-who-will-be-responsible-for-the-code/';
+        // The pre-commit catalog omits external articles.
+        if ((await page.request.get(article)).ok()) {
+          await expect(picks.first()).toHaveAttribute('href', article);
+        }
+        for (const path of [
+          'manifesto/#09-ownership',
+          'open-source/eorules/',
+        ]) {
+          await expect(
+            page.locator('.topic-start a[href$="/' + path + '"]'),
           ).toHaveCount(1);
         }
       }

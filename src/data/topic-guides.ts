@@ -396,10 +396,32 @@ export const guides: Record<Topic, Guide> = {
     ],
   },
   ai: {
+    related: ['quality', 'testing', 'automation', 'leadership'],
+    perspective: {
+      headline:
+        'AI changes how we write software. It raises the bar for engineering excellence.',
+      paragraphs: [
+        'Could I explain this change to a teammate tomorrow, debug it during an incident and adapt it when the requirements change? Those are the questions I ask before accepting AI-generated code.',
+        'I use AI to explore architectural options, write and refactor code, generate tests, review changes and draft technical documentation. It also helps me prepare talks and training sessions. How much time I save depends on how easily I can verify the result.',
+        'On this site, I keep engineering instructions under version control. Automated checks catch accessibility issues and visual regressions. I still review every change, including the screenshots that will become the new baseline.',
+        'If the same assumption shapes both the code and its tests, they can agree and still be wrong. I derive test cases independently from the requirements and use mutation testing to challenge the assertions. With eorules, I can also make architectural constraints executable.',
+        'Before sharing context, I check for sensitive data and proprietary code. Before merging, I verify proposed dependencies and APIs and review security checks.',
+        'A team can accumulate cognitive debt even when its technical debt appears under control. When mentoring junior developers, I encourage them to predict what the code will do, challenge the explanation and debug it themselves. The goal is to leave the next person able to reason about the system.',
+      ],
+      convictions: [
+        'Code ownership cannot be delegated to AI.',
+        'Never ship code you cannot explain.',
+        'The faster we generate code, the more rigorously we must challenge it.',
+      ],
+    },
     description:
       'Decide what to delegate to AI and how to review, test and take responsibility for generated code.',
     icon: 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5zM19 2v5m-2.5-2.5h5',
-    start: ['manifesto/#09-ownership'],
+    start: [
+      'articles/ai-is-eating-software-who-will-be-responsible-for-the-code/',
+      'manifesto/#09-ownership',
+      'open-source/eorules/',
+    ],
   },
   leadership: {
     description:

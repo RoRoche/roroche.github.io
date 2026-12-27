@@ -203,6 +203,7 @@ const studyPaths = [
 const accessibilityPaths = [
   '/topics/',
   '/topics/automation/',
+  '/topics/ai/',
   '/topics/developer-experience/',
   '/topics/architecture/',
   '/topics/oop/',
