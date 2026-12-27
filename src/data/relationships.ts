@@ -28,10 +28,22 @@ export const overrides: Record<string, Editorial> = {
     ],
   },
   [work.hex]: { include: ['elegant-objects', 'architecture', 'oop'] },
-  [work.rules]: { include: ['elegant-objects', 'architecture', 'oop'] },
+  [work.rules]: {
+    include: [
+      'elegant-objects',
+      'architecture',
+      'oop',
+      'open-source',
+      'developer-experience',
+    ],
+  },
   [work.config]: { include: ['oop', 'elegant-objects'] },
-  [work.matchers]: { include: ['testing', 'elegant-objects'] },
-  [work.diagram]: { include: ['architecture', 'automation'] },
+  [work.matchers]: {
+    include: ['testing', 'elegant-objects', 'developer-experience'],
+  },
+  [work.diagram]: {
+    include: ['architecture', 'automation', 'developer-experience'],
+  },
   'case-studies/ci-cd-for-python-data-products/': {
     include: [
       'automation',
@@ -39,6 +51,7 @@ export const overrides: Record<string, Editorial> = {
       'quality',
       'testing',
       'craftsmanship',
+      'developer-experience',
     ],
   },
   'case-studies/java-releases-with-rultor/': { include: ['automation'] },

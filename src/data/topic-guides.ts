@@ -346,12 +346,53 @@ export const guides: Record<Topic, Guide> = {
     ],
   },
   'developer-experience': {
+    related: ['automation', 'craftsmanship', 'leadership', 'testing'],
+    perspective: {
+      headline: 'Small frictions become expensive at scale.',
+      paragraphs: [
+        'Two minutes lost ten times a day across a team of ten developers add up to more than three hours every day. Which two minutes would your team like to get back?',
+        'I start with a new teammate’s first build. Where did the onboarding guide go out of date? Who knows the missing command? Later, I look for slow builds and tests, silent CI pipelines, awkward APIs and the same comment turning up in every code review.',
+        'My approach has five steps. Observe where people get stuck. Understand why it keeps happening. Improve one thing. Measure the effect with the people who use it. Share what worked so others can try it.',
+        'In my Java projects, kstreamsmatchers makes assertions easier to read. The class-diagram-maven-plugin generates diagrams from the code. With eorules, I can turn a recurring architecture review comment into an executable rule.',
+        'When I worked with five data engineers, we shortened unit test runs. Faster feedback matters, but I also want to know whether a developer can understand a failure and act on it without asking for help.',
+        'I track build duration, CI feedback time and the time it takes a newcomer to get a first successful build and make a first contribution. I ask developers about satisfaction and cognitive load. What did they have to keep in their heads just to get a change through?',
+        'Some difficulties are essential to understanding a problem. Others simply waste our time. Learning to distinguish them is part of engineering.',
+      ],
+      convictions: [
+        'Developer experience is an engineering responsibility.',
+        'Small improvements compound over time.',
+        'Developers should help shape the tools and processes they use.',
+      ],
+      references: [
+        {
+          title: 'Accelerate',
+          authors: 'Nicole Forsgren, Jez Humble & Gene Kim',
+          url: 'https://itrevolution.com/product/accelerate/',
+        },
+        {
+          title: 'Team Topologies',
+          authors: 'Matthew Skelton & Manuel Pais',
+          url: 'https://teamtopologies.com/',
+        },
+        {
+          title: 'The Pragmatic Programmer',
+          authors: 'Andrew Hunt & David Thomas',
+          url: 'https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/',
+        },
+        {
+          title: 'Culture Code',
+          authors: 'OCTO Technology',
+          url: 'https://publication.octo.com/fr/telechargement-livre-blanc-culture-code',
+        },
+      ],
+    },
     description:
       'Find friction in everyday engineering work, from slow builds to confusing error messages.',
     icon: 'M3 4h18v16H3zM7 9l3 3-3 3M13 15h4',
     start: [
       'manifesto/#11-developer-experience',
       'talks/#remove-friction-not-developers',
+      'case-studies/ci-cd-for-python-data-products/',
     ],
   },
   ai: {

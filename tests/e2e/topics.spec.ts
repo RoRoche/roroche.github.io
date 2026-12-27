@@ -32,6 +32,9 @@ test('the topic directory and all resource lists work without JavaScript', async
     const links = await page
       .locator('.topic-group a')
       .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')));
+    if (url === root + 'open-source/') {
+      expect(links).toContain(base + '/open-source/eorules/');
+    }
     expect(links.length).toBe(total);
     expect(new Set(links).size).toBe(total);
     const picks = await page
@@ -45,6 +48,12 @@ test('the topic directory and all resource lists work without JavaScript', async
     if (url === root + 'automation/') {
       expect(related).toEqual(
         ['quality', 'testing', 'mutation-testing', 'developer-experience'].map(
+          (id) => root + id + '/',
+        ),
+      );
+    } else if (url === root + 'developer-experience/') {
+      expect(related).toEqual(
+        ['automation', 'craftsmanship', 'leadership', 'testing'].map(
           (id) => root + id + '/',
         ),
       );
@@ -89,6 +98,7 @@ for (const [topic, headline] of [
   ['oop', 'Object-oriented programming begins with responsibility.'],
   ['quality', 'Sustainable speed comes from quality.'],
   ['automation', 'Automation is an engineering responsibility.'],
+  ['developer-experience', 'Small frictions become expensive at scale.'],
   [
     'mutation-testing',
     'Code coverage tells you what you executed. Mutation testing tells you what you verified.',
@@ -118,6 +128,32 @@ for (const [topic, headline] of [
         for (const name of ['eoconfig', 'eorules', 'kstreamsmatchers']) {
           await expect(
             page.locator('.topic-group a[href$="/open-source/' + name + '/"]'),
+          ).toHaveCount(1);
+        }
+      }
+      if (topic === 'developer-experience') {
+        await expect(section.locator('.topic-references a')).toHaveText([
+          'Accelerate ↗',
+          'Team Topologies ↗',
+          'The Pragmatic Programmer ↗',
+          'Culture Code ↗',
+        ]);
+        for (const name of [
+          'kstreamsmatchers',
+          'class-diagram-maven-plugin',
+          'eorules',
+        ]) {
+          await expect(
+            page.locator('.topic-group a[href$="/open-source/' + name + '/"]'),
+          ).toHaveCount(1);
+        }
+        for (const path of [
+          'manifesto/#11-developer-experience',
+          'talks/#remove-friction-not-developers',
+          'case-studies/ci-cd-for-python-data-products/',
+        ]) {
+          await expect(
+            page.locator('.topic-start a[href$="/' + path + '"]'),
           ).toHaveCount(1);
         }
       }
