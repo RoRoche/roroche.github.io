@@ -8,6 +8,7 @@ export const pillars = {
 } satisfies Record<string, Topic[]>;
 
 interface Guide {
+  seo: { description: string; definition: string };
   perspective?: {
     headline: string;
     paragraphs: string[];
@@ -22,6 +23,12 @@ interface Guide {
 }
 export const guides: Record<Topic, Guide> = {
   architecture: {
+    seo: {
+      description:
+        'Explore my approach to software architecture through hexagonal architecture, executable design rules and continuous architecture review.',
+      definition:
+        'Software architecture defines the boundaries, relationships and decisions that shape how a system evolves.',
+    },
     perspective: {
       headline: 'Architecture is a continuous engineering activity.',
       paragraphs: [
@@ -45,6 +52,12 @@ export const guides: Record<Topic, Guide> = {
     ],
   },
   oop: {
+    seo: {
+      description:
+        'See how I assign responsibilities to Java objects, model business rules and use composition to keep changes local.',
+      definition:
+        'Object-oriented programming models a system as collaborating objects that own state and behavior.',
+    },
     perspective: {
       headline: 'Object-oriented programming begins with responsibility.',
       paragraphs: [
@@ -66,6 +79,12 @@ export const guides: Record<Topic, Guide> = {
     start: ['open-source/eoconfig/'],
   },
   'elegant-objects': {
+    seo: {
+      description:
+        'Follow my experiments with Elegant Objects in Java, from refactoring procedural code to checking design conventions with ArchUnit.',
+      definition:
+        'Elegant Objects is a design approach centered on small, immutable objects that encapsulate behavior.',
+    },
     perspective: {
       headline: 'What if our object-oriented certainties were merely habits?',
       paragraphs: [
@@ -105,6 +124,12 @@ export const guides: Record<Topic, Guide> = {
     ],
   },
   quality: {
+    seo: {
+      description:
+        'Explore how I build software quality into delivery through peer review, automated checks and feedback from engineering teams.',
+      definition:
+        'Software quality describes how well software meets user needs and can be maintained as those needs change.',
+    },
     perspective: {
       headline: 'Sustainable speed comes from quality.',
       paragraphs: [
@@ -147,6 +172,12 @@ export const guides: Record<Topic, Guide> = {
     ],
   },
   testing: {
+    seo: {
+      description:
+        'Discover how I design tests around observable behavior, choose useful assertions and use test failures to guide software design.',
+      definition:
+        'Software testing evaluates a system’s behavior against expectations to reveal defects and inform decisions.',
+    },
     perspective: {
       headline:
         'The quality of your tests determines the confidence you deserve.',
@@ -190,6 +221,12 @@ export const guides: Record<Topic, Guide> = {
     start: ['manifesto/#05-testing', 'talks/#beyond-assert-equals'],
   },
   'mutation-testing': {
+    seo: {
+      description:
+        'Discover how I use PIT and Stryker to challenge test effectiveness, investigate surviving mutants and improve software quality.',
+      definition:
+        'Mutation testing introduces small changes into production code to check whether the test suite detects them.',
+    },
     perspective: {
       headline:
         'Code coverage tells you what you executed. Mutation testing tells you what you verified.',
@@ -229,6 +266,12 @@ export const guides: Record<Topic, Guide> = {
     related: ['testing', 'quality', 'automation'],
   },
   craftsmanship: {
+    seo: {
+      description:
+        'See how I use code reviews, pairing, incremental refactoring and mentoring to make software easier for the next developer to change.',
+      definition:
+        'Software craftsmanship is the practice of improving software and engineering skills through deliberate practice and shared learning.',
+    },
     perspective: {
       headline:
         'Writing software is a craft. Mastering it is a lifelong commitment.',
@@ -286,6 +329,12 @@ export const guides: Record<Topic, Guide> = {
     ],
   },
   automation: {
+    seo: {
+      description:
+        'Explore how I automate Java releases with Rultor and help data engineers build repeatable delivery pipelines with GitLab CI.',
+      definition:
+        'Continuous integration and continuous delivery automate the work of integrating, verifying and preparing software changes for release.',
+    },
     related: ['quality', 'testing', 'mutation-testing', 'developer-experience'],
     perspective: {
       headline: 'Automation is an engineering responsibility.',
@@ -346,6 +395,12 @@ export const guides: Record<Topic, Guide> = {
     ],
   },
   'developer-experience': {
+    seo: {
+      description:
+        'Learn how I find and reduce friction in everyday engineering work, from the first local build to feedback on a pull request.',
+      definition:
+        'Developer experience describes how tools, processes and working conditions affect the people who build software.',
+    },
     related: ['automation', 'craftsmanship', 'leadership', 'testing'],
     perspective: {
       headline: 'Small frictions become expensive at scale.',
@@ -396,6 +451,12 @@ export const guides: Record<Topic, Guide> = {
     ],
   },
   ai: {
+    seo: {
+      description:
+        'Explore how I review AI-generated code, test assumptions independently and help engineers retain ownership of the software they deliver.',
+      definition:
+        'Artificial intelligence in software engineering uses models to assist with tasks such as design, code generation, testing and review.',
+    },
     related: ['quality', 'testing', 'automation', 'leadership'],
     perspective: {
       headline:
@@ -424,6 +485,12 @@ export const guides: Record<Topic, Guide> = {
     ],
   },
   leadership: {
+    seo: {
+      description:
+        'Explore my approach to technical leadership, mentoring, engineering autonomy and developing the next generation of technical leaders.',
+      definition:
+        'Technical leadership helps engineers make sound technical decisions and develop the skills to take ownership of their work.',
+    },
     related: ['architecture', 'craftsmanship', 'developer-experience', 'ai'],
     perspective: {
       headline:
@@ -462,6 +529,12 @@ export const guides: Record<Topic, Guide> = {
     start: ['manifesto/#10-leadership', 'talks/#code-less-lead-more', 'book/'],
   },
   'open-source': {
+    seo: {
+      description:
+        'Explore the problems behind my four open source Java libraries and how I test, document and release them for other developers.',
+      definition:
+        'Open source software is distributed under licenses that allow people to use, study, modify and share the source code.',
+    },
     related: [
       'elegant-objects',
       'craftsmanship',

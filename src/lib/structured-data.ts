@@ -1,4 +1,5 @@
 import type { Graph, Thing } from 'schema-dts';
+import { topics } from '../data/topics';
 import { site } from '../data/site';
 import { href } from './content';
 import portrait from '../assets/romain-rochegude.jpg';
@@ -36,22 +37,19 @@ export function structuredData(
           site.sessionize,
         ],
         knowsAbout: [
-          'Software Architecture',
-          'Domain-Driven Design',
-          'Hexagonal Architecture',
-          'Java',
-          'Test-Driven Development',
-          'Mutation Testing',
-          'Architecture Testing',
-          'Software Quality',
-          'CI/CD',
-          'DevSecOps',
-          'Developer Experience',
-          'Generative AI',
-          'Technical Leadership',
-          'Engineering Management',
-          'Mentoring',
-          'Teaching',
+          ...new Set([
+            ...Object.values(topics).map(([name]) => name),
+            'Domain-Driven Design',
+            'Hexagonal Architecture',
+            'Java',
+            'Test-Driven Development',
+            'Architecture Testing',
+            'DevSecOps',
+            'Generative AI',
+            'Engineering Management',
+            'Mentoring',
+            'Teaching',
+          ]),
         ],
       },
       ...pageData({

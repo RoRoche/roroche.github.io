@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { topics } from '../../src/data/topics';
+
 const base = (process.env.BASE_PATH ?? '/').replace(/\/+$/, '');
 const selector = 'head script[type="application/ld+json"]';
 
@@ -17,7 +19,15 @@ async function readGraph(page: Page) {
     affiliation: { name: 'ISIMA' },
   });
   expect(person.sameAs).toHaveLength(5);
-  expect(person.knowsAbout).toHaveLength(16);
+  expect(person.knowsAbout).toEqual(
+    expect.arrayContaining([
+      ...Object.values(topics).map(([name]) => name),
+      'Java',
+      'Generative AI',
+      'Mentoring',
+    ]),
+  );
+  expect(new Set(person.knowsAbout).size).toBe(person.knowsAbout.length);
   expect(entities.length).toBeGreaterThan(0);
   for (const entity of entities) {
     expect(entity.author ?? entity.performer ?? entity.mainEntity).toEqual({
@@ -148,4 +158,95 @@ test('only categories with published articles are indexable', async ({
       await expect(page.locator(selector)).toHaveCount(0);
     }
   }
+});
+
+test('topic metadata matches the directory and every published resource', async ({
+  page,
+}) => {
+  const directory = base + '/topics/';
+  const descriptions = new Set<string>();
+  const titles = new Set<string>();
+  const kinds: Record<string, string> = {
+    articles: 'BlogPosting',
+    projects: 'SoftwareSourceCode',
+    talks: 'CreativeWork',
+    'case-studies': 'Article',
+    principles: 'CreativeWork',
+    book: 'Book',
+  };
+  for (const id of ['', ...Object.keys(topics)]) {
+    const path = id ? directory + id + '/' : directory;
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    const [collection] = await readGraph(page);
+    const canonical = (await page
+      .locator('link[rel=canonical]')
+      .getAttribute('href'))!;
+    expect(new URL(canonical).pathname).toBe(path);
+    const description = (await page
+      .locator('meta[name=description]')
+      .getAttribute('content'))!;
+    expect(description.trim()).not.toBe('');
+    const name = id
+      ? (await page.locator('h1').innerText()).trim().replace(/\.$/, '')
+      : 'Software Engineering Topics';
+    const title = name + ' — Romain Rochegude';
+    await expect(page).toHaveTitle(title);
+    await expect(
+      page.locator('meta[property="og:description"]'),
+    ).toHaveAttribute('content', description);
+    titles.add(title);
+    descriptions.add(description);
+    expect(collection).toMatchObject({
+      '@type': 'CollectionPage',
+      name,
+      url: canonical,
+      description,
+      inLanguage: 'en',
+    });
+    if (id)
+      expect(collection.about).toMatchObject({
+        '@type': 'DefinedTerm',
+        name,
+        description: expect.stringMatching(/\S/),
+      });
+    const trail = [base + '/', directory, ...(id ? [path] : [])];
+    expect(collection.breadcrumb).toEqual({
+      '@type': 'BreadcrumbList',
+      itemListElement: trail.map((link, index) => ({
+        '@type': 'ListItem',
+        name: ['Home', 'Engineering Topics', name][index],
+        position: index + 1,
+        item: new URL(link, canonical).href,
+      })),
+    });
+    const visible = await page
+      .locator(id ? '.topic-group a' : '.topic-pillar .topic-card')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => ({
+          path: node.getAttribute('href')!,
+          name: (node.querySelector('h3') ?? node)
+            .textContent!.trim()
+            .replace(/→$/, '')
+            .trim(),
+          kind: node.closest('.topic-group')?.id,
+        })),
+      );
+    if (!id) expect(visible).toHaveLength(12);
+    expect(new Set(visible.map((item) => item.path)).size).toBe(visible.length);
+    expect(collection.mainEntity).toMatchObject({
+      '@type': 'ItemList',
+      numberOfItems: visible.length,
+      itemListElement: visible.map(({ path, name, kind }, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': kind ? kinds[kind] : 'CollectionPage',
+          name,
+          url: new URL(path, canonical).href,
+        },
+      })),
+    });
+  }
+  expect(titles.size).toBe(13);
+  expect(descriptions.size).toBe(13);
 });

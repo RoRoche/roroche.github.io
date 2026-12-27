@@ -1,4 +1,6 @@
 ---
+import { site } from '../../data/site';
+import { topicMetadata } from '../../lib/topic-metadata';
 import Layout from '../../layouts/Layout.astro';
 import TopicBadges from '../../components/TopicBadges.astro';
 import { catalog } from '../../lib/content-catalog';
@@ -16,8 +18,7 @@ export async function getStaticPaths() {
     }));
 }
 const { guide } = Astro.props;
-const { title, description, total, groups, start, related, perspective } =
-  guide;
+const { title, total, groups, start, related, perspective } = guide;
 const contact =
   guide.id === 'open-source'
     ? 'Discuss an open source project'
@@ -25,8 +26,9 @@ const contact =
 ---
 
 <Layout
-  title={title + ' — Engineering Topics — Romain Rochegude'}
-  {description}
+  title={title + ' — ' + site.name}
+  description={guide.seo.description}
+  pageData={topicMetadata(guide)}
   contact={{ label: contact, topic: 'collaboration' }}
 >
   <div class="container topics">
@@ -39,7 +41,7 @@ const contact =
         {title}
         <span class="accent">.</span>
       </h1>
-      <p class="topics-lead">{perspective?.headline ?? description}</p>
+      <p class="topics-lead">{perspective?.headline ?? guide.description}</p>
       <div class="topic-meta">
         <span>
           {total} {total === 1 ? 'resource' : 'resources'} · {groups.length}{' '}

@@ -1,4 +1,10 @@
 ---
+import { site } from '../../data/site';
+import {
+  directoryDescription,
+  directoryName,
+  topicMetadata,
+} from '../../lib/topic-metadata';
 import Layout from '../../layouts/Layout.astro';
 import { catalog } from '../../lib/content-catalog';
 import { href } from '../../lib/content';
@@ -10,7 +16,11 @@ const description =
   'Browse articles, projects, talks and case studies across software architecture, quality, automation and technical leadership.';
 ---
 
-<Layout title="Engineering Topics — Romain Rochegude" {description}>
+<Layout
+  title={directoryName + ' — ' + site.name}
+  description={directoryDescription}
+  pageData={topicMetadata()}
+>
   <div class="container topics">
     <header class="topics-intro">
       <p class="eyebrow">Explore by subject</p>
