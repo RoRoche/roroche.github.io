@@ -11,10 +11,19 @@ export const browserFiles = [
 
 export const testPlans = [
   [
+    'scripts/lighthouse-all.mjs',
+    { browser: false, unitTests: ['scripts/lighthouse.test.mjs'] },
+  ],
+  [
+    'scripts/run-lighthouse.mjs',
+    { browser: false, unitTests: ['scripts/lighthouse.test.mjs'] },
+  ],
+  [
     'lighthouserc.cjs',
     {
       browser: true,
       unitTests: [
+        'scripts/lighthouse.test.mjs',
         'scripts/quality-gates.test.mjs',
         'scripts/quality-report.test.mjs',
       ],

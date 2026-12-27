@@ -17,7 +17,17 @@ module.exports = {
       chromePath: process.env.CHROME_PATH,
       startServerCommand: 'npm run preview -- --host 127.0.0.1 --port 4321',
       startServerReadyPattern: 'Local',
-      url: [page('/'), page('/articles/'), page('/about/')],
+      url: [
+        '/',
+        '/articles/',
+        '/about/',
+        '/articles/why-quality-makes-you-faster/',
+        '/open-source/',
+        '/talks/',
+        '/manifesto/',
+        '/case-studies/ci-cd-for-python-data-products/',
+        '/about-this-website/',
+      ].map(page),
       numberOfRuns: 3,
       settings: {
         chromeFlags: '--no-sandbox --disable-dev-shm-usage',

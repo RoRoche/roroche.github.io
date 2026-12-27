@@ -1815,21 +1815,30 @@ const { find } = await catalog();
     justify-self: end;
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
   .event-gallery-dot {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .event-gallery-dot::before {
+    content: '';
     width: 0.45rem;
     height: 0.45rem;
-    border: 0;
     border-radius: 999px;
     background: color-mix(in srgb, var(--line) 75%, transparent);
-    padding: 0;
-    cursor: pointer;
     transition:
       background-color 200ms ease,
       transform 200ms ease;
   }
-  .event-gallery-dot[aria-current='true'] {
+  .event-gallery-dot[aria-current='true']::before {
     background: var(--accent);
     transform: scale(1.2);
   }

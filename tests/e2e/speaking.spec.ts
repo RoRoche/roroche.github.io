@@ -112,3 +112,22 @@ for (const width of [390, 1280]) {
     );
   });
 }
+
+test('mobile event gallery dots have usable targets beyond the visible markers', async ({
+  page,
+}) => {
+  await isolateTalkEmbeds(page);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(path);
+  const dots = page.locator('[data-event-gallery-dot]');
+  await expect(dots.first()).toBeVisible();
+  for (const dot of await dots.all()) {
+    const box = await dot.boundingBox();
+    expect(box!.width).toBeGreaterThanOrEqual(24);
+    expect(box!.height).toBeGreaterThanOrEqual(24);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+  }
+  await dots.nth(1).click({ position: { x: 3, y: 3 } });
+  await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('[data-event-gallery-current]')).toHaveText('2');
+});

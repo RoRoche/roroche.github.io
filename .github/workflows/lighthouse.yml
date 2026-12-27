@@ -1,0 +1,45 @@
+name: Full Lighthouse audit
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: lighthouse-full-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+    env:
+      HUSKY: 0
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+      - run: npm ci
+      - name: Retrieve published articles
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: RoRoche/articles
+          ref: main
+          path: .external/articles
+          persist-credentials: false
+      - run: npm run sync:articles -- .external/articles
+      - run: npm run build
+      - run: npm run audit:seo
+      - run: npm run audit:lighthouse -- --all
+      - name: Save Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: lighthouse-full
+          path: |
+            .lighthouseci/*.report.html
+            .lighthouseci/manifest.json
+            .lighthouseci/assertion-results.json
+          include-hidden-files: true
+          retention-days: 14

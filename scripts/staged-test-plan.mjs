@@ -16,6 +16,14 @@ export function stagedTestPlan(files) {
   const unitTests = new Set();
   for (const file of files) {
     if (/^scripts\/.*\.test\.mjs$/.test(file)) unitTests.add(file);
+    if (
+      [
+        'scripts/lighthouse-all.mjs',
+        'scripts/run-lighthouse.mjs',
+        'lighthouserc.cjs',
+      ].includes(file)
+    )
+      unitTests.add('scripts/lighthouse.test.mjs');
     if (file === 'lighthouserc.cjs') {
       unitTests.add('scripts/quality-gates.test.mjs');
       unitTests.add('scripts/quality-report.test.mjs');
