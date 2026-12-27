@@ -30,6 +30,10 @@ export function stagedTestPlan(files) {
     }
     if (['scripts/audit-links.mjs', 'link-check-allowlist.json'].includes(file))
       unitTests.add('scripts/audit-links.test.mjs');
+    if (
+      ['scripts/link-issue.mjs', '.github/workflows/links.yml'].includes(file)
+    )
+      unitTests.add('scripts/link-issue.test.mjs');
     if (seo.includes(file)) unitTests.add('scripts/seo.test.mjs');
     const fixture =
       /^scripts\/fixtures\/(analytics|check-staged|staged-test-plan|sync-articles)\.mjs$/.exec(

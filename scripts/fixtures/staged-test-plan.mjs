@@ -11,6 +11,14 @@ export const browserFiles = [
 
 export const testPlans = [
   [
+    'scripts/link-issue.mjs',
+    { browser: false, unitTests: ['scripts/link-issue.test.mjs'] },
+  ],
+  [
+    '.github/workflows/links.yml',
+    { browser: false, unitTests: ['scripts/link-issue.test.mjs'] },
+  ],
+  [
     'link-check-allowlist.json',
     { browser: false, unitTests: ['scripts/audit-links.test.mjs'] },
   ],

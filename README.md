@@ -60,7 +60,7 @@ The hook also runs relevant unit tests for staged scripts, and builds and runs t
 5. **Dependency security**: CI runs `npm audit` and blocks high/critical advisories. OSV-Scanner checks new vulnerabilities on pull requests and performs a scheduled full scan; CodeQL analyzes JavaScript/TypeScript; Gitleaks scans repository history for secrets.
 6. **Build and generated HTML**: generates the static site, then `html-validate` checks the HTML Astro actually emits.
 7. **Browser, SEO and performance**: Playwright tests UI, internal links, canonical/Open Graph metadata and the sitemap; axe checks WCAG A/AA; screenshot baselines catch visual regressions; Lighthouse CI checks the median of three runs per page. Minimum scores are 95 for performance and best practices, and 100 for accessibility and SEO. During calibration, medians above 1.8 s for FCP, 2.5 s for LCP, 200 ms for TBT or 0.1 for CLS trigger warnings. Review CI variability before making these four limits blocking.
-8. **External links**: the Validate workflow checks new destinations on pull requests and pushes to main. Only new HTTP 404 and 410 responses without a valid exception block validation. The separate scheduled Lychee check remains advisory.
+8. **External links**: the Validate workflow checks new destinations on pull requests and pushes to main. Only new HTTP 404 and 410 responses without a valid exception block validation. The separate weekly audit tracks outstanding broken links in a single GitHub issue.
 
 ### Lighthouse coverage
 
@@ -75,6 +75,12 @@ Run `npm run audit:links` after building the site with Docker running. This manu
 Open `reports/links/audit.md` for findings or `reports/links/audit.json` for all destinations and their sources. The directory also contains the input inventory and detailed Lychee output. HTTP 404 and 410 are broken. Other unsuccessful responses and timeouts need verification. Successful chains containing a 301 or 308 are candidates for editorial updates. Findings in the full manual audit are advisory. A failed scan or an incomplete result fails the command. The pre-commit hook runs offline classification tests only for this check.
 
 Keep temporary exceptions in `link-check-allowlist.json`. Each entry needs an exact HTTP(S) `url` without a fragment, a nonempty `reason` and an `effectiveUntil` date in `YYYY-MM-DD` format. The date is inclusive in UTC. The audit still checks these URLs and lists unresolved exceptions separately. Invalid, duplicate or expired entries fail both the offline tests and the audit.
+
+#### Weekly monitoring
+
+The **External links** workflow builds the website with the current articles and checks every external destination on Mondays at 06:17 UTC or on manual dispatch. The run summary lists findings and the `external-links-full` artifact retains the full reports for 14 days.
+
+Only a successful full audit of the default branch can update **Repair broken external links**. The workflow manages the issue body and preserves discussion in comments. New 404 and 410 responses without exceptions open or reopen the same issue. A previously broken URL stays on the list if a temporary failure prevents verification. The issue closes when every tracked URL has recovered, disappeared or received a valid exception. Redirects and other temporary failures appear in the report without opening an issue. Failed audits leave the issue untouched. Local audits never write to GitHub.
 
 #### Checking a change
 
