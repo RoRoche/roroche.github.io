@@ -222,6 +222,7 @@ const accessibilityPaths = [
   '/talks/',
   '/book/',
   '/about/',
+  '/about-this-website/',
   '/contact/',
   '/manifesto/',
 ];

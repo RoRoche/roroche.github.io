@@ -1,0 +1,195 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../data/site';
+import { href } from '../lib/content';
+
+const repository = site.github + '/roroche.github.io';
+const decisions = [
+  [
+    'Static pages with Astro',
+    'Most readers come here for an article, a talk or a library. Astro turns the content into HTML at build time. Readers get the page without waiting for a client application to start. Publishing a correction takes another build.',
+    'astro.config.mjs',
+  ],
+  [
+    'JavaScript where it helps',
+    'The topic directory and its links work without scripts. JavaScript adds conveniences such as saving a reading path on this device. That choice means a reader switching browsers starts with an empty history.',
+    'src/scripts/learning-progress.ts',
+  ],
+  [
+    'A separate home for articles',
+    'I can edit and review an article independently of the website. The publishing workflow fetches the latest articles and validates them with the site. Reproducing a release requires knowing which revision of each repository went into it.',
+    '.github/workflows/deploy.yml',
+  ],
+  [
+    'Markdown as the source',
+    'Plain text makes a change to a paragraph easy to review in Git. The importer also checks publication dates, slugs and assets. Those conventions are part of the writing workflow and a missing field can block publication.',
+    'scripts/sync-articles.mjs',
+  ],
+  [
+    'Metadata from the content',
+    'I reuse titles, descriptions and topics to describe pages to search engines. One edit can update several representations of an article. A mistake in the shared generator can also affect many pages at once.',
+    'src/lib/structured-data.ts',
+  ],
+  [
+    'Search without a server',
+    'Pagefind indexes the generated pages. A reader can search across topics without sending queries to a search service. The browser downloads parts of the index and new material becomes searchable after the next build.',
+    'src/scripts/search.ts',
+  ],
+  [
+    'Publishing with GitHub Pages',
+    'GitHub Actions validates the site before publishing the static files. I can maintain the deployment alongside the code. Features that need a server, such as comments, require a separate service.',
+    '.github/workflows/deploy.yml',
+  ],
+] as const;
+---
+
+<Layout
+  title={'Engineering This Website — ' + site.name}
+  description="How I build and publish this site with Astro, review AI-assisted changes and test the decisions behind each release."
+>
+  <article class="container engineering">
+    <header class="page-intro">
+      <p class="eyebrow">Behind the scenes</p>
+      <h1>
+        Engineering This Website<span class="accent">.</span>
+      </h1>
+      <p>
+        A personal website built with the same engineering principles I advocate
+        in production.
+      </p>
+      <nav aria-label="On this page">
+        <a href="#architecture">Architecture ↓</a>
+        <a href="#ai">AI and ownership ↓</a>
+        <a href="#privacy">Privacy ↓</a>
+        <a href="#next">What’s next ↓</a>
+      </nav>
+    </header>
+    <section id="architecture">
+      <p class="eyebrow">Architecture</p>
+      <h2>From a draft to a published page</h2>
+      <p>
+        I use this small project to challenge the practices I teach. Take a
+        single paragraph. How does it get from a Markdown file to a page you can
+        read, search and share? Each decision along the way comes with a cost.
+      </p>
+      <ol>
+        {decisions.map(([title, body, file]) => (
+          <li>
+            <div class="decision">
+              <h3>{title}</h3>
+              <div>
+                <p>{body}</p>
+                <a href={repository + '/blob/main/' + file}>{file} ↗</a>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+    <section id="ai">
+      <p class="eyebrow">Development workflow</p>
+      <h2>AI-assisted, human-owned</h2>
+      <p>
+        I use AI assistants to explore designs, write code and suggest tests. I
+        keep the working instructions in the repository so the same expectations
+        apply whichever tool I use.
+      </p>
+      <p>
+        For example, when a change touches navigation, the instructions call for
+        links that respect the site’s base path, visible keyboard focus and a
+        check with JavaScript disabled. For a visual change, they specify which
+        browser tests to run and how to review the reference images on macOS and
+        Linux.
+      </p>
+      <p>
+        The pre-commit hook tests a snapshot of the files staged for commit.
+        That catches a change that works on my machine only because an unstaged
+        file is present. I still have to decide whether the tests cover the
+        right behavior, inspect the diff and take responsibility for what ships.
+      </p>
+      <a href={repository + '/blob/main/scripts/test-staged.mjs'}>
+        Inspect the staged checks ↗
+      </a>
+    </section>
+    <section id="privacy">
+      <p class="eyebrow">Privacy</p>
+      <h2>What stays in your browser?</h2>
+      <p>
+        Your theme and learning progress stay in local storage. You can reset
+        your progress in the{' '}
+        <a href={href('topics/#learning-paths')}>learning paths</a>. The site
+        uses GoatCounter for traffic statistics in production. Embedded services
+        such as presentations can also receive requests from your browser.
+      </p>
+    </section>
+    <section id="next">
+      <p class="eyebrow">Continuous improvement</p>
+      <h2>What I still want to improve</h2>
+      <p>
+        I want to extend mutation testing to more of the logic behind this site,
+        audit more page types with Lighthouse and keep presentation materials
+        available when an external service is down. I also want to keep checking
+        the keyboard and screen reader experience beyond what automated tests
+        can detect.
+      </p>
+      <a href={repository}>Explore the source on GitHub ↗</a>
+    </section>
+  </article>
+</Layout>
+<style>
+  .engineering {
+    overflow-wrap: anywhere;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 1.6rem;
+  }
+  .engineering a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  nav a {
+    font-size: 0.92rem;
+  }
+  section {
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 1rem;
+  }
+  section > p:not(.eyebrow) {
+    max-width: 70ch;
+    margin-top: 1.4rem;
+  }
+  ol {
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: decimal-leading-zero;
+    padding-left: 2rem;
+  }
+  li {
+    padding-block: 1.65rem;
+    border-top: 1px solid var(--line);
+  }
+  li::marker {
+    color: var(--accent);
+    font: 0.85rem monospace;
+  }
+  h3 {
+    margin-bottom: 1rem;
+  }
+  li p {
+    max-width: 68ch;
+  }
+  li a {
+    font: 0.85rem monospace;
+  }
+  @media (min-width: 900px) {
+    .decision {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: 2rem;
+    }
+  }
+</style>
