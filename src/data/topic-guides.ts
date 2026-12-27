@@ -147,6 +147,43 @@ export const guides: Record<Topic, Guide> = {
     ],
   },
   testing: {
+    perspective: {
+      headline:
+        'The quality of your tests determines the confidence you deserve.',
+      paragraphs: [
+        'Shipping is free from €50. A test passes for a €60 order. Would it catch a change from “at least €50” to “more than €50”?',
+        'I use behavior-driven development to agree on examples with the team. I favor test-driven development when it helps me shape a design. With legacy code, I often start with characterization tests to capture existing behavior.',
+        'I review tests as carefully as production code. Expressive assertions and custom matchers should explain failures. I investigate flaky tests and question designs that need a mock for every interaction. Integration and contract tests check how components work together.',
+        'When AI generates both code and tests, the same mistaken assumption can survive in both. Property-based testing can uncover overlooked inputs. Mutation testing tells me whether the suite notices when I change that €50 boundary.',
+      ],
+      convictions: [
+        'Test code deserves the same engineering discipline as production code.',
+        'Tests should describe behavior and communicate intent.',
+        'The effectiveness of a test suite must itself be tested.',
+      ],
+      references: [
+        {
+          title: 'Angry Tests, Volumes 1 & 2',
+          authors: 'Yegor Bugayenko',
+          url: 'https://www.yegor256.com/angry-tests.html',
+        },
+        {
+          title: 'Test Driven Development: By Example',
+          authors: 'Kent Beck',
+          url: 'https://www.informit.com/store/test-driven-development-by-example-9780321146533',
+        },
+        {
+          title: 'Growing Object-Oriented Software, Guided by Tests',
+          authors: 'Steve Freeman & Nat Pryce',
+          url: 'https://www.informit.com/store/growing-object-oriented-software-guided-by-tests-9780321503626',
+        },
+        {
+          title: 'Working Effectively with Legacy Code',
+          authors: 'Michael Feathers',
+          url: 'https://www.informit.com/store/working-effectively-with-legacy-code-9780132931779',
+        },
+      ],
+    },
     description:
       'Design tests that explain behavior, cover edge cases and make failures easier to diagnose.',
     icon: 'M9 3h6M10 3v7L4 20q0 1 1 1h14q1 0 1-1L14 10V3M8 14h8',

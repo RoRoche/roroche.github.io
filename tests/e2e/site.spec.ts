@@ -207,6 +207,7 @@ const accessibilityPaths = [
   '/topics/oop/',
   '/topics/elegant-objects/',
   '/topics/quality/',
+  '/topics/testing/',
   ...studyPaths,
   ...projects.map(({ name }) => '/open-source/' + name + '/'),
   '/',

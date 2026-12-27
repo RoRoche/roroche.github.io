@@ -75,6 +75,10 @@ for (const [topic, headline] of [
   ['oop', 'Object-oriented programming begins with responsibility.'],
   ['quality', 'Sustainable speed comes from quality.'],
   [
+    'testing',
+    'The quality of your tests determines the confidence you deserve.',
+  ],
+  [
     'elegant-objects',
     'What if our object-oriented certainties were merely habits?',
   ],
@@ -97,6 +101,15 @@ for (const [topic, headline] of [
             page.locator('.topic-group a[href$="/open-source/' + name + '/"]'),
           ).toHaveCount(1);
         }
+      }
+      if (topic === 'testing') {
+        await expect(section.locator('.topic-references a')).toHaveText([
+          'Angry Tests, Volumes 1 & 2 ↗',
+          'Test Driven Development: By Example ↗',
+          'Growing Object-Oriented Software, Guided by Tests ↗',
+          'Working Effectively with Legacy Code ↗',
+        ]);
+        await expect(section.locator('.topic-references small')).toHaveCount(4);
       }
       if (topic === 'quality') {
         await expect(section.locator('.topic-references a')).toHaveText([
