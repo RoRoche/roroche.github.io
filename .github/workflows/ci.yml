@@ -9,6 +9,63 @@ env:
   HUSKY: 0
   ASTRO_TELEMETRY_DISABLED: 1
 jobs:
+  external-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Compare repository changes without fluctuations in live GitHub and Maven data.
+      PROJECTS_OFFLINE: 'true'
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check out the previous site
+        if: env.BASE_SHA != '0000000000000000000000000000000000000000'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ env.BASE_SHA }}
+          path: .external/base
+          persist-credentials: false
+      - uses: jdx/mise-action@5228313ee0372e111a38da051671ca30fc5a96db # v3
+      - name: Use the same article revision for both builds
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: RoRoche/articles
+          ref: main
+          path: .external/articles
+          persist-credentials: false
+      - name: Build candidate and baseline
+        run: |
+          build_site() {
+            npm ci
+            npx playwright install --only-shell chromium
+            npm run sync:articles -- "$GITHUB_WORKSPACE/.external/articles"
+            npm run build
+          }
+          build_site
+          if [ "$BASE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            cd .external/base
+            build_site
+          fi
+      - name: Check new external destinations
+        run: |
+          if [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            npm run audit:links -- --initial
+          else
+            npm run audit:links -- --base .external/base
+          fi
+      - name: Summarize external links
+        if: always() && hashFiles('reports/links/new/audit.md') != ''
+        run: cat reports/links/new/audit.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Save link reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: external-links
+          path: reports/links/new/
+          retention-days: 14
+
   check:
     outputs:
       measurements: ${{ steps.measure.outputs.measurements }}

@@ -60,7 +60,7 @@ The hook also runs relevant unit tests for staged scripts, and builds and runs t
 5. **Dependency security**: CI runs `npm audit` and blocks high/critical advisories. OSV-Scanner checks new vulnerabilities on pull requests and performs a scheduled full scan; CodeQL analyzes JavaScript/TypeScript; Gitleaks scans repository history for secrets.
 6. **Build and generated HTML**: generates the static site, then `html-validate` checks the HTML Astro actually emits.
 7. **Browser, SEO and performance**: Playwright tests UI, internal links, canonical/Open Graph metadata and the sitemap; axe checks WCAG A/AA; screenshot baselines catch visual regressions; Lighthouse CI checks the median of three runs per page. Minimum scores are 95 for performance and best practices, and 100 for accessibility and SEO. During calibration, medians above 1.8 s for FCP, 2.5 s for LCP, 200 ms for TBT or 0.1 for CLS trigger warnings. Review CI variability before making these four limits blocking.
-8. **External links**: Lychee runs in warn-only mode on pull requests, pushes to `main`, and weekly schedule. It checks README, published-article links, and the Talks source page (`src/pages/talks.astro`) to catch embedded talk-link outages (for example Notist), while excluding noisy LinkedIn share redirects.
+8. **External links**: the Validate workflow checks new destinations on pull requests and pushes to main. Only new HTTP 404 and 410 responses without a valid exception block validation. The separate scheduled Lychee check remains advisory.
 
 ### Lighthouse coverage
 
@@ -72,9 +72,15 @@ Run `npm run audit:lighthouse -- --all` for every indexable page in `dist`. The 
 
 Run `npm run audit:links` after building the site with Docker running. This manual audit uses a pinned Lychee image and sends public HTTP(S) URLs to their destinations. It checks generated HTML (including non-indexable pages), RSS and README links. It ignores email addresses, same-origin links and LinkedIn share actions. LinkedIn profile links remain in scope. Requests keep query strings and omit fragments.
 
-Open `reports/links/audit.md` for findings or `reports/links/audit.json` for all destinations and their sources. The directory also contains the input inventory and detailed Lychee output. HTTP 404 and 410 are broken. Other unsuccessful responses and timeouts need verification. Successful chains containing a 301 or 308 are candidates for editorial updates. Link findings are advisory. A failed scan or an incomplete result fails the command. The pre-commit hook runs offline classification tests only for this check.
+Open `reports/links/audit.md` for findings or `reports/links/audit.json` for all destinations and their sources. The directory also contains the input inventory and detailed Lychee output. HTTP 404 and 410 are broken. Other unsuccessful responses and timeouts need verification. Successful chains containing a 301 or 308 are candidates for editorial updates. Findings in the full manual audit are advisory. A failed scan or an incomplete result fails the command. The pre-commit hook runs offline classification tests only for this check.
 
 Keep temporary exceptions in `link-check-allowlist.json`. Each entry needs an exact HTTP(S) `url` without a fragment, a nonempty `reason` and an `effectiveUntil` date in `YYYY-MM-DD` format. The date is inclusive in UTC. The audit still checks these URLs and lists unresolved exceptions separately. Invalid, duplicate or expired entries fail both the offline tests and the audit.
+
+#### Checking a change
+
+Run `npm run audit:links -- --base /path/to/built-checkout` after building both revisions with the same articles and site settings. The command compares distinct URLs across the entire site, RSS and README. Moving an existing link to another page or changing its fragment adds no destination. Query strings remain significant. Only new URLs receive network requests. Use `--initial` only for the first push without a previous revision.
+
+The external-links job in Validate uses the PR target revision or the previous main tip. Both builds share one article checkout and use versioned project data (`PROJECTS_OFFLINE=true`). This isolates site changes from independent article publications and GitHub or Maven fluctuations. The published site still uses live project data. HTTP 403, 429, server errors, timeouts and redirects remain advisory. Invalid exceptions, missing builds and incomplete scans fail the job. See the job summary or download the external-links artifact within 14 days. Local differential reports are in `reports/links/new/`. This job runs separately from the pre-commit hook.
 
 ### SEO checks
 

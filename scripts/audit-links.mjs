@@ -1,3 +1,4 @@
+import { parseArgs } from 'node:util';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -8,10 +9,15 @@ import { readPages, siteRoot } from './seo.mjs';
 const image =
   'lycheeverse/lychee@sha256:eaff3e0a13603c9a701accfcc84f44158bb77bf36ecfa4622b626056c3463892';
 
-function lychee(args, input) {
+function lychee(args, input, directory = '.') {
   const offline = input === undefined;
   const mounts = offline
-    ? ['--network', 'none', '-v', resolve('README.md') + ':/input/README.md:ro']
+    ? [
+        '--network',
+        'none',
+        '-v',
+        resolve(directory, 'README.md') + ':/input/README.md:ro',
+      ]
     : [];
   const result = spawnSync(
     'docker',
@@ -177,9 +183,17 @@ export function reportFor(
   return { pages, excludedShares, counts, links: checked };
 }
 
+function newDestinations(current, baseline) {
+  const known = new Set(baseline.links.map((link) => link.url));
+  return {
+    ...current,
+    links: current.links.filter((link) => !known.has(link.url)),
+  };
+}
+
 export function markdown(report) {
   const lines = [
-    '# External link audit',
+    report.scope === 'new' ? '# New external links' : '# External link audit',
     '',
     `Scanned ${report.pages} HTML pages, README.md and rss.xml. Checked ${report.links.length} unique URLs. Excluded ${report.excludedShares} LinkedIn share actions.`,
     '',
@@ -213,47 +227,74 @@ export function markdown(report) {
   return lines.join('\n') + '\n';
 }
 
-if (import.meta.main) {
+export function auditLinks(
+  { base, initial = false } = {},
+  run = lychee,
+  directory = '.',
+) {
+  if (base !== undefined && (!base.trim() || initial))
+    throw new Error('Provide either a baseline directory or --initial');
+  const differential = initial || base !== undefined;
   const exceptions = validateAllowlist(
-    JSON.parse(readFileSync('link-check-allowlist.json', 'utf8')),
+    JSON.parse(
+      readFileSync(join(directory, 'link-check-allowlist.json'), 'utf8'),
+    ),
   );
   const root = siteRoot(
     process.env.SITE_URL || 'https://roroche.github.io',
     process.env.BASE_PATH || '/',
   );
-  const data = inventory('dist', root, lychee(['--dump', '/input/README.md']));
-  const out = 'reports/links';
+  const collect = (directory) =>
+    inventory(
+      join(directory, 'dist'),
+      root,
+      run(['--dump', '/input/README.md'], undefined, directory),
+    );
+  const current = collect(directory);
+  const data = base ? newDestinations(current, collect(base)) : current;
+  const out = join(directory, 'reports/links', differential ? 'new' : '');
   mkdirSync(out, { recursive: true });
   const save = (file, value) =>
     writeFileSync(join(out, file), JSON.stringify(value, null, 2) + '\n');
-  save('inventory.json', data);
+  save('inventory.json', current);
   console.log(
     `Checking ${data.links.length} unique external URLs from ${data.pages} HTML pages, README.md and rss.xml`,
   );
-  const raw = JSON.parse(
-    lychee(
-      [
-        '--format',
-        'json',
-        '--verbose',
-        '--no-progress',
-        '--exclude-all-private',
-        '--max-concurrency',
-        '4',
-        '--max-retries',
-        '2',
-        '--retry-wait-time',
-        '2',
-        '--timeout',
-        '15',
-        '-',
-      ],
-      data.links.map((link) => link.url).join('\n') + '\n',
-    ),
-  );
+  const raw = !data.links.length
+    ? {}
+    : JSON.parse(
+        run(
+          [
+            '--format',
+            'json',
+            '--verbose',
+            '--no-progress',
+            '--exclude-all-private',
+            '--max-concurrency',
+            '4',
+            '--max-retries',
+            '2',
+            '--retry-wait-time',
+            '2',
+            '--timeout',
+            '15',
+            '-',
+          ],
+          data.links.map((link) => link.url).join('\n') + '\n',
+        ),
+      );
   save('lychee.json', raw);
   const report = reportFor(data, raw, exceptions);
+  report.scope = differential ? 'new' : 'all';
   save('audit.json', report);
   writeFileSync(join(out, 'audit.md'), markdown(report));
-  console.log(report.counts, 'See reports/links/audit.md');
+  console.log(report.counts, 'See ' + join(out, 'audit.md'));
+  return differential && report.counts.broken > 0;
+}
+
+if (import.meta.main) {
+  const { values } = parseArgs({
+    options: { base: { type: 'string' }, initial: { type: 'boolean' } },
+  });
+  if (auditLinks(values)) process.exitCode = 1;
 }

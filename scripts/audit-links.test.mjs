@@ -1,10 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import {
+  readFileSync,
+  mkdtempSync,
+  writeFileSync,
+  mkdirSync,
+  rmSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import allowlist from '../link-check-allowlist.json' with { type: 'json' };
 import {
+  auditLinks,
   validateAllowlist,
   classify,
   inventory,
@@ -188,4 +195,109 @@ test('exceptions apply only to exact failing URLs through the last UTC day', () 
   assert.equal(report.links[0].state, 'broken');
   assert.equal(report.links[1].exception, undefined);
   assert.match(markdown(report), /Pending review .*2028-02-29 UTC/);
+});
+
+function comparisonFixture(t) {
+  const directory = mkdtempSync(join(tmpdir(), 'compare-links-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const base = join(directory, 'base');
+  for (const path of [base, directory]) {
+    mkdirSync(join(path, 'dist'), { recursive: true });
+    writeFileSync(
+      join(path, 'dist/index.html'),
+      '<a href="https://existing.example/page#section">Old</a>',
+    );
+    writeFileSync(join(path, 'dist/rss.xml'), '<rss><channel/></rss>');
+  }
+  writeFileSync(join(directory, 'link-check-allowlist.json'), '[]');
+  return { directory, base };
+}
+
+test('unchanged destinations skip all network checks and still produce a summary', (t) => {
+  // Arrange
+  const { directory, base } = comparisonFixture(t);
+  const dump = (args, input) => {
+    assert.equal(args[0], '--dump');
+    assert.equal(input, undefined);
+    return 'https://existing.example/page#another';
+  };
+  // Act
+  const failed = auditLinks({ base }, dump, directory);
+  // Assert
+  assert.equal(failed, false);
+  assert.match(
+    readFileSync(join(directory, 'reports/links/new/audit.md'), 'utf8'),
+    /Checked 0 unique URLs/,
+  );
+});
+
+for (const [code, blocks] of [
+  [404, true],
+  [410, true],
+  [403, false],
+  [429, false],
+  [503, false],
+  [null, false],
+  [200, false],
+]) {
+  test(
+    'new link with status ' + code + ' blocks validation only for 404 or 410',
+    (t) => {
+      // Arrange
+      const { directory, base } = comparisonFixture(t);
+      const url = 'https://existing.example/page?new=1';
+      const run = (args, input, path) => {
+        if (args[0] === '--dump') return path === base ? '' : url;
+        assert.equal(input, url + '\n');
+        return JSON.stringify({
+          error_map: { stdin: [{ url, status: { code } }] },
+        });
+      };
+      // Act
+      const failed = auditLinks({ base }, run, directory);
+      // Assert
+      assert.equal(failed, blocks);
+      const report = JSON.parse(
+        readFileSync(join(directory, 'reports/links/new/audit.json'), 'utf8'),
+      );
+      assert.equal(report.scope, 'new');
+      assert.deepEqual(
+        report.links.map((link) => link.sources),
+        [['README.md']],
+      );
+    },
+  );
+}
+
+test('initial pushes check every destination, full audits and valid exceptions remain advisory', (t) => {
+  // Arrange
+  const { directory, base } = comparisonFixture(t);
+  const url = 'https://existing.example/page';
+  const run = (args) =>
+    args[0] === '--dump'
+      ? ''
+      : JSON.stringify({
+          error_map: { stdin: [{ url, status: { code: 404 } }] },
+        });
+  // Act
+  const full = auditLinks({}, run, directory);
+  const initial = auditLinks({ initial: true }, run, directory);
+  writeFileSync(
+    join(directory, 'link-check-allowlist.json'),
+    JSON.stringify([
+      { url, reason: 'Pending review', effectiveUntil: '2099-12-31' },
+    ]),
+  );
+  const exempted = auditLinks({ initial: true }, run, directory);
+  // Assert
+  assert.equal(full, false);
+  assert.equal(initial, true);
+  assert.equal(exempted, false);
+  assert.throws(
+    () => auditLinks({ base, initial: true }, run, directory),
+    /baseline/,
+  );
+  assert.throws(() =>
+    auditLinks({ base: join(directory, 'missing') }, run, directory),
+  );
 });
