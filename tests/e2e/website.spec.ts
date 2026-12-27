@@ -25,6 +25,34 @@ test('the engineering page and source references work without scripts', async ({
     'Engineering This Website',
   );
   await expect(page.locator('#architecture li a')).toHaveCount(7);
+  await page.getByText('Delivery ↓').click();
+  await expect(page.locator('#delivery svg')).toHaveAccessibleName(
+    'Delivery after a push to main',
+  );
+  await expect(page.locator('#delivery svg')).toHaveAccessibleDescription(
+    /Local commit.*GitHub Pages/,
+  );
+  await expect(page.locator('#delivery img:visible')).toHaveCount(1);
+  await page.getByText('Quality gates ↓').click();
+  await expect(page.locator('#quality dd')).toHaveCount(8);
+  await expect(page.locator('#quality h2')).toBeInViewport();
+  await page.getByText('Results ↓').click();
+  const validation = page.locator('#validation');
+  await expect(validation.locator('.versions span')).toHaveCount(4);
+  const json = validation.getByRole('link', { name: /JSON/ });
+  if (await json.count()) {
+    const response = await page.request.get((await json.getAttribute('href'))!);
+    expect(response.ok()).toBe(true);
+    const report = await response.json();
+    expect(report.commit).toBe(process.env.QUALITY_COMMIT);
+    expect(report.run).toBe(process.env.QUALITY_RUN);
+    await expect(validation.locator('tbody tr')).toHaveCount(8);
+    await expect(validation).toContainText(report.unit + ' unit tests');
+    await expect(validation).toContainText(report.browser + ' browser tests');
+  } else {
+    await expect(validation).toContainText('No matching validation report');
+    await expect(validation.locator('table')).toHaveCount(0);
+  }
   await page.getByText('AI and ownership ↓').click();
   await expect(page.locator('#ai h2')).toBeInViewport();
   await expect(page.locator('#ai')).not.toContainText(/Copilot|Codex/i);
@@ -49,6 +77,25 @@ for (const width of [390, 1280]) {
     );
     await expect(page.locator('#architecture li').first()).toHaveScreenshot(
       'decision-' + width + '.png',
+      { maxDiffPixels: 2 },
+    );
+    await expect(page.locator('#validation .versions')).toHaveScreenshot(
+      'versions-' + width + '.png',
+      { maxDiffPixels: 2 },
+    );
+    for (const id of ['delivery', 'quality']) {
+      await expect(page.locator('#' + id)).toHaveScreenshot(
+        id + '-' + width + '.png',
+        { maxDiffPixels: 2 },
+      );
+    }
+    await page.getByRole('button', { name: 'Switch to light theme' }).click();
+    await expect(page.locator('#delivery img:visible')).toHaveAttribute(
+      'src',
+      path + 'light.svg',
+    );
+    await expect(page.locator('#delivery .drawing').first()).toHaveScreenshot(
+      'architecture-light-' + width + '.png',
       { maxDiffPixels: 2 },
     );
   });

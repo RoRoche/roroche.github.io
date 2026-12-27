@@ -10,6 +10,8 @@ env:
   ASTRO_TELEMETRY_DISABLED: 1
 jobs:
   check:
+    outputs:
+      measurements: ${{ steps.measure.outputs.measurements }}
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
@@ -20,6 +22,7 @@ jobs:
       - name: Dependency audit
         run: npm run audit:dependencies
       - name: Retrieve articles
+        id: articles
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: RoRoche/articles
@@ -37,7 +40,13 @@ jobs:
         run: npm run format:check
       - name: Astro Check
         run: npm run check
+      - name: Render the engineering page in Astro development mode
+        run: node scripts/check-website-dev.mjs
       - name: Tests
+        env:
+          NODE_OPTIONS: >-
+            --test-reporter=spec --test-reporter-destination=stdout
+            --test-reporter=./scripts/quality-report.mjs --test-reporter-destination=.external/unit.json
         run: npm run test:coverage
       - name: Dead-code and dependency usage
         run: npm run lint:dead-code
@@ -46,9 +55,20 @@ jobs:
       - name: Validate generated HTML
         run: npm run lint:html
       - name: UI, accessibility and visual regression tests
-        run: npm run test:e2e
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: .external/browser.json
+        run: npm run test:e2e -- --reporter=list,json
       - name: Lighthouse budgets
         run: npm run audit:lighthouse
+
+      - name: Summarize coverage, browser tests and Lighthouse
+        id: measure
+        if: github.event_name == 'push'
+        env:
+          ARTICLE_SHA: ${{ steps.articles.outputs.commit }}
+        run: |
+          measurements=$(node scripts/quality-report.mjs check)
+          echo "measurements=$measurements" >> "$GITHUB_OUTPUT"
 
   mutation:
     needs: check
@@ -68,3 +88,17 @@ jobs:
           name: mutation-report
           path: reports/mutation/
           if-no-files-found: warn
+
+      - name: Complete validation summary
+        if: success() && github.event_name == 'push'
+        env:
+          CHECKS: ${{ needs.check.outputs.measurements }}
+        run: node scripts/quality-report.mjs finish
+      - name: Save validation summary
+        if: success() && github.event_name == 'push'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: quality-${{ github.sha }}
+          path: quality.json
+          overwrite: true
+          if-no-files-found: error

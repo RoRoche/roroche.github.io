@@ -221,3 +221,11 @@ Each page lists published resources by format. The introduction offers up to thr
 ### Learning progress
 
 Readers can mark a selected resource as completed on its page or under **Selected resources**. The browser stores each completed path and topic pair with its resource URL in `learning-progress:v1` in local storage. A replacement resource gets a **New resource** link without revoking credit. Progress stays on this device. Readers can undo a step or confirm a reset for one path or all paths in the directory. All resource links work without storage or JavaScript.
+
+### Publishing validation results
+
+The **Validate** workflow records Node test coverage, passing tests, Playwright outcomes and Lighthouse scores. For each Lighthouse category it takes the median for each audited URL and displays the lowest page median. Stryker counts killed and timed-out mutants as detected and includes survivors and uncovered mutants in the denominator. The mutation job combines these measurements in the `quality-<site SHA>` artifact on pushes to main. Full browser and mutation logs stay out of the public JSON.
+
+The Pages workflow downloads the summary from a successful validation of the same commit. A scheduled build looks up the latest successful main push for that SHA. The site and article revisions are separate because articles can change between validation and publication. Astro checks the report schema, the commit, the run ID and all eight measurements before rendering the comparison and generating `/quality/<site SHA>.json`. Missing, expired or invalid reports leave the configured thresholds and a workflow link visible.
+
+To preview a real report locally, extract its `quality.json` into `.external/validation/` and set `QUALITY_COMMIT` and `QUALITY_RUN` to the artifact's site SHA and Actions run ID for both build and browser tests. Without those variables the build ignores local reports.

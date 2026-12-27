@@ -15,6 +15,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    permissions:
+      contents: read
+      actions: read
     if: >-
       (github.event_name == 'schedule' && github.ref == 'refs/heads/main') ||
       (github.event.workflow_run.conclusion == 'success' &&
@@ -40,8 +43,41 @@ jobs:
           path: .external/articles
           persist-credentials: false
       - run: npm run sync:articles -- .external/articles
+      - name: Locate successful main validation for this revision
+        id: validation
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIGGER_SHA: ${{ github.event.workflow_run.head_sha }}
+          TRIGGER_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFileSync } from 'node:fs';
+          const env = process.env;
+          let run = env.TRIGGER_SHA === env.GITHUB_SHA && env.TRIGGER_RUN;
+          if (!run) {
+            const url = new URL(env.GITHUB_API_URL + '/repos/' + env.GITHUB_REPOSITORY + '/actions/workflows/ci.yml/runs');
+            url.search = new URLSearchParams({ branch: 'main', event: 'push', status: 'success', head_sha: env.GITHUB_SHA, per_page: '1' });
+            const response = await fetch(url, { headers: { Authorization: 'Bearer ' + env.GH_TOKEN }, signal: AbortSignal.timeout(10000) });
+            if (!response.ok) throw new Error('Validation lookup failed: ' + response.status);
+            run = (await response.json()).workflow_runs[0]?.id;
+          }
+          if (run) appendFileSync(env.GITHUB_OUTPUT, 'run=' + run + '\n');
+          JS
+      - name: Retrieve the matching validation summary
+        id: summary
+        if: steps.validation.outputs.run != ''
+        continue-on-error: true
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: quality-${{ github.sha }}
+          run-id: ${{ steps.validation.outputs.run }}
+          github-token: ${{ github.token }}
+          path: .external/validation
       - name: Validate before publish
         env:
+          QUALITY_COMMIT: ${{ github.sha }}
+          QUALITY_RUN: ${{ steps.summary.outcome == 'success' && steps.validation.outputs.run || '' }}
           RAINDROP_ACCESS_TOKEN: ${{ secrets.RAINDROP_ACCESS_TOKEN }}
         run: npm run validate
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
