@@ -33,7 +33,13 @@ export const overrides: Record<string, Editorial> = {
   [work.matchers]: { include: ['testing', 'elegant-objects'] },
   [work.diagram]: { include: ['architecture', 'automation'] },
   'case-studies/ci-cd-for-python-data-products/': {
-    include: ['automation', 'leadership'],
+    include: [
+      'automation',
+      'leadership',
+      'quality',
+      'testing',
+      'craftsmanship',
+    ],
   },
   'case-studies/java-releases-with-rultor/': { include: ['automation'] },
   'manifesto/#08-documentation': { include: ['automation', 'craftsmanship'] },

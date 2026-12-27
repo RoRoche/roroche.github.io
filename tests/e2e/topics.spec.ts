@@ -76,6 +76,10 @@ for (const width of [390, 1280]) {
 
 for (const [topic, headline] of [
   ['architecture', 'Architecture is a continuous engineering activity.'],
+  [
+    'craftsmanship',
+    'Writing software is a craft. Mastering it is a lifelong commitment.',
+  ],
   ['oop', 'Object-oriented programming begins with responsibility.'],
   ['quality', 'Sustainable speed comes from quality.'],
   [
@@ -109,6 +113,21 @@ for (const [topic, headline] of [
             page.locator('.topic-group a[href$="/open-source/' + name + '/"]'),
           ).toHaveCount(1);
         }
+      }
+      if (topic === 'craftsmanship') {
+        await expect(section.locator('.topic-references a')).toHaveText([
+          'Manifesto for Software Craftsmanship ↗',
+          'Manifesto for Agile Software Development ↗',
+          'The Pragmatic Programmer ↗',
+          'Clean Code ↗',
+          'Elegant Objects, Volumes 1 & 2 ↗',
+          'Code Ahead ↗',
+        ]);
+        await expect(
+          page.locator(
+            '.topic-start a[href$="/case-studies/ci-cd-for-python-data-products/"]',
+          ),
+        ).toHaveCount(1);
       }
       if (topic === 'mutation-testing') {
         await expect(section.locator('.topic-references a')).toHaveText([

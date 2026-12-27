@@ -229,10 +229,61 @@ export const guides: Record<Topic, Guide> = {
     related: ['testing', 'quality', 'automation'],
   },
   craftsmanship: {
+    perspective: {
+      headline:
+        'Writing software is a craft. Mastering it is a lifelong commitment.',
+      paragraphs: [
+        'Every line of code is a responsibility towards the next developer. In a code review, I like to ask a simple question. If this business rule changed tomorrow, where would you make the change?',
+        'If we have to trace the same rule through three methods, we can pair up and refactor it one small step at a time. Sometimes a better name is enough. Sometimes a colleague spots a simpler design I missed.',
+        'Teaching at ISIMA and mentoring tech leads give me opportunities to question my own habits. A coding kata lets us try two solutions to the same problem. A community of practice gives us a place to discuss which lessons carry over to production.',
+        'I saw what that transfer of knowledge can achieve when I helped five data engineers automate delivery for their Python data products. After I handed over the pipelines, the tech leads kept improving them on their own.',
+        'Craftsmanship requires judgment. Knowing when to improve, when to simplify and when to stop is part of the craft.',
+        'AI can generate code. Craftsmanship remains a human responsibility.',
+      ],
+      convictions: [
+        'Good code respects the next developer.',
+        'Technical excellence requires deliberate practice.',
+        'Knowledge grows when it is shared.',
+      ],
+      referencesHeading: 'Manifestos and books',
+      references: [
+        {
+          title: 'Manifesto for Software Craftsmanship',
+          url: 'https://manifesto.softwarecraftsmanship.org/',
+        },
+        {
+          title: 'Manifesto for Agile Software Development',
+          url: 'https://agilemanifesto.org/',
+        },
+        {
+          title: 'The Pragmatic Programmer',
+          authors: 'Andrew Hunt and David Thomas',
+          url: 'https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/',
+        },
+        {
+          title: 'Clean Code',
+          authors: 'Robert C. Martin',
+          url: 'https://www.informit.com/store/clean-code-a-handbook-of-agile-software-craftsmanship-9780132350884',
+        },
+        {
+          title: 'Elegant Objects, Volumes 1 & 2',
+          authors: 'Yegor Bugayenko',
+          url: 'https://www.yegor256.com/elegant-objects.html',
+        },
+        {
+          title: 'Code Ahead',
+          authors: 'Yegor Bugayenko',
+          url: 'https://www.yegor256.com/code-ahead.html',
+        },
+      ],
+    },
     description:
       'Practice incremental refactoring, simplify code and share design knowledge across a team.',
     icon: 'M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4M4 16l4 4',
-    start: ['manifesto/#03-simplicity'],
+    start: [
+      'manifesto/#03-simplicity',
+      'case-studies/ci-cd-for-python-data-products/',
+    ],
   },
   automation: {
     description:
