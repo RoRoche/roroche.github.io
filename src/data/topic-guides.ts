@@ -462,6 +462,51 @@ export const guides: Record<Topic, Guide> = {
     start: ['manifesto/#10-leadership', 'talks/#code-less-lead-more', 'book/'],
   },
   'open-source': {
+    related: [
+      'elegant-objects',
+      'craftsmanship',
+      'automation',
+      'developer-experience',
+    ],
+    perspective: {
+      headline:
+        'Open source is an opportunity to turn engineering convictions into working software.',
+      paragraphs: [
+        'My projects often start with a problem I encounter at work. Can I make a Kafka Streams test read like the behavior it describes? Can a team see how a change affects its architecture during code review?',
+        'One idea I took from Angry Tests is that a small library can remove a recurring source of friction. With kstreamsmatchers, I can express what I expect from a stream of records without repeating the same verification code in every test. The class-diagram-maven-plugin compares a generated diagram with a saved baseline, making Continuous Architecture Review part of the build.',
+        'Publishing a library also gives me a way to test a design idea. In eoconfig, small immutable objects compose configuration sources. In eorules, ArchUnit checks make object-oriented design conventions executable.',
+        'I want developers to be able to try a library from a working example and upgrade it with confidence. I aim for backward compatibility, use semantic versioning to communicate changes and automate Java releases with Rultor. My quality gates include automated tests, mutation testing and checks for vulnerable dependencies.',
+        'A single developer solving a real problem with one of my libraries can be more rewarding than a hundred stars. If you try one, tell me what worked and where you got stuck. You can report an issue, suggest an improvement, clarify the documentation, challenge a design decision or submit a pull request.',
+        'Open source is how I learn, experiment and give back. I have built much of my career using software generously shared by others. Publishing my own work is one way of returning that generosity.',
+      ],
+      convictions: [
+        'Open source is a powerful way to learn and share knowledge.',
+        'A library should solve a well-defined problem.',
+        'Publishing software creates a responsibility towards its users.',
+      ],
+      references: [
+        {
+          title: 'Elegant Objects, Volumes 1 & 2',
+          authors: 'Yegor Bugayenko',
+          url: 'https://www.yegor256.com/elegant-objects.html',
+        },
+        {
+          title: 'Code Ahead',
+          authors: 'Yegor Bugayenko',
+          url: 'https://www.yegor256.com/code-ahead.html',
+        },
+        {
+          title: 'Angry Tests, Volumes 1 & 2',
+          authors: 'Yegor Bugayenko',
+          url: 'https://www.yegor256.com/angry-tests.html',
+        },
+        {
+          title: 'Open Source Guides',
+          authors: 'GitHub',
+          url: 'https://opensource.guide/',
+        },
+      ],
+    },
     description:
       'Explore Java libraries and the work behind maintaining, documenting and releasing them.',
     icon: 'M7 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M7 19a2 2 0 1 1-4 0 2 2 0 1 1 4 0M5 7v10M19 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 9q0 6-12 6',

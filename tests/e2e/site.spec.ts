@@ -205,6 +205,7 @@ const accessibilityPaths = [
   '/topics/automation/',
   '/topics/ai/',
   '/topics/leadership/',
+  '/topics/open-source/',
   '/topics/developer-experience/',
   '/topics/architecture/',
   '/topics/oop/',

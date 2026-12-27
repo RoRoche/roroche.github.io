@@ -55,7 +55,15 @@ export const overrides: Record<string, Editorial> = {
       'developer-experience',
     ],
   },
-  'case-studies/java-releases-with-rultor/': { include: ['automation'] },
+  'case-studies/java-releases-with-rultor/': {
+    include: [
+      'automation',
+      'architecture',
+      'quality',
+      'testing',
+      'open-source',
+    ],
+  },
   'manifesto/#08-documentation': { include: ['automation', 'craftsmanship'] },
   'manifesto/#12-sharing': { include: ['leadership', 'craftsmanship'] },
   'talks/#code-less-lead-more': { include: ['leadership'] },

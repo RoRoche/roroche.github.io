@@ -69,6 +69,15 @@ test('the topic directory and all resource lists work without JavaScript', async
           (id) => root + id + '/',
         ),
       );
+    } else if (url === root + 'open-source/') {
+      expect(related).toEqual(
+        [
+          'elegant-objects',
+          'craftsmanship',
+          'automation',
+          'developer-experience',
+        ].map((id) => root + id + '/'),
+      );
     } else expect(related.length).toBeLessThanOrEqual(3);
     expect(related).not.toContain(url);
     expect(entries.map((i) => i.url)).toEqual(expect.arrayContaining(related));
@@ -111,6 +120,10 @@ for (const [topic, headline] of [
   ['quality', 'Sustainable speed comes from quality.'],
   ['automation', 'Automation is an engineering responsibility.'],
   [
+    'open-source',
+    'Open source is an opportunity to turn engineering convictions into working software.',
+  ],
+  [
     'leadership',
     'Your impact as a technical leader extends beyond the code you write.',
   ],
@@ -148,6 +161,27 @@ for (const [topic, headline] of [
         for (const name of ['eoconfig', 'eorules', 'kstreamsmatchers']) {
           await expect(
             page.locator('.topic-group a[href$="/open-source/' + name + '/"]'),
+          ).toHaveCount(1);
+        }
+      }
+      if (topic === 'open-source') {
+        await expect(section.locator('.topic-references a')).toHaveText([
+          'Elegant Objects, Volumes 1 & 2 ↗',
+          'Code Ahead ↗',
+          'Angry Tests, Volumes 1 & 2 ↗',
+          'Open Source Guides ↗',
+        ]);
+        await expect(section).toContainText('submit a pull request');
+        for (const path of [
+          'open-source/eoconfig/',
+          'open-source/eorules/',
+          'open-source/kstreamsmatchers/',
+          'open-source/class-diagram-maven-plugin/',
+          'manifesto/#12-sharing',
+          'case-studies/java-releases-with-rultor/',
+        ]) {
+          await expect(
+            page.locator('.topic-group a[href$="/' + path + '"]'),
           ).toHaveCount(1);
         }
       }
