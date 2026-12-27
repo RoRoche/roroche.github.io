@@ -227,31 +227,28 @@ const accessibilityPaths = [
 ];
 
 for (const path of accessibilityPaths) {
-  test(`has no axe WCAG A/AA violations on ${path}`, async ({ page }) => {
-    await page.goto(sitePath(path));
-
-    const results = await new AxeBuilder({ page })
-      .exclude('iframe')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-
-    expect(results.violations).toEqual([]);
-  });
-}
-
-test('light theme has no axe WCAG A/AA violations', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('site-theme', 'light'));
-  for (const path of accessibilityPaths) {
-    await page.goto(sitePath(path));
-
-    const results = await new AxeBuilder({ page })
-      .exclude('iframe')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-
-    expect(results.violations).toEqual([]);
+  for (const theme of ['default', 'light']) {
+    test(`${theme} theme has no axe WCAG A/AA violations on ${path}`, async ({
+      page,
+    }) => {
+      if (theme === 'light')
+        await page.addInitScript(() =>
+          localStorage.setItem('site-theme', 'light'),
+        );
+      await page.goto(sitePath(path));
+      if (theme === 'light')
+        await expect(page.locator('html')).toHaveAttribute(
+          'data-theme',
+          'light',
+        );
+      const results = await new AxeBuilder({ page })
+        .exclude('iframe')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(results.violations).toEqual([]);
+    });
   }
-});
+}
 
 test('embedded talk slides have an accessible title', async ({ page }) => {
   await page.goto(sitePath('/talks/'));
