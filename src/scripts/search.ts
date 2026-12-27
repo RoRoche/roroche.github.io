@@ -1,5 +1,12 @@
+import { normalizeQuery, searchQuery } from '../lib/search-query.mjs';
 interface Hit {
-  meta: { title: string; kind: string; path: string };
+  meta: {
+    title: string;
+    kind: string;
+    path: string;
+    icon?: string;
+    headline?: string;
+  };
   excerpt: string;
 }
 interface Engine {
@@ -50,7 +57,11 @@ function show(hits: Hit[], kind = 'All') {
     const link = document.createElement('a');
     link.href = meta.path;
     const tag = document.createElement('small');
-    tag.textContent = meta.kind;
+    const icon = suggestions.querySelector(
+      '[data-icon="' + meta.icon + '"] svg',
+    );
+    if (icon) tag.append(icon.cloneNode(true));
+    tag.append(meta.kind);
     const summary = document.createElement('span');
     for (const [i, text] of excerpt.split(/<\/?mark>/).entries()) {
       if (i % 2) {
@@ -67,12 +78,22 @@ function show(hits: Hit[], kind = 'All') {
 async function search(query: string, version: number, topic?: string) {
   try {
     engine ??= import(/* @vite-ignore */ dialog.dataset.engine!);
+    const term = searchQuery(query);
     const { results } = await (
       await engine
-    ).search(query, topic ? { filters: { topic } } : undefined);
+    ).search(term, topic ? { filters: { topic } } : undefined);
     if (version !== revision) return;
     const hits = await Promise.all(results.map((item) => item.data()));
     if (version !== revision) return;
+    const exact = hits.findIndex(
+      (hit) =>
+        hit.meta.kind === 'Topics' &&
+        normalizeQuery(hit.meta.title) === normalizeQuery(term),
+    );
+    if (exact >= 0) {
+      const [hit] = hits.splice(exact, 1);
+      hits.unshift({ ...hit, excerpt: hit.meta.headline ?? hit.excerpt });
+    }
     if (hits.length) show(hits);
     else feedback.textContent = 'No results. Try another term.';
   } catch {
@@ -117,12 +138,20 @@ for (const button of suggestions.querySelectorAll('button'))
     update();
     input.focus();
   };
+scopeLabel.querySelector('button')!.onclick = () => {
+  scope = undefined;
+  scopeLabel.hidden = true;
+  update();
+  input.focus();
+};
 let returnFocus = trigger;
 function openSearch(button: HTMLButtonElement, topic?: string) {
   returnFocus = button;
   scope = topic;
   scopeLabel.hidden = !scope;
-  scopeLabel.textContent = scope ? 'Searching within ' + scope : '';
+  scopeLabel.querySelector('span')!.textContent = scope
+    ? 'Searching within ' + scope
+    : '';
   input.value = '';
   update();
   dialog.showModal();

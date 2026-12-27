@@ -1,6 +1,7 @@
 import { catalog } from '../../lib/content-catalog';
 import type { APIRoute } from 'astro';
 import { createIndex, type CustomRecord } from 'pagefind';
+import { guides, pillars } from '../../data/topic-guides';
 import { topics } from '../../data/topics';
 
 import { searchable } from '../../lib/search.mjs';
@@ -14,13 +15,14 @@ export async function getStaticPaths() {
     title: string,
     text: string,
     labels: string[] = [],
+    extra: Record<string, string> = {},
   ) {
     const url = href(path);
     records.push({
       url,
       language: 'en',
       filters: { topic: labels },
-      meta: { title, kind, path: url },
+      meta: { title, kind, path: url, ...extra },
       content: searchable(
         [title, text, ...labels]
           .join(' ')
@@ -30,6 +32,35 @@ export async function getStaticPaths() {
       ),
     });
   }
+  const associated: Record<string, string> = {
+    oop: 'SOLID',
+    architecture: 'ArchUnit Architecture as Code',
+    testing: 'Test Commit Revert TCR unit testing',
+    ai: 'large language model LLM generative AI',
+  };
+  for (const id of Object.values(pillars).flat()) {
+    const { description, seo, perspective } = guides[id];
+    const title = topics[id][0];
+    add(
+      'Topics',
+      'topics/' + id + '/',
+      title,
+      [
+        perspective?.headline,
+        description,
+        seo.description,
+        seo.definition,
+        ...(perspective?.paragraphs ?? []),
+        ...(perspective?.convictions ?? []),
+        ...(perspective?.references?.map((ref) =>
+          [ref.title, ref.authors].join(' '),
+        ) ?? []),
+        associated[id],
+      ].join(' '),
+      [],
+      { icon: id, headline: perspective?.headline ?? description },
+    );
+  }
   for (const item of (await catalog()).items) {
     add(
       item.kind,
@@ -37,6 +68,7 @@ export async function getStaticPaths() {
       item.title,
       item.description + ' ' + item.body,
       item.topics.map((id) => topics[id][0]),
+      { icon: item.topics[0] ?? '' },
     );
   }
   add(
@@ -49,7 +81,7 @@ export async function getStaticPaths() {
     'Pages',
     'contact/',
     'Contact Romain Rochegude',
-    'Get in touch about speaking, conferences, podcasts, teaching, writing and collaboration.',
+    'Get in touch about speaking, conferences, Java User Groups, podcasts, teaching, writing and collaboration.',
   );
   const { index, errors } = await createIndex();
   if (!index) throw new Error(errors.join('\n'));

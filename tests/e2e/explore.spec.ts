@@ -60,6 +60,12 @@ test('topic links lead to scoped search with focus restoration', async ({
   await expect(page.locator('#search [role=status]')).not.toHaveText(
     'Searching…',
   );
+  await page.getByRole('button', { name: 'Search everywhere' }).click();
+  await expect(page.getByRole('searchbox')).toHaveValue('eoconfig');
+  await expect(page.getByRole('searchbox')).toBeFocused();
+  await expect(
+    page.locator('#matches a[href$="/open-source/eoconfig/"]'),
+  ).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(badge).toBeFocused();
   await page.keyboard.press('Control+k');

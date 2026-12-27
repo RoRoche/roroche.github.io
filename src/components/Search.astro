@@ -1,6 +1,8 @@
 ---
 import { getArticles, href } from '../lib/content';
 import { getStudies } from '../lib/studies';
+import { guides, pillars } from '../data/topic-guides';
+import { topics } from '../data/topics';
 import { site } from '../data/site';
 const latest = [
   ...(await getArticles()).map((entry) => ({ ...entry, path: 'articles/' })),
@@ -29,19 +31,37 @@ const latest = [
     </button>
   </div>
   <div class="search-body">
-    <div id="search-scope" hidden></div>
+    <div id="search-scope" hidden>
+      <span></span>
+      <button type="button">Search everywhere</button>
+    </div>
     <div id="suggestions">
       <h2>Explore topics</h2>
-      {[
-        'Architecture',
-        'Mutation Testing',
-        'Elegant Objects',
-        'Technical Leadership',
-        'CI/CD',
-        'Developer Experience',
-      ].map((topic) => (
-        <button type="button">{topic}</button>
-      ))}
+      <div class="search-pillars">
+        {Object.entries(pillars).map(([name, ids]) => (
+          <section>
+            <h3>{name}</h3>
+            {ids.map((id) => (
+              <button type="button" data-icon={id}>
+                <svg
+                  aria-hidden="true"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.65"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d={guides[id].icon} />
+                </svg>
+                {topics[id][0]}
+              </button>
+            ))}
+          </section>
+        ))}
+      </div>
       {latest.length > 0 && <h2>Latest publications</h2>}
       {latest.map(({ path, id, data }) => (
         <a href={href(path + id + '/')}>{data.title}</a>
@@ -183,5 +203,56 @@ const latest = [
   #search mark {
     background: var(--accent);
     color: var(--button-text);
+  }
+  .search-pillars {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .search-pillars h3 {
+    font-size: 0.9rem;
+    margin: 0.6rem 0;
+  }
+  #search .search-pillars button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    text-align: left;
+    gap: 0.5rem;
+    min-height: 2.2rem;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    padding: 0.35rem;
+  }
+  #search .search-pillars button:is(:hover, :focus) {
+    background: var(--accent);
+    color: var(--button-text);
+  }
+  #search svg {
+    flex: none;
+    color: var(--accent);
+  }
+  #search :is(a, button):is(:hover, :focus) svg {
+    color: inherit;
+  }
+  #search #matches small {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  #search-scope:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  @media (max-width: 560px) {
+    .search-pillars {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
   }
 </style>
