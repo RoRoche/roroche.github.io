@@ -1,58 +1,86 @@
-import { getStudies } from '../../lib/studies';
-import { createRequire } from 'node:module';
 import type { APIRoute } from 'astro';
-import sharp from 'sharp';
-import { cards } from '../../data/cards';
-import { site } from '../../data/site';
+import { getCollection } from 'astro:content';
+import { cards, categoryTopics } from '../../data/cards';
+import { categories, labels } from '../../data/site';
+import decks from '../../data/decks.json';
+import { pillars } from '../../data/topic-guides';
+import {
+  articleCard,
+  sectionCard,
+  talkCard,
+  topicCard,
+} from '../../lib/card-content';
+import { catalog } from '../../lib/content-catalog';
+import { renderCard, type SocialCard } from '../../lib/social-card';
 
 export async function getStaticPaths() {
-  const studies = await getStudies();
-  return [
-    ...Object.entries(cards),
-    ...studies.map(({ id, data }) => [id, data.card] as const),
-  ].map(([section, lines]) => ({
+  const entries = new Map<string, SocialCard>();
+  function add(id: string, card: SocialCard) {
+    if (!/^[a-z0-9-]+$/.test(id) || entries.has(id))
+      throw new Error('Invalid or duplicate social card: ' + id);
+    entries.set(id, card);
+  }
+  for (const key of Object.keys(cards) as (keyof typeof cards)[])
+    add(key, sectionCard(key));
+  for (const { id, data } of await getCollection(
+    'caseStudies',
+    ({ data }) => !data.draft,
+  )) {
+    const [first, second, subtitle] = data.card;
+    add(id, {
+      ...sectionCard('case-studies'),
+      section: 'Case study',
+      title: first + '\n' + second,
+      subtitle,
+    });
+  }
+  for (const [pillar, ids] of Object.entries(pillars)) {
+    for (const id of ids) add('topic-' + id, topicCard(id, pillar));
+  }
+  for (const category of categories) {
+    add('category-' + category, {
+      ...articleCard(
+        labels[category] + ' articles',
+        'Engineering',
+        categoryTopics[category],
+      ),
+      section: 'Articles',
+    });
+  }
+  const { items } = await catalog();
+  const primary = new Map(
+    items
+      .filter((i) => i.kind === 'Articles')
+      .map((i) => [i.path, i.topics[0]]),
+  );
+  for (const { id, data } of await getCollection(
+    'articles',
+    ({ data }) => !data.draft,
+  )) {
+    add(
+      'article-' + id,
+      articleCard(
+        data.title,
+        labels[data.category],
+        primary.get('articles/' + id + '/') ?? categoryTopics[data.category],
+      ),
+    );
+  }
+  for (const deck of decks) {
+    for (const lang of ['en', 'fr'] as const)
+      add(
+        'talk-' + deck.id + '-' + lang,
+        talkCard(deck[lang].title, deck.minutes, lang),
+      );
+  }
+  return Array.from(entries, ([section, card]) => ({
     params: { section },
-    props: { lines },
+    props: { card },
   }));
 }
 
-const fontfile = createRequire(import.meta.url).resolve(
-  '@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2',
-);
-const background =
-  Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-<rect width="1200" height="630" fill="#10141c"/>
-<g fill="none" stroke-width="2">
-<path d="M955 81l200 115v230l-200 115-200-115V196Z" stroke="#39577e"/>
-<path d="M955 161l130 75v150l-130 75-130-75V236Z" stroke="#91bfff"/>
-</g></svg>`);
-
-function line(value: string, top: number, font: string, color: string) {
-  return {
-    left: 72,
-    top,
-    input: {
-      text: {
-        fontfile,
-        font: 'Roboto ' + font,
-        rgba: true,
-        text: `<span foreground="${color}">${value.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</span>`,
-      },
-    },
-  };
-}
-
-export const GET: APIRoute = async ({ props }) => {
-  const [first, second, tagline] = props.lines;
-  const png = await sharp(background)
-    .composite([
-      line(site.name.toUpperCase(), 76, 'Medium 26', '#91bfff'),
-      line(first, 202, 'Bold 82', '#edf2fa'),
-      line(second, 298, 'Bold 82', '#91bfff'),
-      line(tagline, 454, '32', '#a5b0c2'),
-    ])
-    .png()
-    .toBuffer();
+export const GET: APIRoute = async ({ props, site }) => {
+  const png = await renderCard(props.card, site!.host);
   return new Response(new Uint8Array(png), {
     headers: { 'Content-Type': 'image/png' },
   });

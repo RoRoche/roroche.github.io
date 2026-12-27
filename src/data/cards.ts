@@ -1,3 +1,5 @@
+import type { Topic } from './topics';
+
 export const cards = {
   'case-studies': [
     'Case Studies',
@@ -38,10 +40,43 @@ export const cards = {
     'Java tools',
     'Test better. Make design rules executable.',
   ],
-  talks: ['Speaking', 'in French', 'Conference talks and lightning talks.'],
+  topics: [
+    'Engineering',
+    'topics',
+    'Explore four pillars of software engineering.',
+  ],
+  talks: [
+    'Sharing',
+    'engineering knowledge.',
+    'Conference talks, lightning talks and teaching.',
+  ],
   book: [
     'From Code',
     'to Leadership',
     'Grow your impact. Stay close to the craft.',
   ],
 } as const;
+
+export const topicTaglines = {
+  architecture: 'Make architecture a continuous practice.',
+  oop: 'Start with responsibilities.',
+  'elegant-objects': 'Challenge object-oriented habits.',
+  quality: 'Build confidence into delivery.',
+  testing: 'Test behavior with meaningful assertions.',
+  'mutation-testing': 'Challenge the effectiveness of your tests.',
+  craftsmanship: 'Make the next change easier.',
+  automation: 'Automate the routine. Preserve judgment.',
+  'developer-experience': 'Remove friction from everyday work.',
+  ai: 'Keep ownership of the code you ship.',
+  leadership: 'Help engineers grow into leaders.',
+  'open-source': 'Turn engineering convictions into software.',
+} satisfies Record<Topic, string>;
+
+export const categoryTopics: Record<string, Topic> = {
+  architecture: 'architecture',
+  testing: 'testing',
+  devops: 'automation',
+  leadership: 'leadership',
+  'software-engineering': 'craftsmanship',
+  ai: 'ai',
+};

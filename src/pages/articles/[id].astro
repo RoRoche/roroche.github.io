@@ -45,7 +45,11 @@ const seo = metadata(selection, Astro.site!, article.data.tags);
     tags: seo.keywords,
   }}
   description={article.data.description}
-  image={asset(article.data.image)}
+  image={
+    article.data.draft
+      ? undefined
+      : href('social/article-' + article.id + '.png')
+  }
   noindex={article.data.draft}
 >
   <article class="container article-page">

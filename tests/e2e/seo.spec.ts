@@ -1,3 +1,5 @@
+import decks from '../../src/data/decks.json' with { type: 'json' };
+import { topics } from '../../src/data/topics';
 import { projects } from '../../src/data/projects';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
@@ -12,8 +14,10 @@ test('unique page metadata and consistent social previews', async ({
   const paths = await page
     .locator('.filters a:not([aria-current]), .article-card .article-image')
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')!));
+  paths.push(...Object.keys(topics).map((id) => base + '/topics/' + id + '/'));
   const sections = [
     'home',
+    'topics',
     'about',
     'articles',
     'open-source',
@@ -71,7 +75,16 @@ test('unique page metadata and consistent social previews', async ({
     });
     expect(meta['og:image:alt']).toMatch(/\S/);
     const image = new URL(meta['og:image']);
-    if (!paths.includes(path)) {
+    if (paths.includes(path)) {
+      const prefix = path.startsWith(base + '/topics/')
+        ? 'topic'
+        : path.includes('/articles/category/')
+          ? 'category'
+          : 'article';
+      expect(image.pathname).toBe(
+        base + '/social/' + prefix + '-' + path.split('/').at(-2) + '.png',
+      );
+    } else {
       const section = path.slice(base.length + 1, -1) || 'home';
       expect(image.href).toBe(
         new URL(base + '/social/' + section.split('/').pop() + '.png', site)
@@ -92,5 +105,27 @@ test('unique page metadata and consistent social previews', async ({
         expect(meta['og:image:height']).toBe('630');
       }
     }
+  }
+});
+
+test('each talk has two distinct downloadable social cards', async ({
+  request,
+}) => {
+  for (const deck of decks) {
+    const images = [];
+    for (const lang of ['en', 'fr']) {
+      const result = await request.get(
+        base + '/social/talk-' + deck.id + '-' + lang + '.png',
+      );
+      expect(result.ok()).toBe(true);
+      const png = await result.body();
+      expect(await sharp(png).metadata()).toMatchObject({
+        width: 1200,
+        height: 630,
+        format: 'png',
+      });
+      images.push(png);
+    }
+    expect(images[0].equals(images[1])).toBe(false);
   }
 });
