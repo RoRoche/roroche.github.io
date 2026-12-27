@@ -1,6 +1,6 @@
 ---
 import LearningProgress from '../components/LearningProgress.astro';
-import '@fontsource-variable/roboto';
+import latinFont from '@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2?url';
 import Search from '../components/Search.astro';
 import Analytics from '../components/Analytics.astro';
 import '../styles/global.css';
@@ -70,6 +70,13 @@ const nav = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="preload"
+      href={latinFont}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
     <meta name="theme-color" content="#10141c" />
     <script is:inline>
       try {
