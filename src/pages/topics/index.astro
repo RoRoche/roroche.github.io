@@ -5,6 +5,7 @@ import {
   directoryName,
   topicMetadata,
 } from '../../lib/topic-metadata';
+import LearningPaths from '../../components/LearningPaths.astro';
 import Layout from '../../layouts/Layout.astro';
 import { catalog } from '../../lib/content-catalog';
 import { href } from '../../lib/content';
@@ -33,6 +34,7 @@ const description =
         {Object.keys(pillars).map((name) => (
           <a href={'#' + name.toLowerCase()}>{name} ↓</a>
         ))}
+        <a href="#learning-paths">Learning paths ↓</a>
       </nav>
     </header>
     {Object.entries(pillars).map(([name, ids], i) => (
@@ -73,5 +75,6 @@ const description =
         </div>
       </section>
     ))}
+    <LearningPaths items={items} />
   </div>
 </Layout>

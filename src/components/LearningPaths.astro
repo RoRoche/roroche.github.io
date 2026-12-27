@@ -1,0 +1,131 @@
+---
+import { href } from '../lib/content';
+import { topics, type Topic } from '../data/topics';
+import { formats } from '../lib/topic-guide';
+import { learningPaths, paths } from '../lib/learning-paths';
+import type { Item } from '../lib/recommendations';
+type Props =
+  { items: Item[]; current?: never } | { current: Topic; items?: never };
+const { current, items } = Astro.props;
+const entries = items
+  ? learningPaths(items)
+  : paths
+      .filter((path) => path.steps.includes(current))
+      .map((path) => ({ ...path, picks: [] }));
+---
+
+{entries.length > 0 && (
+  <section
+    id="learning-paths"
+    class="learning-paths"
+    aria-labelledby="paths-title"
+  >
+    <h2 id="paths-title">Learning paths</h2>
+    <div class="paths-grid">
+      {entries.map((path) => (
+        <article id={path.id}>
+          <h3>{path.title}</h3>
+          {!current && <p>{path.intro}</p>}
+          <ol>
+            {path.steps.map((id) => (
+              <li>
+                {id === current ? (
+                  <strong aria-current="step">{topics[id][0]}</strong>
+                ) : (
+                  <a href={href('topics/' + id + '/')}>{topics[id][0]}</a>
+                )}
+              </li>
+            ))}
+          </ol>
+          {current ? (
+            <a class="path-overview" href={href('topics/#' + path.id)}>
+              View full path →
+            </a>
+          ) : (
+            path.picks.length > 0 && (
+              <details>
+                <summary>Selected resources ({path.picks.length})</summary>
+                {path.picks.map((pick) => (
+                  <a href={href(pick.path)}>
+                    <small>{formats[pick.kind][1]}</small>
+                    {pick.title}
+                  </a>
+                ))}
+              </details>
+            )
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+)}
+<style>
+  .learning-paths {
+    border-top: 1px solid var(--line);
+    padding-block: 2rem;
+  }
+  .paths-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+  article {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 1.35rem;
+    scroll-margin-top: 2rem;
+  }
+  article:target {
+    border-color: var(--accent);
+  }
+  h3 {
+    font-size: 1.18rem;
+    line-height: 1.3;
+    margin: 0;
+  }
+  p {
+    margin: 0.75rem 0;
+    font-size: 0.9rem;
+  }
+  ol {
+    margin: 1rem 0;
+    padding-left: 1.65rem;
+    list-style-type: decimal-leading-zero;
+    font-size: 0.92rem;
+  }
+  li {
+    padding: 0.32rem 0 0.32rem 0.25rem;
+  }
+  li::marker,
+  small {
+    font: 0.76rem monospace;
+    color: var(--muted);
+  }
+  a,
+  summary {
+    color: var(--accent);
+  }
+  a:hover,
+  summary:hover {
+    text-decoration: underline;
+  }
+  details,
+  .path-overview {
+    border-top: 1px solid var(--line);
+    padding-top: 0.85rem;
+    font-size: 0.88rem;
+    display: block;
+  }
+  summary {
+    cursor: pointer;
+  }
+  details a,
+  small {
+    display: block;
+    margin-top: 0.75rem;
+  }
+  small {
+    margin-bottom: 0.2rem;
+  }
+</style>

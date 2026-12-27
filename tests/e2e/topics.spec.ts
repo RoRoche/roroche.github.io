@@ -414,3 +414,67 @@ for (const width of [320, 390, 800, 1280]) {
     }
   });
 }
+
+test('learning paths connect all steps without scripts', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    javaScriptEnabled: false,
+    viewport: { width: 320, height: 820 },
+  });
+  await page.goto(root);
+  await page.locator('a[href="#learning-paths"]').click();
+  const paths = page.locator('.paths-grid article');
+  await expect(paths).toHaveCount(6);
+  const picks = new Set<string>();
+  const steps = [];
+  for (const path of await paths.all()) {
+    const id = await path.getAttribute('id');
+    await expect(path.locator('li a')).toHaveCount(3);
+    await path.locator('summary').click();
+    for (const link of await path.locator('details a').all()) {
+      await expect(link).toBeVisible();
+      const url = (await link.getAttribute('href'))!;
+      expect(picks.has(url)).toBe(false);
+      picks.add(url);
+    }
+    for (const [index, link] of (await path.locator('li a').all()).entries()) {
+      steps.push({ id, index, url: (await link.getAttribute('href'))! });
+    }
+  }
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  for (const { id, index, url } of steps) {
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    const path = page.locator('.paths-grid #' + id);
+    await expect(
+      path.locator('li').nth(index).locator('[aria-current=step]'),
+    ).toHaveCount(1);
+    await expect(path.locator('.path-overview')).toHaveAttribute(
+      'href',
+      root + '#' + id,
+    );
+  }
+  await page.close();
+});
+for (const width of [390, 1280]) {
+  test('learning paths visual ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [path, name] of [
+      ['', 'paths'],
+      ['architecture/', 'path-step'],
+    ]) {
+      await page.goto(root + path);
+      // The pre-commit catalog has fewer articles above this section.
+      await page.addStyleTag({
+        content: '.back-to-top, .topics > :not(.learning-paths) {display:none}',
+      });
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator('.learning-paths')).toHaveScreenshot(
+        name + '-' + width + '.png',
+        { maxDiffPixels: 2 },
+      );
+    }
+  });
+}

@@ -1,6 +1,7 @@
 ---
 import { site } from '../../data/site';
 import { topicMetadata } from '../../lib/topic-metadata';
+import LearningPaths from '../../components/LearningPaths.astro';
 import Layout from '../../layouts/Layout.astro';
 import TopicBadges from '../../components/TopicBadges.astro';
 import { catalog } from '../../lib/content-catalog';
@@ -145,6 +146,7 @@ const contact =
         </div>
       </div>
     )}
+    <LearningPaths current={guide.id} />
     {related.length > 0 && (
       <section class="topic-related">
         <h2>Related topics</h2>
