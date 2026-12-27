@@ -26,29 +26,21 @@ export const labels: Record<string, string> = {
   'software-engineering': 'Software Engineering',
   ai: 'AI',
 };
-export const expertise = [
-  {
-    number: '01',
+export const expertise = {
+  Architecture: {
     title: 'Architecture with intent.',
     text: 'Clear boundaries, cohesive objects and decisions that stand the test of change.',
-    tags: 'Java / DDD / Hexagonal architecture',
   },
-  {
-    number: '02',
+  Quality: {
     title: 'Quality by design.',
     text: 'Make confidence part of the code, with meaningful tests and executable architecture rules.',
-    tags: 'TDD / Mutation testing / ArchUnit',
   },
-  {
-    number: '03',
+  Automation: {
     title: 'Automate the friction.',
     text: 'Build delivery systems that remove repetitive work and give engineers room to think.',
-    tags: 'CI/CD / DevSecOps / Developer experience',
   },
-  {
-    number: '04',
+  Leadership: {
     title: 'Grow the people.',
     text: 'Share context, coach with care and help teams take ownership of their engineering practices.',
-    tags: 'Technical leadership / Mentoring / Teaching',
   },
-];
+};

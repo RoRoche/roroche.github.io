@@ -338,3 +338,79 @@ for (const [topic, headline] of [
     });
   }
 }
+
+test('home topics navigation works by keyboard without JavaScript', async ({
+  browser,
+}) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto(base + '/');
+  const section = page.locator('.home-topics');
+  await expect(section.locator('.section-heading > p')).toContainText(
+    'Four pillars. Twelve engineering topics.',
+  );
+  const groups = [
+    ['architecture', 'oop', 'elegant-objects'],
+    ['quality', 'testing', 'mutation-testing', 'craftsmanship'],
+    ['automation', 'developer-experience', 'ai'],
+    ['leadership', 'open-source'],
+  ];
+  for (const [i, ids] of groups.entries()) {
+    const links = section.locator('.expertise').nth(i).locator('a');
+    expect(
+      await links.evaluateAll((nodes) =>
+        nodes.map((a) => a.getAttribute('href')),
+      ),
+    ).toEqual(ids.map((id) => root + id + '/'));
+  }
+  const links = section.locator('a');
+  await expect(links).toHaveCount(14);
+  await expect(links.nth(12)).toHaveAttribute('href', root);
+  await expect(links.last()).toHaveAttribute('href', base + '/manifesto/');
+  await links.first().focus();
+  for (let i = 1; i < 14; i++) {
+    await page.keyboard.press('Tab');
+    await expect(links.nth(i)).toBeFocused();
+  }
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(new RegExp('/topics/$'));
+  await page.close();
+});
+
+for (const width of [320, 390, 800, 1280]) {
+  test('home topics layout ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + '/');
+    await page.evaluate(() => document.fonts.ready);
+    await page.addStyleTag({ content: '.back-to-top{visibility:hidden}' });
+    const section = page.locator('.home-topics');
+    const boxes = await section.locator('.topic-links').evaluateAll((nodes) =>
+      nodes.map((n) => {
+        const { top, bottom, left, right } = n.getBoundingClientRect();
+        return {
+          top,
+          bottom,
+          left,
+          right,
+          overflow: n.scrollWidth > n.clientWidth,
+        };
+      }),
+    );
+    expect(boxes).toHaveLength(4);
+    const columns = width <= 700 ? 1 : width <= 1000 ? 2 : 4;
+    for (const [i, box] of boxes.entries()) {
+      expect(box.overflow).toBe(false);
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(width);
+      if (i % columns) {
+        expect(box.top).toBeCloseTo(boxes[i - 1].top, 0);
+        expect(box.left).toBeGreaterThan(boxes[i - 1].right);
+      } else if (i) expect(box.top).toBeGreaterThan(boxes[i - 1].bottom);
+    }
+    if (width === 390 || width === 1280) {
+      await expect(section).toHaveScreenshot('home-topics-' + width + '.png', {
+        maxDiffPixels: 2,
+      });
+    }
+  });
+}
