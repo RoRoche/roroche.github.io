@@ -7,6 +7,7 @@ test-results/
 .stryker-tmp/
 reports/mutation/
 reports/seo/
+reports/links/
 .idea/
 .DS_Store
 .external/

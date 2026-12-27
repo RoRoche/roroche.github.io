@@ -5,6 +5,7 @@ dist/
 .stryker-tmp/
 reports/mutation/
 reports/seo/
+reports/links/
 .idea/
 package-lock.json
 src/content/articles/

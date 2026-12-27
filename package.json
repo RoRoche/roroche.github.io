@@ -29,6 +29,7 @@
     "lint:html": "html-validate \"dist/**/*.html\"",
     "lint:dead-code": "knip",
     "audit:dependencies": "node scripts/audit-dependencies.mjs",
+    "audit:links": "node scripts/audit-links.mjs",
     "audit:seo": "node scripts/audit-seo.mjs",
     "audit:lighthouse": "node scripts/run-lighthouse.mjs",
     "lint:fix": "npm run lint -- --fix",

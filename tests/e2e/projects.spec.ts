@@ -17,6 +17,12 @@ for (const { name, examples } of projects) {
       (node: { '@type': string }) => node['@type'] === 'SoftwareSourceCode',
     );
     expect(item.name).toBe(name);
+    await expect(
+      page
+        .locator('.project-stats > div')
+        .filter({ hasText: 'Stars' })
+        .getByRole('link'),
+    ).toHaveAttribute('href', `https://github.com/RoRoche/${name}`);
     expect(item.version).toMatch(/^\d+\.\d+\.\d+$/);
     await expect(page.locator('#installation code').first()).toContainText(
       '<version>' + item.version + '</version>',

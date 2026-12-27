@@ -11,6 +11,14 @@ export const browserFiles = [
 
 export const testPlans = [
   [
+    'link-check-allowlist.json',
+    { browser: false, unitTests: ['scripts/audit-links.test.mjs'] },
+  ],
+  [
+    'scripts/audit-links.mjs',
+    { browser: false, unitTests: ['scripts/audit-links.test.mjs'] },
+  ],
+  [
     'scripts/lighthouse-all.mjs',
     { browser: false, unitTests: ['scripts/lighthouse.test.mjs'] },
   ],

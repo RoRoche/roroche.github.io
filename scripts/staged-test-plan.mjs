@@ -28,6 +28,8 @@ export function stagedTestPlan(files) {
       unitTests.add('scripts/quality-gates.test.mjs');
       unitTests.add('scripts/quality-report.test.mjs');
     }
+    if (['scripts/audit-links.mjs', 'link-check-allowlist.json'].includes(file))
+      unitTests.add('scripts/audit-links.test.mjs');
     if (seo.includes(file)) unitTests.add('scripts/seo.test.mjs');
     const fixture =
       /^scripts\/fixtures\/(analytics|check-staged|staged-test-plan|sync-articles)\.mjs$/.exec(

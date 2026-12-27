@@ -68,6 +68,14 @@ After building the site, run `npm run audit:lighthouse` for the nine representat
 
 Run `npm run audit:lighthouse -- --all` for every indexable page in `dist`. The **Full Lighthouse audit** workflow runs this check on Mondays at 04:17 UTC and supports manual runs. Its reports are separate from the representative scores published on the website.
 
+### External link inventory
+
+Run `npm run audit:links` after building the site with Docker running. This manual audit uses a pinned Lychee image and sends public HTTP(S) URLs to their destinations. It checks generated HTML (including non-indexable pages), RSS and README links. It ignores email addresses, same-origin links and LinkedIn share actions. LinkedIn profile links remain in scope. Requests keep query strings and omit fragments.
+
+Open `reports/links/audit.md` for findings or `reports/links/audit.json` for all destinations and their sources. The directory also contains the input inventory and detailed Lychee output. HTTP 404 and 410 are broken. Other unsuccessful responses and timeouts need verification. Successful chains containing a 301 or 308 are candidates for editorial updates. Link findings are advisory. A failed scan or an incomplete result fails the command. The pre-commit hook runs offline classification tests only for this check.
+
+Keep temporary exceptions in `link-check-allowlist.json`. Each entry needs an exact HTTP(S) `url` without a fragment, a nonempty `reason` and an `effectiveUntil` date in `YYYY-MM-DD` format. The date is inclusive in UTC. The audit still checks these URLs and lists unresolved exceptions separately. Invalid, duplicate or expired entries fail both the offline tests and the audit.
+
 ### SEO checks
 
 Run `npm run audit:seo` after the build to check the generated pages, internal links, metadata, robots policy and sitemap. The audit writes `reports/seo/audit.json`. Titles over 60 characters and descriptions over 160 characters produce warnings. Other findings block validation. Only supply `updated_at` in article front matter for an actual editorial revision. The site uses this date for JSON-LD, Open Graph and sitemap modification dates.
