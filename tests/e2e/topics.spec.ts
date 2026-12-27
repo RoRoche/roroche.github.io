@@ -42,7 +42,13 @@ test('the topic directory and all resource lists work without JavaScript', async
     const related = await page
       .locator('.topic-related a')
       .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')));
-    expect(related.length).toBeLessThanOrEqual(3);
+    if (url === root + 'automation/') {
+      expect(related).toEqual(
+        ['quality', 'testing', 'mutation-testing', 'developer-experience'].map(
+          (id) => root + id + '/',
+        ),
+      );
+    } else expect(related.length).toBeLessThanOrEqual(3);
     expect(related).not.toContain(url);
     expect(entries.map((i) => i.url)).toEqual(expect.arrayContaining(related));
   }
@@ -82,6 +88,7 @@ for (const [topic, headline] of [
   ],
   ['oop', 'Object-oriented programming begins with responsibility.'],
   ['quality', 'Sustainable speed comes from quality.'],
+  ['automation', 'Automation is an engineering responsibility.'],
   [
     'mutation-testing',
     'Code coverage tells you what you executed. Mutation testing tells you what you verified.',
@@ -111,6 +118,31 @@ for (const [topic, headline] of [
         for (const name of ['eoconfig', 'eorules', 'kstreamsmatchers']) {
           await expect(
             page.locator('.topic-group a[href$="/open-source/' + name + '/"]'),
+          ).toHaveCount(1);
+        }
+      }
+      if (topic === 'automation') {
+        await expect(section).toContainText('Renovate');
+        await expect(section.locator('.topic-references a')).toHaveText([
+          'Accelerate ↗',
+          'Continuous Delivery ↗',
+          'The DevOps Handbook ↗',
+          'The Phoenix Project ↗',
+          'The Evolution of Automation at Google ↗',
+          'Code Ahead ↗',
+        ]);
+        await expect(
+          page.locator(
+            '.topic-group a[href$="/talks/#nobody-should-release-from-their-laptop"]',
+          ),
+        ).toHaveCount(1);
+        for (const path of [
+          'manifesto/#07-automation',
+          'case-studies/java-releases-with-rultor/',
+          'case-studies/ci-cd-for-python-data-products/',
+        ]) {
+          await expect(
+            page.locator('.topic-start a[href$="/' + path + '"]'),
           ).toHaveCount(1);
         }
       }

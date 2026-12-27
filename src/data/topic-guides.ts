@@ -286,6 +286,56 @@ export const guides: Record<Topic, Guide> = {
     ],
   },
   automation: {
+    related: ['quality', 'testing', 'mutation-testing', 'developer-experience'],
+    perspective: {
+      headline: 'Automation is an engineering responsibility.',
+      paragraphs: [
+        'Could a teammate reproduce my last release with my laptop switched off? For my Java libraries, I authorize a release and Rultor runs Maven in Docker. Anyone on the team can trace the release back to the code and the commands that produced it.',
+        'Automating a broken process only makes it fail faster. When I helped five data engineers move from manual deployments to GitLab CI, we made unit tests faster and introduced quality gates gradually. The tech leads took ownership of the pipelines and kept improving them.',
+        'On this site, Renovate proposes dependency updates. GitHub Actions runs tests and checks visual changes before deployment. I can run the same checks locally. I also look for everyday tasks worth scripting, such as generating documentation from source code.',
+        'A flaky test costs everyone time on every rerun. When a pipeline becomes hard to diagnose, I simplify the steps and make failures reproducible. Continuous integration and continuous delivery depend on feedback the team can trust.',
+        'AI can suggest a fix for a failing build. I want a deterministic check that reproduces the failure and verifies the fix. The team still decides whether the change is safe to deploy.',
+        'Automate the routine. Preserve human judgment.',
+      ],
+      convictions: [
+        'Anything worth repeating deserves to be automated.',
+        'A delivery pipeline is production software.',
+        'Automation must preserve engineering accountability.',
+      ],
+      referencesHeading: 'Books and further reading',
+      references: [
+        {
+          title: 'Accelerate',
+          authors: 'Nicole Forsgren, Jez Humble & Gene Kim',
+          url: 'https://itrevolution.com/product/accelerate/',
+        },
+        {
+          title: 'Continuous Delivery',
+          authors: 'Jez Humble & David Farley',
+          url: 'https://www.informit.com/store/continuous-delivery-reliable-software-releases-through-build-9780321601919',
+        },
+        {
+          title: 'The DevOps Handbook',
+          authors: 'Gene Kim et al.',
+          url: 'https://itrevolution.com/product/the-devops-handbook-second-edition/',
+        },
+        {
+          title: 'The Phoenix Project',
+          authors: 'Gene Kim, Kevin Behr & George Spafford',
+          url: 'https://itrevolution.com/product/the-phoenix-project/',
+        },
+        {
+          title: 'The Evolution of Automation at Google',
+          authors: 'Google SRE',
+          url: 'https://sre.google/sre-book/automation-at-google/',
+        },
+        {
+          title: 'Code Ahead',
+          authors: 'Yegor Bugayenko',
+          url: 'https://www.yegor256.com/code-ahead.html',
+        },
+      ],
+    },
     description:
       'Move builds, tests and releases into repeatable pipelines that teams can maintain together.',
     icon: 'M2 9h6v6H2zM16 9h6v6h-6zM8 12h8M11 3l3 3-3 3M5 9V6h9M19 15v4H7m3-3-3 3 3 3',

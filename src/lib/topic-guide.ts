@@ -51,11 +51,13 @@ export function topicGuide(id: Topic, items: Item[]) {
     }))
     .filter((row) => row.count)
     .sort((a, b) => b.count - a.count);
-  const related = [
-    ...new Set([...(guide.related ?? []), ...shared.map((r) => r.key)]),
-  ]
-    .filter((key) => key !== id && items.some((i) => i.topics.includes(key)))
-    .slice(0, 3);
+  const curated = (guide.related ?? []).filter(
+    (key) => key !== id && items.some((i) => i.topics.includes(key)),
+  );
+  const related = [...new Set([...curated, ...shared.map((r) => r.key)])].slice(
+    0,
+    Math.max(3, curated.length),
+  );
   return {
     id,
     title: topics[id][0],

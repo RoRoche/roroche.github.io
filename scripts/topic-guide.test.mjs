@@ -49,3 +49,30 @@ test('related overrides only link to topics with published content', () => {
   assert.deepEqual(result.related, ['testing', 'quality']);
   assert.equal(result.start.length, 1);
 });
+
+test('only published editorial links can extend the three related topic slots', () => {
+  const items = [
+    entry(
+      'a',
+      'Talks',
+      'automation',
+      'quality',
+      'testing',
+      'oop',
+      'leadership',
+    ),
+    entry('b', 'Articles', 'mutation-testing'),
+  ];
+  assert.deepEqual(topicGuide('automation', items).related, [
+    'quality',
+    'testing',
+    'mutation-testing',
+  ]);
+  items.push(entry('c', 'Articles', 'developer-experience'));
+  assert.deepEqual(topicGuide('automation', items).related, [
+    'quality',
+    'testing',
+    'mutation-testing',
+    'developer-experience',
+  ]);
+});
