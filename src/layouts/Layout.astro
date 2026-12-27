@@ -11,7 +11,12 @@ import { cards } from '../data/cards';
 interface Props {
   contact?: { label: string; topic?: 'speaking' | 'collaboration' };
   card?: keyof typeof cards;
-  article?: { published: string; section: string; tags: string[] };
+  article?: {
+    modified?: string;
+    published: string;
+    section: string;
+    tags: string[];
+  };
   pageData?: PageData;
   title?: string;
   description?: string;
@@ -98,6 +103,9 @@ const nav = [
     <meta property="og:type" content={article ? 'article' : 'website'} />
     {article && !noindex && (
       <>
+        {article.modified && (
+          <meta property="article:modified_time" content={article.modified} />
+        )}
         <meta property="article:published_time" content={article.published} />
         <meta
           property="article:author"

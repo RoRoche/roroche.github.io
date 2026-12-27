@@ -29,11 +29,12 @@
     "lint:html": "html-validate \"dist/**/*.html\"",
     "lint:dead-code": "knip",
     "audit:dependencies": "node scripts/audit-dependencies.mjs",
+    "audit:seo": "node scripts/audit-seo.mjs",
     "audit:lighthouse": "node scripts/run-lighthouse.mjs",
     "lint:fix": "npm run lint -- --fix",
     "quality": "npm run lint && npm run lint:css && npm run lint:prose && npm run format:check && npm run check && npm run test:coverage && npm run lint:dead-code",
     "test:e2e": "playwright test",
-    "validate": "npm run quality && npm run build && npm run lint:html && npm run test:e2e && npm run audit:lighthouse",
+    "validate": "npm run quality && npm run build && npm run lint:html && npm run audit:seo && npm run test:e2e && npm run audit:lighthouse",
     "prepare": "husky"
   },
   "dependencies": {
@@ -59,6 +60,7 @@
     "html-validate": "^11.21.1",
     "husky": "^9.1.7",
     "knip": "^6.48.0",
+    "linkedom": "0.18.15",
     "pagefind": "1.6.0",
     "prettier": "^3.9.10",
     "prettier-plugin-astro": "^1.1.2",

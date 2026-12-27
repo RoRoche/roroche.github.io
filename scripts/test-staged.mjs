@@ -44,7 +44,11 @@ if (plan.browser || plan.unitTests.length > 0) {
       : plan.unitTests.filter((file) => existsSync(join(snapshot, file)));
     if (tests.length > 0) run(process.execPath, ['--test', ...tests]);
     if (plan.browser) {
-      let fixture = join(snapshot, 'src/content/articles/precommit-fixture.md');
+      // Both case studies link to this article in the isolated build.
+      let fixture = join(
+        snapshot,
+        'src/content/articles/why-quality-makes-you-faster.md',
+      );
       while (existsSync(fixture)) {
         fixture = fixture.replace(/\.md$/, '-fixture.md');
       }
@@ -62,6 +66,7 @@ if (plan.browser || plan.unitTests.length > 0) {
         server.close((error) => (error ? reject(error) : resolveClose())),
       );
       run('npm', ['run', 'build']);
+      run('npm', ['run', 'audit:seo']);
       run('npm', ['run', 'test:e2e']);
     }
   } finally {

@@ -1,6 +1,8 @@
 export function stagedTestPlan(files) {
+  const seo = ['scripts/seo.mjs', 'scripts/audit-seo.mjs'];
   const browser = files.some(
     (file) =>
+      seo.includes(file) ||
       /^(src|public|tests\/e2e|tests\/fixtures)\//.test(file) ||
       [
         'astro.config.mjs',
@@ -13,6 +15,7 @@ export function stagedTestPlan(files) {
   const unitTests = new Set();
   for (const file of files) {
     if (/^scripts\/.*\.test\.mjs$/.test(file)) unitTests.add(file);
+    if (seo.includes(file)) unitTests.add('scripts/seo.test.mjs');
     const fixture =
       /^scripts\/fixtures\/(analytics|check-staged|staged-test-plan|sync-articles)\.mjs$/.exec(
         file,

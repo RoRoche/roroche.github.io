@@ -28,6 +28,20 @@ export function normalize(data, slug, { includeDrafts = false } = {}) {
     );
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))
     throw new Error(`Invalid permanent slug: ${slug}`);
+  const updated =
+    data.updated_at === undefined || data.updated_at === null
+      ? undefined
+      : new Date(data.updated_at);
+  if (
+    updated &&
+    (!(
+      typeof data.updated_at === 'string' || data.updated_at instanceof Date
+    ) ||
+      !Number.isFinite(updated.getTime()) ||
+      updated < new Date(date))
+  ) {
+    throw new Error(`${slug}: invalid updated_at or earlier than publication`);
+  }
   const tags = Array.isArray(data.tags) ? data.tags.map(String) : [];
   const explicit = data.category?.toLowerCase();
   const categories = [
@@ -53,6 +67,7 @@ export function normalize(data, slug, { includeDrafts = false } = {}) {
     title: data.title,
     description: data.description,
     date: date ? new Date(date).toISOString() : '1970-01-01T00:00:00.000Z',
+    ...(updated && { updated: updated.toISOString() }),
     tags,
     category,
     draft,

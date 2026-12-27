@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+import { readPages, siteRoot, sitemapEntry } from './scripts/seo.mjs';
 import { sitePdfs } from './scripts/manifesto-pdf.mjs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
@@ -21,13 +23,25 @@ const searchFiles = {
   },
 };
 
+const site = process.env.SITE_URL || 'https://roroche.github.io';
+const base = process.env.BASE_PATH || '/';
+let pages;
+
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://roroche.github.io',
-  base: process.env.BASE_PATH || '/',
+  site,
+  base,
   output: 'static',
   trailingSlash: 'always',
   integrations: [
-    sitemap({ filter: (url) => !new URL(url).pathname.endsWith('/book/') }),
+    {
+      name: 'collect-indexable-pages',
+      hooks: {
+        'astro:build:done': ({ dir }) => {
+          pages = readPages(fileURLToPath(dir), siteRoot(site, base));
+        },
+      },
+    },
+    sitemap({ serialize: (item) => sitemapEntry(item, pages) }),
     sitePdfs,
     searchFiles,
   ],

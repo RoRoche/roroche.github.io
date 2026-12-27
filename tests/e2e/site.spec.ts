@@ -537,8 +537,40 @@ test('sitemap is served and lists the configured site', async ({ request }) => {
   expect(response.ok()).toBeTruthy();
   const siteUrl = process.env.SITE_URL ?? 'https://roroche.github.io';
   expect(await response.text()).toContain(
-    new URL('/sitemap-0.xml', siteUrl).href,
+    new URL(sitePath('/sitemap-0.xml'), siteUrl).href,
   );
+});
+
+test('robots and sitemap expose only published categories', async ({
+  request,
+  page,
+}) => {
+  const absolute = (path: string) =>
+    new URL(sitePath(path), process.env.SITE_URL ?? 'https://roroche.github.io')
+      .href;
+  const robots = await request.get(sitePath('/robots.txt'));
+  expect(await robots.text()).toBe(
+    `User-agent: *\nAllow: /\n\nSitemap: ${absolute('/sitemap-index.xml')}\n`,
+  );
+  const xml = await (await request.get(sitePath('/sitemap-0.xml'))).text();
+  for (const path of ['/404.html', '/book/'])
+    expect(xml).not.toContain(`<loc>${absolute(path)}</loc>`);
+  for (const category of ['testing', 'leadership', 'architecture']) {
+    const path = `/articles/category/${category}/`;
+    await page.goto(sitePath(path));
+    const empty =
+      (await page
+        .locator('.article-card')
+        .filter({ hasNotText: 'Draft preview' })
+        .count()) === 0;
+    const listed = xml.includes(`<loc>${absolute(path)}</loc>`);
+    expect(listed).toBe(!empty);
+    if (empty)
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        'content',
+        /noindex,\s*follow/,
+      );
+  }
 });
 
 test('internal links resolve to generated pages and assets', async ({

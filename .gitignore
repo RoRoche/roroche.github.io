@@ -6,6 +6,7 @@ test-results/
 .lighthouseci/
 .stryker-tmp/
 reports/mutation/
+reports/seo/
 .idea/
 .DS_Store
 .external/

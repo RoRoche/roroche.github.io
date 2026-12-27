@@ -30,6 +30,7 @@ const seo = metadata(selection, Astro.site!, article.data.tags);
       ...seo,
       headline: article.data.title,
       description: article.data.description,
+      dateModified: article.data.updated?.toISOString(),
       datePublished: article.data.date.toISOString(),
       author: person,
       url,
@@ -40,6 +41,7 @@ const seo = metadata(selection, Astro.site!, article.data.tags);
   ]}
   title={`${article.data.title} — Romain Rochegude`}
   article={{
+    modified: article.data.updated?.toISOString(),
     published: article.data.date.toISOString(),
     section: labels[article.data.category],
     tags: seo.keywords,

@@ -54,6 +54,14 @@ jobs:
         run: npm run build
       - name: Validate generated HTML
         run: npm run lint:html
+      - name: Audit technical SEO
+        run: npm run audit:seo
+      - name: Upload SEO report
+        if: always() && hashFiles('reports/seo/audit.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: seo-report
+          path: reports/seo/audit.json
       - name: UI, accessibility and visual regression tests
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: .external/browser.json

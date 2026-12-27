@@ -1,7 +1,10 @@
 ---
-title: Testing fixture
-description: A published article for browser tests.
+title: Why Quality Makes You Faster
+description: >-
+  How meaningful tests, shared ownership, and technical leadership reduce rework
+  and make fast, reliable delivery sustainable.
 date: '2025-01-01'
+updated: '2025-02-01'
 tags:
   - testing
 category: testing

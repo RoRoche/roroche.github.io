@@ -10,6 +10,11 @@ export const browserFiles = [
 ];
 
 export const testPlans = [
+  ['scripts/seo.mjs', { browser: true, unitTests: ['scripts/seo.test.mjs'] }],
+  [
+    'scripts/audit-seo.mjs',
+    { browser: true, unitTests: ['scripts/seo.test.mjs'] },
+  ],
   ['README.md', { browser: false, unitTests: [] }],
   ['elsewhere/src/pages/index.astro', { browser: false, unitTests: [] }],
   ['other/scripts/analytics.test.mjs', { browser: false, unitTests: [] }],
