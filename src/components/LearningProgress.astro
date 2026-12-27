@@ -1,0 +1,84 @@
+---
+import { href } from '../lib/content';
+import { catalog } from '../lib/content-catalog';
+import { learningPaths } from '../lib/learning-paths';
+import { topics } from '../data/topics';
+
+const page = Astro.url.pathname.slice(href().length);
+const overview = !page || page.startsWith('topics/');
+const paths = learningPaths((await catalog()).items)
+  .map(({ id, title, steps, picks }) => ({
+    id,
+    title,
+    url: href('topics/#' + id),
+    steps: steps.map((topic) => {
+      const pick = picks.find((item) => item.step === topic);
+      const path = pick?.path ?? 'topics/' + topic + '/';
+      return {
+        key: id + '/' + topic,
+        label: topics[topic][0],
+        url: href(path),
+        title: pick?.title ?? topics[topic][0],
+        here: path.split('#')[0] === page,
+      };
+    }),
+  }))
+  .filter((path) => overview || path.steps.some((step) => step.here));
+---
+
+{paths.length > 0 && (
+  <div hidden data-learning={JSON.stringify(paths)} data-pagefind-ignore></div>
+)}
+<script>
+  import '../scripts/learning-progress';
+</script>
+<style is:global>
+  .learning-action[hidden],
+  .learning-status[hidden] {
+    display: none;
+  }
+  .learning-status {
+    font-size: 0.9rem;
+    margin-block: 1rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .learning-status progress {
+    display: block;
+    width: 100%;
+    height: 0.55rem;
+    accent-color: var(--accent);
+    margin-bottom: 0.45rem;
+  }
+  .learning-status a,
+  .learning-action {
+    color: var(--accent);
+    display: block;
+    padding-block: 0.4rem;
+  }
+  .learning-action {
+    background: transparent;
+    font: inherit;
+    font-size: 0.875rem;
+    text-align: left;
+    cursor: pointer;
+    border: 0;
+    padding-inline: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .learning-action:hover,
+  .learning-status a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .paths-grid li[data-done]::marker {
+    content: '✓  ';
+    color: var(--accent);
+  }
+  [data-resume]:not([hidden]),
+  .learning-resource {
+    border-left: 3px solid var(--accent);
+    padding-inline-start: 1rem;
+    margin-block: 1.5rem;
+  }
+</style>

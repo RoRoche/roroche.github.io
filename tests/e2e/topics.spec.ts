@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '@playwright/test';
 const base = (process.env.BASE_PATH ?? '/').replace(/\/+$/, '');
 const root = base + '/topics/';
@@ -476,5 +477,83 @@ for (const width of [390, 1280]) {
         { maxDiffPixels: 2 },
       );
     }
+  });
+}
+
+test('progress follows the reader across resources and supports undo and confirmed resets', async ({
+  page,
+}) => {
+  await page.goto(root);
+  const card = page.locator('.paths-grid article').first();
+  const details = card.locator('details');
+  await details.locator('summary').click();
+  const first = details.locator('a').first();
+  const href = await first.getAttribute('href');
+  await first.click();
+  const panel = href?.includes('#')
+    ? page.locator('[id="' + href.split('#')[1] + '"] .learning-resource')
+    : page.locator('.learning-resource');
+  await panel.getByRole('button', { name: /Mark as completed/ }).click();
+  await page.goto(base + '/');
+  const resume = page.locator('[data-resume] a');
+  await expect(resume).toContainText('Continue learning');
+  const next = await resume.getAttribute('href');
+  await page.goto(root);
+  await expect(card.getByRole('status')).toHaveText('1 of 3 completed');
+  await expect(card.getByText('Continue learning')).toHaveAttribute(
+    'href',
+    next!,
+  );
+  await details.locator('summary').click();
+  await details.getByRole('button', { name: /Undo/ }).click();
+  await expect(card.getByRole('status')).toHaveText('0 of 3 completed');
+  for (const button of await details.getByRole('button').all())
+    await button.click();
+  await expect(card.getByRole('status')).toHaveText('Learning path completed');
+  await expect(card.getByText(/Explore another/)).toBeVisible();
+  const second = page.locator('.paths-grid article').nth(1);
+  await second.locator('summary').click();
+  await second.locator('details button').first().click();
+  page.once('dialog', (d) => d.dismiss());
+  await card.getByText('Reset path').click();
+  await expect(card.getByRole('status')).toHaveText('Learning path completed');
+  page.once('dialog', (d) => d.accept());
+  await card.getByText('Reset path').click();
+  await expect(card.getByRole('status')).toHaveText('0 of 3 completed');
+  await expect(second.getByRole('status')).toHaveText('1 of 3 completed');
+  page.once('dialog', (d) => d.accept());
+  await page.getByText('Reset all learning progress').click();
+  await page.reload();
+  await expect(page.locator('.paths-grid [data-done]')).toHaveCount(0);
+  await expect(second.getByRole('status')).toHaveText('0 of 3 completed');
+});
+test('learning paths remain navigable without storage', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new Error('disabled');
+      },
+    }),
+  );
+  await page.goto(root);
+  await expect(page.locator('.learning-action')).toHaveCount(0);
+  await page.locator('.paths-grid summary').first().click();
+  await expect(page.locator('.paths-grid details a').first()).toBeVisible();
+});
+for (const theme of ['dark', 'light']) {
+  test('learning progress passes axe in ' + theme, async ({ page }) => {
+    await page.addInitScript(
+      (t) => localStorage.setItem('site-theme', t),
+      theme,
+    );
+    await page.goto(root);
+    const card = page.locator('.paths-grid article').first();
+    await card.locator('summary').click();
+    await card.locator('details button').first().click();
+    const results = await new AxeBuilder({ page })
+      .include('.learning-paths')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations).toEqual([]);
   });
 }

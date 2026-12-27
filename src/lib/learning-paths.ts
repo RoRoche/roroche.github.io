@@ -77,7 +77,7 @@ export function learningPaths(items: Item[]) {
       if (!pick) return [];
       used.add(pick.path);
       kinds.add(pick.kind);
-      return [pick];
+      return [{ ...pick, step: id }];
     });
     return { ...path, picks };
   });

@@ -217,3 +217,7 @@ Pagefind and the recommendation cards share the published catalog in `src/lib/co
 The directory at `/topics/` groups twelve subjects under four pillars. Set the pillar order, short descriptions, SVG paths and optional editorial picks in `src/data/topic-guides.ts`. Use catalog paths in `start` and topic IDs in `related`.
 
 Each page lists published resources by format. The introduction offers up to three picks, filling available slots from different formats. Related topics are ranked by shared resources after any editorial choices. The directory, recommendations and resource lists work without JavaScript. **Search within this topic** keeps Pagefind scoped to the current subject until the dialog closes.
+
+### Learning progress
+
+Readers can mark a selected resource as completed on its page or under **Selected resources**. The browser stores each completed path and topic pair with its resource URL in `learning-progress:v1` in local storage. A replacement resource gets a **New resource** link without revoking credit. Progress stays on this device. Readers can undo a step or confirm a reset for one path or all paths in the directory. All resource links work without storage or JavaScript.
