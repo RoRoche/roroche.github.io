@@ -7,7 +7,7 @@ test('the topic directory and all resource lists work without JavaScript', async
 }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.setViewportSize({ width: 320, height: 820 });
-  await page.goto(base + '/book/');
+  await page.goto(base + '/books/');
   await page.locator('.topic-badges a').first().click();
   await expect(page).toHaveURL(new RegExp('/topics/leadership/$'));
   await page.locator('header.site-header nav a').first().click();
@@ -196,7 +196,7 @@ for (const [topic, headline] of [
         for (const path of [
           'manifesto/#10-leadership',
           'talks/#code-less-lead-more',
-          'book/',
+          'books/#from-code-to-leadership',
         ]) {
           await expect(
             page.locator('.topic-start a[href$="/' + path + '"]'),

@@ -1,107 +1,20 @@
 ---
-import { catalog, metadata } from '../lib/content-catalog';
-import ExploreFurther from '../components/ExploreFurther.astro';
-import Layout from '../layouts/Layout.astro';
-const { find } = await catalog();
-const selection = find('book/');
-const seo = metadata(selection, Astro.site!);
+import { href } from '../lib/content';
+const target = href('books/');
 ---
 
-<Layout
-  contact={{ label: 'Share your thoughts', topic: 'collaboration' }}
-  card="book"
-  title="From Code to Leadership — A Book by Romain Rochegude"
-  description="From Code to Leadership explores how software engineers can grow their impact, lead teams and stay connected to their craft."
-  pageData={({ person, url }) => [
-    {
-      '@type': 'Book',
-      ...seo,
-      name: 'From Code to Leadership',
-      url,
-      author: person,
-      creativeWorkStatus: 'In development',
-    },
-  ]}
->
-  <section class="container book-intro page-intro">
-    <div>
-      <p class="eyebrow">A book in progress</p>
-      <h1>
-        From Code
-        <br />
-        to Leadership<span class="accent">.</span>
-      </h1>
-      <p>Growing your impact without losing touch with the craft.</p>
-      <p class="publication-note">
-        Manuscript in development. A publication date has not been announced.
-      </p>
-    </div>
-    <div
-      class="book-cover"
-      role="img"
-      aria-label="From Code to Leadership, by Romain Rochegude"
-    >
-      <span>ROMAIN ROCHEGUDE</span>
-      <div>
-        FROM
-        <br />
-        CODE TO
-        <br />
-        <strong>
-          LEADERSHIP<span class="accent">.</span>
-        </strong>
-      </div>
-      <span>CODE → SYSTEMS → PEOPLE</span>
-    </div>
-  </section>
-  <section class="container section">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">The idea</p>
-        <h2>
-          Widen the lens.
-          <br />
-          Deepen the impact.
-        </h2>
-      </div>
-      <p>
-        A reflection on the journey from developer to tech lead, software
-        architect and technical manager, and the skills each transition asks us
-        to develop.
-      </p>
-    </div>
-    <div class="expertise-grid">
-      {[
-        [
-          '01',
-          'Build the foundations',
-          'Craftsmanship, testing and continuous delivery.',
-        ],
-        [
-          '02',
-          'Become a tech lead',
-          'Leading without authority, collaboration and shared standards.',
-        ],
-        [
-          '03',
-          'Design systems',
-          'Architectural decisions, technical roadmaps and a broader perspective.',
-        ],
-        [
-          '04',
-          'Grow teams',
-          'Technical management, continuous improvement and collective impact.',
-        ],
-      ].map(([n, title, text]) => (
-        <article class="expertise">
-          <span class="item-number">{n} /</span>
-          <h3>{title}</h3>
-          <p>{text}</p>
-        </article>
-      ))}
-    </div>
-  </section>
-  <div class="container">
-    <ExploreFurther selection={selection} />
-  </div>
-</Layout>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Books — Romain Rochegude</title>
+    <link rel="canonical" href={new URL(target, Astro.site)} />
+    <meta http-equiv="refresh" content={'0;url=' + target} />
+  </head>
+  <body>
+    <main>
+      <a href={target}>Continue to Books →</a>
+    </main>
+  </body>
+</html>

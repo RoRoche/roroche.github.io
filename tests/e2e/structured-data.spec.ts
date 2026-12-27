@@ -40,7 +40,7 @@ async function readGraph(page: Page) {
 for (const [path, type] of [
   ['/', 'WebSite'],
   ['/about/', 'ProfilePage'],
-  ['/book/', 'Book'],
+  ['/books/', 'Book'],
   ['/contact/', 'ContactPage'],
   ['/manifesto/', 'CreativeWork'],
   ['/case-studies/', 'CollectionPage'],
@@ -74,6 +74,16 @@ for (const [path, type] of [
       if (type === 'SoftwareSourceCode') {
         expect(entity.codeRepository).toBe(
           'https://github.com/RoRoche/' + entity.name,
+        );
+      } else if (type === 'Book') {
+        const canonical = await page
+          .locator('link[rel=canonical]')
+          .getAttribute('href');
+        const anchor = new URL(entity.url).hash;
+        expect(anchor).toMatch(/^#[a-z0-9-]+$/);
+        expect(entity.url).toBe(canonical + anchor);
+        await expect(page.locator(anchor + ' h2').first()).toHaveText(
+          entity.name,
         );
       } else if (type === 'Event') {
         expect(entity.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);

@@ -1,4 +1,5 @@
 ---
+import { books, bookPath } from '../data/books';
 import Layout from '../layouts/Layout.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import EmptyArticles from '../components/EmptyArticles.astro';
@@ -288,15 +289,18 @@ const bookmarks = await getHomepageBookmarks();
       when it’s passed on<span class="accent">.</span>
     </h2>
     <p>
-      Through teaching, talks and a book in progress, I’m exploring what it
-      takes to grow from writing code to helping others thrive.
+      Through teaching, talks and writing, I’m exploring what it takes to grow
+      from writing code to helping others thrive.
     </p>
     <div class="actions">
       <a class="text-link" href={href('talks/')}>
         Speaking ↗
       </a>
-      <a class="text-link" href={href('book/')}>
-        From Code to Leadership ↗
+      <a
+        class="text-link"
+        href={href(books.length === 1 ? bookPath(books[0].id) : 'books/')}
+      >
+        {books.length === 1 ? books[0].title : 'Explore my books'} ↗
       </a>
     </div>
   </section>

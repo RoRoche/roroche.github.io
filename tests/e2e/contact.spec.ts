@@ -39,7 +39,7 @@ test('contact channels and contextual links work without JavaScript', async ({
     ['/about/', ''],
     ['/talks/', '#speaking'],
     ['/open-source/', '#collaboration'],
-    ['/book/', '#collaboration'],
+    ['/books/', '#collaboration'],
     ['/articles/', '#collaboration'],
   ]) {
     await page.goto(base + path, { waitUntil: 'domcontentloaded' });

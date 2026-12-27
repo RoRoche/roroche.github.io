@@ -526,7 +526,11 @@ export const guides: Record<Topic, Guide> = {
     description:
       'Explore the shift from writing code to coaching engineers and helping teams own their decisions.',
     icon: 'M9 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0M5 21v-2a7 6 0 0 1 14 0v2M4 6v6m-3-3h6',
-    start: ['manifesto/#10-leadership', 'talks/#code-less-lead-more', 'book/'],
+    start: [
+      'manifesto/#10-leadership',
+      'talks/#code-less-lead-more',
+      'books/#from-code-to-leadership',
+    ],
   },
   'open-source': {
     seo: {

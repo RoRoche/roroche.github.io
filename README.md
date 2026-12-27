@@ -124,7 +124,7 @@ A successful Validate run for a push to main triggers deployment. The daily buil
 - `src/data/projects.ts`: project descriptions, technical choices and artifact coordinates.
 - `src/pages/about.astro`: career narrative, based on the existing résumé.
 - `src/pages/talks.astro`: first talk and teaching activity; add verified Slidev, demo and recording URLs when ready.
-- `src/pages/book.astro`: book outline, manuscript status and related articles. No invented completion percentage or release date.
+- `src/data/books.ts`: maintain public book details, writing status and optional purchase links by hand. Add a cover to `src/assets/books/` and an entry with a stable ID to publish another book at `/books/#<id>`. The site never reads manuscript sources. The former `/book/` URL forwards to `/books/` on static hosting.
 - `src/styles/global.css`: colors, typography, responsive styles and reduced-motion support.
 
 Article filters are static links, so they work without JavaScript, are keyboard accessible and have shareable URLs. The site includes a skip link, visible keyboard focus, semantic headings, canonical links, social metadata, sitemap and a custom 404 page. The social card is served as a PNG for sharing compatibility; its editable SVG source is included.

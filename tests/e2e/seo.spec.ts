@@ -26,7 +26,7 @@ test('unique page metadata and consistent social previews', async ({
     'case-studies/ci-cd-for-python-data-products',
     ...projects.map(({ name }) => 'open-source/' + name),
     'talks',
-    'book',
+    'books',
     'contact',
     'manifesto',
   ];

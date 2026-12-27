@@ -88,7 +88,7 @@ export const work = {
   matchers: 'open-source/kstreamsmatchers/',
   articles: 'articles/',
   projects: 'open-source/',
-  book: 'book/',
+  book: 'books/#from-code-to-leadership',
   teaching: 'talks/',
   mutation: talks.find((t) => t.organizer === 'Clermont’ech')!.officialUrl,
   assertions: talks.find((t) => t.organizer === 'Lava JUG')!.officialUrl,

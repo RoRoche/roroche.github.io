@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import { books, bookPath } from '../data/books';
 import { projects } from '../data/projects';
 import decks from '../data/decks.json';
 import { work } from '../data/manifesto';
@@ -91,13 +92,21 @@ export async function catalog() {
       fr.title,
       [...en.abstract.slice(1), ...fr.abstract].join(' '),
     );
-  add(
-    'Book',
-    work.book,
-    'From Code to Leadership',
-    'A book about technical leadership, growing your impact and leading engineering teams.',
-    '',
-  );
+  for (const book of books) {
+    items.push({
+      kind: 'Book',
+      path: bookPath(book.id),
+      title: book.title,
+      description: book.description,
+      body: [
+        book.subtitle,
+        book.question,
+        ...book.motivation,
+        ...book.parts.flat(),
+      ].join(' '),
+      topics: book.topics,
+    });
+  }
   // External articles can be absent in draft previews and the pre-commit fixture.
   const optional = [work.hex, work.quality, work.ai];
   const home = new URL(href(), import.meta.env.SITE);

@@ -26,6 +26,10 @@ export default defineConfig({
   base: process.env.BASE_PATH || '/',
   output: 'static',
   trailingSlash: 'always',
-  integrations: [sitemap(), sitePdfs, searchFiles],
+  integrations: [
+    sitemap({ filter: (url) => !new URL(url).pathname.endsWith('/book/') }),
+    sitePdfs,
+    searchFiles,
+  ],
   markdown: { shikiConfig: { theme: 'github-dark', wrap: true } },
 });

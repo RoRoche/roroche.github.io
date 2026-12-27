@@ -1,4 +1,5 @@
 ---
+import { books, bookPath, statuses } from '../../data/books';
 import ExploreFurther from '../ExploreFurther.astro';
 import type { Selection } from '../../lib/content-catalog';
 import type { CollectionEntry } from 'astro:content';
@@ -15,8 +16,9 @@ const { entry, number, articles } = Astro.props;
 const { Content } = await render(entry);
 const { title, pillar, questions, practice } = entry.data;
 const permalink = new URL(href('manifesto/#' + entry.id), Astro.site).href;
+const featured = books.find((book) => bookPath(book.id) === work.book)!;
 const labels: Record<string, string> = {
-  book: 'From Code to Leadership · Book in progress',
+  book: featured.title + ' · ' + statuses[featured.status],
   teaching: 'Speaking',
   projects: 'Open Source',
   articles: 'Articles',

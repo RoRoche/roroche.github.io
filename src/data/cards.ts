@@ -55,10 +55,10 @@ export const cards = {
     'engineering knowledge.',
     'Conference talks, lightning talks and teaching.',
   ],
-  book: [
-    'From Code',
-    'to Leadership',
-    'Grow your impact. Stay close to the craft.',
+  books: [
+    'Books by',
+    'Romain Rochegude',
+    'Software engineering and technical leadership.',
   ],
 } as const;
 

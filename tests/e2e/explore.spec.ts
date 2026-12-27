@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { isolateTalkEmbeds } from './talk-embeds';
 const base = (process.env.BASE_PATH ?? '/').replace(/\/+$/, '');
-const book = base + '/book/';
+const book = base + '/books/#from-code-to-leadership';
 const talk = base + '/talks/#code-less-lead-more';
 
 test('editorial links and metadata work without JavaScript', async ({

@@ -22,7 +22,7 @@ const sections: Record<keyof typeof cards, [string, string]> = {
   articles: ['Articles', document],
   talks: ['Speaker kit', microphone],
   topics: ['Engineering topics', guides['elegant-objects'].icon],
-  book: ['Book', book],
+  books: ['Books', book],
 };
 
 export function sectionCard(id: keyof typeof cards): SocialCard {
