@@ -129,3 +129,31 @@ test('each talk has two distinct downloadable social cards', async ({
     expect(images[0].equals(images[1])).toBe(false);
   }
 });
+
+test('article cards select mobile covers and reserve high priority for the first image', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(base + '/articles/');
+  const images = page.locator('.article-image img');
+  await expect(images.first()).toHaveAttribute('fetchpriority', 'high');
+  await expect(
+    page.locator('.article-image img[fetchpriority="high"]'),
+  ).toHaveCount(1);
+  for (const img of await images.all()) {
+    if (await img.getAttribute('srcset')) {
+      await img.scrollIntoViewIfNeeded();
+      await expect(img).toHaveAttribute('srcset', /400\.webp 400w/);
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.currentSrc))
+        .toContain('/400.avif');
+    } else {
+      await expect(img).not.toHaveAttribute('sizes');
+    }
+  }
+  await expect
+    .poll(() =>
+      images.first().evaluate((el: HTMLImageElement) => el.naturalWidth),
+    )
+    .toBeGreaterThan(0);
+});

@@ -103,6 +103,8 @@ Only `status: published` (or explicit `draft: false`) is published; an explicit 
 
 Categories are `architecture`, `testing`, `devops`, `leadership`, `software-engineering`, `ai`. When omitted, the importer infers a category from tags and defaults to architecture. Keep a slug unchanged to preserve `/articles/<slug>/` permanently. The importer rejects duplicate or unsafe slugs. Each imported article gets its title, summary, date, image, tags and GitHub source link from the source metadata. Article-local Markdown images and attachment links are rewritten to local assets, including when using a base path. Use Markdown asset references and keep assets inside the article directory; external images must use HTTPS URLs. Raw HTML asset references are not rewritten.
 
+The importer generates AVIF and WebP card images at 400, 640, 800 and 1200 pixels wide for local still covers that support a 1200 × 630 crop without upscaling. Social previews keep the full WebP cover. Small covers use a single WebP. Remote, animated and SVG covers keep their original URLs.
+
 Local article imagery is copied as supplied; optimize oversized images in the articles repository before publishing. The content source is trusted Markdown maintained by the site owner, not user-submitted content.
 
 ## GitHub Pages deployment

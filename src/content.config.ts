@@ -20,6 +20,7 @@ const articles = defineCollection({
       'ai',
     ]),
     image: z.string(),
+    coverWidths: z.array(z.number().int().positive()).optional(),
     draft: z.boolean().default(false),
     source: z.url(),
   }),

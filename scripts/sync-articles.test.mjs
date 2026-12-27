@@ -247,7 +247,9 @@ for (const slug of ['hello!', 'hello-', '-hello', 'Hello', 'hello/world']) {
 
 test('imports source layout, assets and base-aware links', async (t) => {
   // Arrange
-  const { source, target } = await createArticleRepository(t);
+  const { source, target } = await createArticleRepository(t, {
+    largeCover: true,
+  });
 
   // Act
   const imported = await syncArticles(source, target, { base: '/website/' });
@@ -276,6 +278,18 @@ test('imports source layout, assets and base-aware links', async (t) => {
   const coverMetadata = await sharp(
     join(target, 'public/article-covers/an-article.webp'),
   ).metadata();
+  assert.deepEqual(data.coverWidths, [400, 640, 800, 1200]);
+  for (const width of data.coverWidths) {
+    for (const format of ['webp', 'avif']) {
+      if (format === 'webp' && width === 1200) continue;
+      const variant = await sharp(
+        join(target, `public/article-covers/an-article/${width}.${format}`),
+      ).metadata();
+      assert.equal(variant.width, width);
+      assert.equal(variant.height, (width * 630) / 1200);
+      assert.equal(variant.format, format === 'avif' ? 'heif' : 'webp');
+    }
+  }
   assert.equal(coverMetadata.format, 'webp');
   assert.ok(coverMetadata.width <= 1200);
   assert.ok(coverMetadata.height <= 630);
@@ -283,7 +297,9 @@ test('imports source layout, assets and base-aware links', async (t) => {
 
 test('removes previously published content and cover when the article becomes a draft', async (t) => {
   // Arrange
-  const { source, target, article } = await createArticleRepository(t);
+  const { source, target, article } = await createArticleRepository(t, {
+    largeCover: true,
+  });
   await syncArticles(source, target, { base: '/website/' });
   await markAsDraft(article);
   const articlePath = join(target, 'src/content/articles/an-article.md');
@@ -296,6 +312,9 @@ test('removes previously published content and cover when the article becomes a 
   assert.equal(imported, 0);
   await assert.rejects(access(articlePath));
   await assert.rejects(access(coverPath));
+  await assert.rejects(
+    access(join(target, 'public/article-covers/an-article')),
+  );
 });
 
 test('ignores hidden and dependency directories and files other than post.md', async (t) => {
@@ -466,6 +485,7 @@ test('does not enlarge small cover images', async (t) => {
   const metadata = await sharp(
     join(target, 'public/article-covers/small.webp'),
   ).metadata();
+  await assert.rejects(access(join(target, 'public/article-covers/small')));
   assert.equal(metadata.width, 20);
   assert.equal(metadata.height, 10);
 });

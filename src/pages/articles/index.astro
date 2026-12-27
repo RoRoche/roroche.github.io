@@ -56,11 +56,7 @@ const articles = await getArticles();
       <div class="article-gallery" data-article-gallery>
         <div class="article-grid" data-article-track>
           {articles.map((article, index) => (
-            <ArticleCard
-              article={article}
-              priority={index === 0}
-              eager={index < 3}
-            />
+            <ArticleCard article={article} priority={index === 0} />
           ))}
         </div>
         <div class="article-gallery-controls" data-article-controls hidden>

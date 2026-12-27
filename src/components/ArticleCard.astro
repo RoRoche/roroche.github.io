@@ -5,9 +5,22 @@ import { labels } from '../data/site';
 interface Props {
   article: CollectionEntry<'articles'>;
   priority?: boolean;
-  eager?: boolean;
 }
-const { article, priority = false, eager = false } = Astro.props;
+const { article, priority = false } = Astro.props;
+const { image, coverWidths } = article.data;
+const sizes = coverWidths
+  ? '(max-width: 700px) calc(100vw - 76px), (max-width: 1000px) calc(100vw - 92px), (max-width: 1100px) calc(100vw - 136px), (max-width: 1336px) calc(33.33vw - 92px), 354px'
+  : undefined;
+const srcset = (format: 'webp' | 'avif') =>
+  coverWidths
+    ?.map((width) => {
+      const path =
+        width === 1200 && format === 'webp'
+          ? image
+          : `/article-covers/${article.id}/${width}.${format}`;
+      return `${asset(path)} ${width}w`;
+    })
+    .join(', ');
 ---
 
 <article class="article-card">
@@ -17,14 +30,21 @@ const { article, priority = false, eager = false } = Astro.props;
     tabindex="-1"
     aria-hidden="true"
   >
-    <img
-      src={asset(article.data.image)}
-      alt=""
-      width="1200"
-      height="630"
-      loading={priority || eager ? 'eager' : 'lazy'}
-      fetchpriority={priority || eager ? 'high' : undefined}
-    />
+    <picture>
+      {coverWidths && (
+        <source type="image/avif" srcset={srcset('avif')} sizes={sizes} />
+      )}
+      <img
+        srcset={srcset('webp')}
+        sizes={sizes}
+        src={asset(article.data.image)}
+        alt=""
+        width="1200"
+        height="630"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchpriority={priority ? 'high' : undefined}
+      />
+    </picture>
   </a>
   <div class="article-meta">
     <span class="eyebrow">{labels[article.data.category]}</span>

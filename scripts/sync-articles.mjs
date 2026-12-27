@@ -139,7 +139,8 @@ export async function syncArticles(
     prepared.push({
       slug,
       directory,
-      markdown: matter.stringify(rewritten, normalized),
+      rewritten,
+      normalized,
       coverPath,
     });
   }
@@ -152,7 +153,6 @@ export async function syncArticles(
   await mkdir(covers, { recursive: true });
   await writeFile(join(output, '.gitkeep'), '');
   for (const post of prepared) {
-    await writeFile(join(output, `${post.slug}.md`), post.markdown);
     await cp(post.directory, join(assets, post.slug), {
       recursive: true,
       filter: (path) =>
@@ -162,17 +162,37 @@ export async function syncArticles(
           .some((p) => p.startsWith('.') && p !== ''),
     });
     if (post.coverPath) {
-      await sharp(post.coverPath)
-        .rotate()
-        .resize({
-          width: 1200,
-          height: 630,
+      const source = sharp(post.coverPath).rotate();
+      const resize = (width) =>
+        source.clone().resize({
+          width,
+          height: Math.round((width * 630) / 1200),
           fit: 'cover',
           withoutEnlargement: true,
-        })
+        });
+      const { width, height } = await resize(1200)
         .webp({ quality: 72 })
         .toFile(join(covers, `${post.slug}.webp`));
+      if (width === 1200 && height === 630) {
+        const widths = [400, 640, 800, 1200];
+        await mkdir(join(covers, post.slug), { recursive: true });
+        for (const size of widths) {
+          const path = join(covers, post.slug, String(size));
+          await resize(size)
+            .avif({ quality: 65, effort: 4 })
+            .toFile(path + '.avif');
+          if (size < 1200)
+            await resize(size)
+              .webp({ quality: 78 })
+              .toFile(path + '.webp');
+        }
+        post.normalized.coverWidths = widths;
+      }
     }
+    await writeFile(
+      join(output, `${post.slug}.md`),
+      matter.stringify(post.rewritten, post.normalized),
+    );
   }
   console.log(
     `Imported ${prepared.length} article(s); skipped ${posts.length - prepared.length} unpublished article(s).`,

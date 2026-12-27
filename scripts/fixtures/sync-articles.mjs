@@ -42,7 +42,7 @@ export const animatedGif = Buffer.from(
   'base64',
 );
 
-export async function createArticleRepository(t) {
+export async function createArticleRepository(t, { largeCover = false } = {}) {
   const temp = await mkdtemp(join(tmpdir(), 'articles-test-'));
   t.after(() => rm(temp, { recursive: true, force: true }));
   const source = join(temp, '.external/source');
@@ -51,8 +51,8 @@ export async function createArticleRepository(t) {
   await mkdir(article, { recursive: true });
   await sharp({
     create: {
-      width: 1600,
-      height: 900,
+      width: largeCover ? 1600 : 160,
+      height: largeCover ? 900 : 90,
       channels: 3,
       background: '#ffffff',
     },
