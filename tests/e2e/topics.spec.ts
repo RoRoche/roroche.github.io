@@ -63,6 +63,12 @@ test('the topic directory and all resource lists work without JavaScript', async
           (id) => root + id + '/',
         ),
       );
+    } else if (url === root + 'leadership/') {
+      expect(related).toEqual(
+        ['architecture', 'craftsmanship', 'developer-experience', 'ai'].map(
+          (id) => root + id + '/',
+        ),
+      );
     } else expect(related.length).toBeLessThanOrEqual(3);
     expect(related).not.toContain(url);
     expect(entries.map((i) => i.url)).toEqual(expect.arrayContaining(related));
@@ -105,6 +111,10 @@ for (const [topic, headline] of [
   ['quality', 'Sustainable speed comes from quality.'],
   ['automation', 'Automation is an engineering responsibility.'],
   [
+    'leadership',
+    'Your impact as a technical leader extends beyond the code you write.',
+  ],
+  [
     'ai',
     'AI changes how we write software. It raises the bar for engineering excellence.',
   ],
@@ -138,6 +148,23 @@ for (const [topic, headline] of [
         for (const name of ['eoconfig', 'eorules', 'kstreamsmatchers']) {
           await expect(
             page.locator('.topic-group a[href$="/open-source/' + name + '/"]'),
+          ).toHaveCount(1);
+        }
+      }
+      if (topic === 'leadership') {
+        await expect(section.locator('.topic-references a')).toHaveText([
+          'Culture Code ↗',
+          'Code Ahead ↗',
+        ]);
+        await expect(section).toContainText('ISIMA');
+        await expect(section).toContainText('From Code to Leadership');
+        for (const path of [
+          'manifesto/#10-leadership',
+          'talks/#code-less-lead-more',
+          'book/',
+        ]) {
+          await expect(
+            page.locator('.topic-start a[href$="/' + path + '"]'),
           ).toHaveCount(1);
         }
       }

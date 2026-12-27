@@ -424,6 +424,38 @@ export const guides: Record<Topic, Guide> = {
     ],
   },
   leadership: {
+    related: ['architecture', 'craftsmanship', 'developer-experience', 'ai'],
+    perspective: {
+      headline:
+        'Your impact as a technical leader extends beyond the code you write.',
+      paragraphs: [
+        'As I moved from development into software architecture and technical management, I had to learn when to leave the keyboard to someone else. Every problem I systematically solve for my team may become a missed opportunity for someone else to grow.',
+        'Staying close to the code helps me understand the challenges engineers face. I try to lead by example where one contribution can help several people, whether that means pairing on a difficult test or making an architectural trade-off explicit.',
+        'Teaching at ISIMA reminds me to adapt my guidance. One student may need a worked example. Another may just need time to explore a solution and enough trust to question mine. I bring the same approach to coaching and mentoring engineers.',
+        'When every decision needs my approval, I look for context I have kept to myself. Sharing the constraints, agreeing on who can decide and making it safe to disagree help a team take collective ownership. Repeated last-minute rescues are a warning that too much depends on one person.',
+        'Writing From Code to Leadership makes me examine how I judge my own progress. Who can make a hard decision in my absence? Who is now mentoring a colleague? Can the team keep delivering quality work at a sustainable pace?',
+        'As AI changes how software is produced, technical leaders must protect the team’s ability to understand, challenge and own what it delivers.',
+        'Great technical leaders make themselves less indispensable.',
+        'If I left the team tomorrow, what would continue to work, what would stop working, and who would be ready to take over?',
+      ],
+      convictions: [
+        'Technical leadership is about multiplying engineering capabilities.',
+        'Delegation requires transferring context, responsibility and decision-making authority.',
+        'Great leaders develop future leaders.',
+      ],
+      references: [
+        {
+          title: 'Culture Code',
+          authors: 'OCTO Technology',
+          url: 'https://publication.octo.com/fr/telechargement-livre-blanc-culture-code',
+        },
+        {
+          title: 'Code Ahead',
+          authors: 'Yegor Bugayenko',
+          url: 'https://www.yegor256.com/code-ahead.html',
+        },
+      ],
+    },
     description:
       'Explore the shift from writing code to coaching engineers and helping teams own their decisions.',
     icon: 'M9 8a3 3 0 1 0 6 0 3 3 0 1 0-6 0M5 21v-2a7 6 0 0 1 14 0v2M4 6v6m-3-3h6',
