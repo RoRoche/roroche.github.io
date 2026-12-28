@@ -214,9 +214,18 @@ h3 {
 .site-header nav a {
   padding: 12px 0;
 }
-.site-header nav a[aria-current] {
+.site-header nav a[aria-current]:not(.contact-link) {
+  position: relative;
   color: var(--accent);
-  box-shadow: 0 1px var(--accent);
+}
+.site-header nav a[aria-current]:not(.contact-link):after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  background: currentColor;
+  pointer-events: none;
 }
 .site-header nav .contact-link {
   display: inline-flex;
@@ -231,7 +240,6 @@ h3 {
 .site-header nav .contact-link[aria-current] {
   background: var(--accent);
   color: var(--button-text);
-  box-shadow: none;
 }
 .contact-cta {
   padding-block: 2.5rem;
