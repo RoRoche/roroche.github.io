@@ -1,0 +1,102 @@
+---
+import { href } from '../lib/content';
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+const feed = href('rss.xml');
+const url = new URL(feed, Astro.site).href;
+---
+
+<div class:list={['feed-subscription', { compact }]} data-pagefind-ignore>
+  {!compact && (
+    <>
+      <h2>Follow my writing.</h2>
+      <p>
+        Get my latest articles on software engineering, architecture and
+        technical leadership directly in your feed reader. No algorithm. No
+        newsletter. Just articles.
+      </p>
+    </>
+  )}
+  <div class="feed-actions">
+    <a class="text-link" href={feed}>
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle cx="5" cy="19" r="2" fill="currentColor" />
+        <path
+          d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+        />
+      </svg>
+      Open RSS feed ↗
+    </a>
+    <button type="button" hidden>
+      Copy feed URL
+    </button>
+    <span class="sr-only" role="status"></span>
+  </div>
+  <span class="feed-url" hidden>
+    {url}
+  </span>
+</div>
+<script>
+  import { enableCopy } from '../scripts/code-copy';
+  for (const feed of document.querySelectorAll('.feed-subscription'))
+    enableCopy(feed, '.feed-url', 'Copied ✓');
+</script>
+<style>
+  .feed-subscription:not(.compact) {
+    margin-block: 2.5rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .feed-subscription h2 {
+    margin: 0;
+    font-size: 1.55rem;
+  }
+  .feed-subscription p {
+    margin: 0.75rem 0 1rem;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  .feed-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+  }
+  .feed-actions a {
+    gap: 0.5rem;
+    min-height: 2.5rem;
+  }
+  svg,
+  button {
+    color: var(--accent);
+  }
+  button {
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0.6rem 0.9rem;
+    min-width: 8rem;
+  }
+  button:hover {
+    border-color: currentColor;
+  }
+  .feed-url {
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+  }
+</style>

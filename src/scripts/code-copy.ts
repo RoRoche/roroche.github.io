@@ -1,7 +1,11 @@
-export function enableCopy(sample: Element, source = 'pre > code') {
+export function enableCopy(
+  sample: Element,
+  source = 'pre > code',
+  successLabel?: string,
+) {
   const button = sample.querySelector('button')!;
   const status = sample.querySelector('[role=status]')!;
-  const code = sample.querySelector(source)!;
+  const code = sample.querySelector<HTMLElement>(source)!;
   const french = button.lang === 'fr';
   const initial = button.textContent;
   let timer: number | undefined;
@@ -13,12 +17,13 @@ export function enableCopy(sample: Element, source = 'pre > code') {
       status.textContent = french
         ? 'Texte copié dans le presse-papiers'
         : 'Copied to clipboard';
-      button.textContent = french ? 'Copié' : 'Copied';
+      button.textContent = successLabel ?? (french ? 'Copié' : 'Copied');
       timer = window.setTimeout(() => {
         button.textContent = initial;
         status.textContent = '';
       }, 2000);
     } catch {
+      code.hidden = false;
       const range = document.createRange();
       range.selectNodeContents(code);
       const selection = window.getSelection();
