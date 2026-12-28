@@ -1,5 +1,21 @@
 import { readFileSync } from 'node:fs';
 
+import { linkSummary, summarize } from './site-metrics.mjs';
+
+export function loadLinks() {
+  const { LINK_RUN, LINK_DATE } = process.env;
+  if (!LINK_RUN || !LINK_DATE) return null;
+  try {
+    return linkSummary(
+      JSON.parse(readFileSync('.external/links/audit.json', 'utf8')).counts,
+      LINK_RUN,
+      LINK_DATE,
+    );
+  } catch {
+    console.warn('Invalid external link report');
+    return null;
+  }
+}
 const sha = /^[0-9a-f]{40}$/;
 const count = (n) => Number.isSafeInteger(n) && n > 0;
 export function validateReport(report, commit, run, groups) {
@@ -32,16 +48,16 @@ export function validateReport(report, commit, run, groups) {
   return { version, commit, run, articles, date, unit, browser, flaky, scores };
 }
 
-export function loadReport(groups) {
+export function loadReport(groups, collect) {
   const { QUALITY_COMMIT: commit, QUALITY_RUN: run } = process.env;
   if (!commit || !run) return null;
   try {
-    return validateReport(
-      JSON.parse(readFileSync('.external/validation/quality.json', 'utf8')),
-      commit,
-      run,
-      groups,
+    const raw = JSON.parse(
+      readFileSync('.external/validation/quality.json', 'utf8'),
     );
+    const report = validateReport(raw, commit, run, groups);
+    if (raw.timings) return { report, ...summarize(raw, collect) };
+    return { report, rows: [], summary: null };
   } catch {
     console.warn(
       'No matching validation report. Showing configured thresholds only.',

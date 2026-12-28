@@ -1,7 +1,22 @@
 ---
 import { href } from '../lib/content';
-import { groups, report } from '../lib/website-quality';
+import { metrics, stale } from '../lib/site-metrics.mjs';
+import {
+  groups,
+  report,
+  validation,
+  links,
+  assertions,
+  collect,
+} from '../lib/website-quality';
 import { readFileSync } from 'node:fs';
+const summary = validation?.summary;
+const format = (key: string, value: number) =>
+  key === 'CLS'
+    ? String(Number(value.toFixed(4)))
+    : key === 'TBT'
+      ? Math.round(value) + ' ms'
+      : Number((value / 1000).toFixed(3)) + ' s';
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
 const tools = Object.entries({
   Astro: 'astro',
@@ -140,6 +155,12 @@ const stages = [
       </span>
     ))}
   </p>
+  <p>
+    <strong>Quality is measurable.</strong> Every change to this website goes
+    through automated verification. The results below come directly from the
+    delivery pipeline and reflect the engineering standards I apply to my own
+    work.
+  </p>
   {report ? (
     <div class="results">
       <p>
@@ -150,6 +171,7 @@ const stages = [
         <time datetime={report.date}>
           {report.date.slice(0, 16).replace('T', ' ')} UTC
         </time>
+        {stale(report.date) && ' · Over 14 days old'}
       </p>
       <p>
         Site{' '}
@@ -191,9 +213,9 @@ const stages = [
         </tbody>
       </table>
       <p>
-        Lighthouse shows the lowest page median for each category across the
-        home, Articles and About pages. The mutation score covers the selected
-        modules only.
+        Lighthouse shows the lowest page median for each category across the{' '}
+        {collect.url.length} sampled pages. The mutation score covers the
+        selected modules only.
       </p>
       <a href={href('quality/' + report.commit + '.json')}>
         View the validation data (JSON) ↗
@@ -207,8 +229,169 @@ const stages = [
       </a>
     </p>
   )}
+  <div class="gates">
+    {summary && (
+      <article>
+        <h3>Technical SEO</h3>
+        <p>
+          The audit compares indexable pages with the sitemap. Warnings are
+          advisory.
+        </p>
+        <dl>
+          <div>
+            <dt>Pages audited</dt>
+            <dd>{summary.seo.pages}</dd>
+          </div>
+          <div>
+            <dt>Indexable pages</dt>
+            <dd>{summary.seo.indexable}</dd>
+          </div>
+          <div>
+            <dt>Sitemap coverage</dt>
+            <dd>
+              {Number(
+                ((100 * summary.seo.listed) / summary.seo.indexable).toFixed(2),
+              )}
+              %
+            </dd>
+          </div>
+          <div>
+            <dt>Errors</dt>
+            <dd>{summary.seo.errors}</dd>
+          </div>
+          <div>
+            <dt>Warnings</dt>
+            <dd>{summary.seo.warnings}</dd>
+          </div>
+        </dl>
+      </article>
+    )}
+    <article>
+      <h3>External links</h3>
+      {links ? (
+        <>
+          <p>
+            Full weekly audit ·{' '}
+            <time datetime={links.date}>{links.date.slice(0, 10)}</time>
+            {stale(links.date) && ' · Over 14 days old'}
+          </p>
+          <dl>
+            <div>
+              <dt>Healthy</dt>
+              <dd>{links.healthy}</dd>
+            </div>
+            <div>
+              <dt>Broken</dt>
+              <dd>{links.broken}</dd>
+            </div>
+            <div>
+              <dt>Redirects</dt>
+              <dd>{links.redirected}</dd>
+            </div>
+            <div>
+              <dt>Unreachable</dt>
+              <dd>{links.unreachable}</dd>
+            </div>
+          </dl>
+          <a href={repository + '/actions/runs/' + links.run}>
+            View link audit ↗
+          </a>
+        </>
+      ) : (
+        <p>No full link audit is available for this build.</p>
+      )}
+    </article>
+  </div>
+  {summary && (
+    <div class="results">
+      <h3>Loading performance</h3>
+      <p>
+        Lighthouse simulates a mobile visit in the lab. For each metric, I take
+        the median of {collect.numberOfRuns} runs per page and show the highest
+        median. These targets are advisory.
+      </p>
+      <table>
+        <caption>Mobile lab results</caption>
+        <thead>
+          <tr>
+            <th scope="col">Metric</th>
+            <th scope="col">Highest</th>
+            <th scope="col">Target</th>
+          </tr>
+        </thead>
+        <tbody>
+          {metrics.map(([key, label, id]) => {
+            const target = assertions[id][1].maxNumericValue;
+            const value = summary.performance[key];
+            return (
+              <tr>
+                <th scope="row">
+                  {label} ({key})
+                </th>
+                <td>
+                  {format(key, value)}
+                  {value > target && ' (above target)'}
+                </td>
+                <td>≤ {format(key, target)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <details>
+        <summary>Compare page medians</summary>
+        <table class="medians">
+          <caption>Median mobile measurements by page</caption>
+          <thead>
+            <tr>
+              <th scope="col">Page</th>
+              {metrics.map(([key]) => (
+                <th scope="col">{key}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {validation?.rows.map(({ path, values }) => (
+              <tr>
+                <th scope="row">{path}</th>
+                {metrics.map(([key], i) => (
+                  <td>{format(key, values[i])}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </div>
+  )}
 </section>
 <style>
+  summary {
+    cursor: pointer;
+    color: var(--accent);
+  }
+  .medians th {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 44rem) {
+    .medians {
+      table-layout: fixed;
+    }
+    .medians tr {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      text-align: center;
+    }
+    .medians th:first-child {
+      grid-column: 1 / -1;
+      border: 0;
+      padding-bottom: 0;
+    }
+    .medians td {
+      overflow-wrap: anywhere;
+    }
+  }
+
   .versions {
     display: flex;
     flex-wrap: wrap;

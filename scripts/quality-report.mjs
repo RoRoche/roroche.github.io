@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
+import { metrics, summarize } from '../src/lib/site-metrics.mjs';
 import lighthouse from '../lighthouserc.cjs';
 
 export default async function* reporter(events) {
@@ -23,6 +24,46 @@ function percent(n) {
     throw new Error('Invalid measurement');
   return n;
 }
+function median(values) {
+  values.sort((a, b) => a - b);
+  const mid = Math.floor(values.length / 2);
+  return values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
+}
+
+export function measurements(
+  records,
+  audit,
+  collect = lighthouse.ci.collect,
+  load = read,
+) {
+  const { pages, indexable, listed, errors, warnings } = audit;
+  const seo = {
+    pages,
+    indexable,
+    listed,
+    errors: errors.length,
+    warnings: warnings.length,
+  };
+  const timings = collect.url.map((url) => {
+    const runs = records
+      .filter((row) => row.url === url)
+      .map((row) => load(row.jsonPath).audits);
+    if (runs.length !== collect.numberOfRuns)
+      throw new Error('Incomplete timings');
+    const values = metrics.map(([, , key]) =>
+      median(
+        runs.map((run) => {
+          const n = run[key].numericValue;
+          if (!Number.isFinite(n) || n < 0) throw new Error('Invalid ' + key);
+          return n;
+        }),
+      ),
+    );
+    return { path: new URL(url).pathname, values };
+  });
+  summarize({ seo, timings }, collect);
+  return { seo, timings };
+}
 export function lighthouseScores(records, collect = lighthouse.ci.collect) {
   const pages = collect.url.map((url) => {
     const runs = records.filter((row) => row.url === url);
@@ -38,13 +79,8 @@ export function lighthouseScores(records, collect = lighthouse.ci.collect) {
     SEO: 'seo',
   })) {
     const medians = pages.map((runs) => {
-      const values = runs
-        .map((run) => percent(100 * run.summary[key]))
-        .sort((a, b) => a - b);
-      const middle = Math.floor(values.length / 2);
-      return values.length % 2
-        ? values[middle]
-        : (values[middle - 1] + values[middle]) / 2;
+      const values = runs.map((run) => percent(100 * run.summary[key]));
+      return median(values);
     });
     scores[label] = Math.min(...medians);
   }
@@ -80,9 +116,10 @@ if (import.meta.main) {
     const { stats } = read('.external/browser.json');
     if (stats.unexpected || !stats.expected)
       throw new Error('Missing successful Playwright run');
+    const records = read('.lighthouseci/manifest.json');
     const scores = {
       ...coverage,
-      ...lighthouseScores(read('.lighthouseci/manifest.json')),
+      ...lighthouseScores(records),
     };
     console.log(
       JSON.stringify({
@@ -90,6 +127,7 @@ if (import.meta.main) {
         run,
         articles,
         unit,
+        ...measurements(records, read('reports/seo/audit.json')),
         browser: stats.expected,
         flaky: stats.flaky,
         scores,

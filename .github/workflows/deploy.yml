@@ -74,8 +74,28 @@ jobs:
           run-id: ${{ steps.validation.outputs.run }}
           github-token: ${{ github.token }}
           path: .external/validation
+      - name: Locate the latest successful full link audit
+        id: links
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run list --workflow links.yml --branch main --status success --limit 1 \
+            --json databaseId,startedAt --jq '.[] | "run=\(.databaseId)\ndate=\(.startedAt)"' >> "$GITHUB_OUTPUT"
+      - name: Retrieve full link audit
+        id: audit
+        if: steps.links.outputs.run != ''
+        continue-on-error: true
+        uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6.0.0
+        with:
+          name: external-links-full
+          run-id: ${{ steps.links.outputs.run }}
+          github-token: ${{ github.token }}
+          path: .external/links
       - name: Validate before publish
         env:
+          LINK_RUN: ${{ steps.audit.outcome == 'success' && steps.links.outputs.run || '' }}
+          LINK_DATE: ${{ steps.links.outputs.date }}
           QUALITY_COMMIT: ${{ github.sha }}
           QUALITY_RUN: ${{ steps.summary.outcome == 'success' && steps.validation.outputs.run || '' }}
           RAINDROP_ACCESS_TOKEN: ${{ secrets.RAINDROP_ACCESS_TOKEN }}

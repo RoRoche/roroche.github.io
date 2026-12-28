@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import reporter, {
+  measurements,
   lighthouseScores,
   mutationScore,
 } from './quality-report.mjs';
@@ -80,4 +81,63 @@ test('only a complete summary from the matching revision and run can be publishe
     { scores: { Lines: 101 } },
   ])
     assert.throws(() => check({ ...report, ...invalid }));
+});
+
+import {
+  linkSummary,
+  metrics,
+  stale,
+  summarize,
+} from '../src/lib/site-metrics.mjs';
+
+test('lab measurements use the highest page median and publish aggregates only', () => {
+  const collect = {
+    url: ['https://example.org/', 'https://example.org/about/'],
+    numberOfRuns: 3,
+  };
+  const records = [15, 1, 100, 2, 20, 21].map((jsonPath, i) => ({
+    url: collect.url[Math.floor(i / 3)],
+    jsonPath,
+  }));
+  const load = (n) => ({
+    audits: Object.fromEntries(
+      metrics.map(([, , key], i) => [
+        key,
+        { numericValue: i === 0 ? 100 - n : n },
+      ]),
+    ),
+  });
+  const audit = {
+    pages: 3,
+    indexable: 2,
+    listed: 2,
+    errors: [],
+    warnings: ['private'],
+  };
+  const data = measurements(records, audit, collect, load);
+  const { summary, rows } = summarize(data, collect);
+  assert.deepEqual(summary, {
+    seo: { pages: 3, indexable: 2, listed: 2, errors: 0, warnings: 1 },
+    performance: { FCP: 85, LCP: 20, TBT: 20, CLS: 20 },
+  });
+  assert.equal(rows[1].path, '/about/');
+  assert.throws(() => measurements(records.slice(1), audit, collect, load));
+  assert.throws(() => measurements(records, audit, collect, () => load(NaN)));
+  assert.throws(() => summarize({ ...data, timings: [] }, collect));
+  data.timings[0].values[0] = -1;
+  assert.throws(() => summarize(data, collect));
+});
+test('full audit exposes counts and provenance and expires after fourteen days', () => {
+  const counts = { healthy: 4, broken: 0, unreachable: 1, redirected: 2 };
+  const date = '2026-01-01T00:00:00Z';
+  assert.deepEqual(linkSummary({ ...counts, links: ['private'] }, '32', date), {
+    ...counts,
+    run: '32',
+    date,
+  });
+  assert.throws(() => linkSummary({ ...counts, healthy: -1 }, '32', date));
+  assert.throws(() => linkSummary(counts, '32', 'invalid'));
+  const boundary = Date.parse(date) + 14 * 86400000;
+  assert.equal(stale(date, boundary), false);
+  assert.equal(stale(date, boundary + 1), true);
 });

@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { qualityGates } from './quality-gates.mjs';
-import { loadReport } from './validation-report.mjs';
+import { loadLinks, loadReport } from './validation-report.mjs';
 import pkg from '../../package.json';
 import mutation from '../../stryker.config.json';
 
@@ -13,4 +13,10 @@ export const groups = qualityGates(
   mutation,
   lighthouse.ci,
 );
-export const report = loadReport(groups);
+export const collect = lighthouse.ci.collect;
+export const assertions = lighthouse.ci.assert.assertions;
+export const validation = loadReport(groups, collect);
+export const links = loadLinks();
+export const report = validation
+  ? { ...validation.report, ...validation.summary, ...(links ? { links } : {}) }
+  : null;

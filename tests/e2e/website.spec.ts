@@ -39,14 +39,42 @@ test('the engineering page and source references work without scripts', async ({
   await page.getByText('Results ↓').click();
   const validation = page.locator('#validation');
   await expect(validation.locator('.versions span')).toHaveCount(4);
+  await expect(
+    validation.getByRole('heading', { name: 'External links' }),
+  ).toBeVisible();
   const json = validation.getByRole('link', { name: /JSON/ });
   if (await json.count()) {
     const response = await page.request.get((await json.getAttribute('href'))!);
     expect(response.ok()).toBe(true);
     const report = await response.json();
+    expect(report).not.toHaveProperty('timings');
+    if (report.performance) {
+      await expect(validation).toContainText('Technical SEO');
+      await validation.locator('summary').click();
+      await expect(validation.locator('details tbody tr')).toHaveCount(9);
+      const table = validation.locator('details table');
+      expect(
+        await table.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      ).toBe(true);
+      expect(Object.keys(report.performance)).toEqual([
+        'FCP',
+        'LCP',
+        'TBT',
+        'CLS',
+      ]);
+    }
+    if (report.links) {
+      await expect(validation.getByText('View link audit ↗')).toHaveAttribute(
+        'href',
+        new RegExp('/runs/' + report.links.run + '$'),
+      );
+      expect(report.links).not.toHaveProperty('links');
+    }
     expect(report.commit).toBe(process.env.QUALITY_COMMIT);
     expect(report.run).toBe(process.env.QUALITY_RUN);
-    await expect(validation.locator('tbody tr')).toHaveCount(8);
+    await expect(
+      validation.locator('table').first().locator('tbody tr'),
+    ).toHaveCount(8);
     await expect(validation).toContainText(report.unit + ' unit tests');
     await expect(validation).toContainText(report.browser + ' browser tests');
   } else {
@@ -101,6 +129,12 @@ for (const width of [390, 1280]) {
         { maxDiffPixels: 2 },
       );
     }
+    await expect(page.locator('#validation .versions + p')).toHaveScreenshot(
+      'results-' + width + '.png',
+      { maxDiffPixels: 2 },
+    );
+    // Variable report heights shift the following example by fractional pixels.
+    await page.addStyleTag({ content: '#validation{display:none}' });
     const example = page.locator('#principles details').first();
     await example.locator('summary').click();
     await page.mouse.move(0, 0);
