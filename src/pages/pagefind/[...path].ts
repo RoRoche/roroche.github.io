@@ -85,7 +85,7 @@ export async function getStaticPaths() {
     'Get in touch about speaking, conferences, Java User Groups, podcasts, teaching, writing and collaboration.',
   );
   add(
-    'Pages',
+    'Case studies',
     website.path,
     website.title,
     [

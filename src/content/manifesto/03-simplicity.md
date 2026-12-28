@@ -15,7 +15,7 @@ practice:
     'Recognize code deletion as a valuable engineering contribution.',
   ]
 work: ['hex', 'config', 'rules']
-reading: ['brooks', 'elegant', 'design', 'teams']
+reading: ['brooks', 'elegant', 'design', 'cleanArchitecture', 'teams']
 questions: []
 ---
 

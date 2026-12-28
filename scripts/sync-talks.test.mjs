@@ -59,7 +59,10 @@ test('Slidev import keeps bilingual abstracts and ignores private notes and excl
   );
   const session = readDecks(root).find((d) => d.id === quality);
   for (const lang of ['en', 'fr'])
-    assert.equal(session[lang].title, 'Why Quality Makes You Faster ⚡');
+    assert.equal(session[lang].title, 'Why quality makes you faster ⚡');
+  deck('mutation-testing', 15);
+  const mutation = readDecks(root).find((d) => d.id === 'mutation-testing');
+  assert.equal(mutation.en.title, 'Your tests are lying to you 🧬');
   deck('workshop', 120);
   assert.throws(() => readDecks(root), /workshop/);
 });

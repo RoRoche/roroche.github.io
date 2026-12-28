@@ -64,6 +64,9 @@ const bookmarks = await getHomepageBookmarks();
       description: site.description,
       url,
       author: person,
+      publisher: person,
+      about: person,
+      inLanguage: 'en',
     },
   ]}
 >
@@ -85,8 +88,8 @@ const bookmarks = await getHomepageBookmarks();
         </span>
       </h1>
       <p class="hero-description">
-        I’m Romain. I connect thoughtful architecture, uncompromising quality
-        and human leadership to help engineers do their best work.
+        I’m Romain Rochegude. I help teams build reliable software through
+        architecture, automation and technical leadership.
       </p>
       <div class="actions">
         <a class="button" href={href('articles/')}>

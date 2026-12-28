@@ -1,4 +1,6 @@
 ---
+import { website } from '../../data/website';
+import { href } from '../../lib/content';
 import Layout from '../../layouts/Layout.astro';
 import { getStudies, readingTime, studyPath } from '../../lib/studies';
 import '../../styles/studies.css';
@@ -19,13 +21,20 @@ const description =
       author: person,
       name: 'Case Studies',
       description,
-      hasPart: studies
-        .filter((s) => !s.data.draft)
-        .map(({ id, data }) => ({
-          '@type': 'Article' as const,
-          headline: data.title,
-          url: new URL(studyPath(id), url).href,
-        })),
+      hasPart: [
+        ...studies
+          .filter((s) => !s.data.draft)
+          .map(({ id, data }) => ({
+            '@type': 'Article' as const,
+            headline: data.title,
+            url: new URL(studyPath(id), url).href,
+          })),
+        {
+          '@type': 'WebPage',
+          name: website.title,
+          url: new URL(href(website.path), url).href,
+        },
+      ],
     },
   ]}
 >
@@ -35,8 +44,8 @@ const description =
       Case Studies<span class="accent">.</span>
     </h1>
     <p>
-      What I changed, why I chose that approach and what happened after the work
-      passed into other hands.
+      How I automate releases, help teams take ownership of their pipelines and
+      measure the quality of this website.
     </p>
   </section>
   <div class="container studies">
@@ -62,5 +71,27 @@ const description =
         </div>
       </article>
     ))}
+    <article class="study-card">
+      <p class="eyebrow">
+        {String(studies.length + 1).padStart(2, '0')} / Web engineering
+      </p>
+      <h2>
+        <a href={href(website.path)}>{website.title}</a>
+      </h2>
+      <p>
+        How can I catch broken links, accessibility issues and performance
+        regressions before publishing a change?
+      </p>
+      <dl>
+        <dt>Context</dt>
+        <dd>A personal site built with Astro and GitHub Pages</dd>
+        <dt>My role</dt>
+        <dd>Designer, developer and maintainer</dd>
+      </dl>
+      <div>
+        <span>Ongoing</span>
+        <span aria-hidden="true">Read case study →</span>
+      </div>
+    </article>
   </div>
 </Layout>

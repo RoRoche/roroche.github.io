@@ -53,6 +53,8 @@ const copyrightYear =
   currentYear > siteStartYear
     ? `${siteStartYear}-${currentYear}`
     : String(siteStartYear);
+const googleVerification = process.env.GOOGLE_SITE_VERIFICATION;
+const bingVerification = process.env.BING_SITE_VERIFICATION;
 const nav = [
   ['Topics', 'topics/'],
   ['Articles', 'articles/'],
@@ -69,6 +71,12 @@ const nav = [
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    {Astro.url.pathname === href() && googleVerification && (
+      <meta name="google-site-verification" content={googleVerification} />
+    )}
+    {Astro.url.pathname === href() && bingVerification && (
+      <meta name="msvalidate.01" content={bingVerification} />
+    )}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link
       rel="preload"
@@ -170,7 +178,11 @@ const nav = [
           <a
             href={href(path)}
             aria-current={
-              Astro.url.pathname.startsWith(href(path)) ? 'page' : undefined
+              Astro.url.pathname.startsWith(href(path)) ||
+              (path === 'case-studies/' &&
+                Astro.url.pathname === href('about-this-website/'))
+                ? 'page'
+                : undefined
             }
           >
             {label}

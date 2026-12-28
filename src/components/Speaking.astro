@@ -1,4 +1,5 @@
 ---
+import { abstractParts } from '../lib/talk-abstract';
 import ExploreFurther from './ExploreFurther.astro';
 import type { catalog } from '../lib/content-catalog';
 interface Props {
@@ -151,7 +152,11 @@ const invitation = href('contact/') + '#speaking';
                 {languages.map((lang) => (
                   <div class="abstract" lang={lang} data-lang={lang}>
                     {deck[lang].abstract.map((text) => (
-                      <p>{text}</p>
+                      <p>
+                        {abstractParts(text).map((part, i) =>
+                          i % 2 === 1 ? <em>{part}</em> : part,
+                        )}
+                      </p>
                     ))}
                     <a class="text-link" href={invitation}>
                       {lang === 'en'

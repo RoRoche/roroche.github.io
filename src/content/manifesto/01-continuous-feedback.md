@@ -11,7 +11,7 @@ practice:
     'Revisit previous decisions as the system and its requirements evolve.',
   ]
 work: ['diagram', 'rules', 'hex']
-reading: []
+reading: ['flow']
 questions: []
 ---
 

@@ -263,3 +263,11 @@ The Pages workflow downloads the summary from a successful validation of the sam
 The Results section also shows technical SEO counts and the highest page median for each mobile lab metric. The public JSON includes aggregate FCP, LCP and TBT in milliseconds and unitless CLS. The HTML comparison table shows individual page medians. Pages retrieves the latest successful full link audit on main separately and publishes only its counts, run ID and date. The page flags results older than 14 days at build time. To preview that audit, place its `audit.json` in `.external/links/` and set `LINK_RUN` and `LINK_DATE` (UTC timestamp).
 
 To preview a real report locally, extract its `quality.json` into `.external/validation/` and set `QUALITY_COMMIT` and `QUALITY_RUN` to the artifact's site SHA and Actions run ID for both build and browser tests. Without those variables the build ignores local reports.
+
+### Search engine ownership and indexing
+
+1. In [Google Search Console](https://search.google.com/search-console), add the URL-prefix property `https://roroche.github.io/`. Choose HTML tag verification.
+2. In [GitHub Actions repository variables](https://github.com/RoRoche/roroche.github.io/settings/variables/actions), set `GOOGLE_SITE_VERIFICATION` to the verification tag's `content` value only. For [Bing Webmaster Tools](https://www.bing.com/webmasters/), import the verified Google property or set `BING_SITE_VERIFICATION` to the Bing HTML tag's content value. These identifiers appear in public HTML. Never enter account credentials.
+3. After the next successful Pages deployment, verify the property in each console. Keep the variables set for subsequent builds. Check that the [robots file](https://roroche.github.io/robots.txt) and [sitemap index](https://roroche.github.io/sitemap-index.xml) return HTTP 200.
+4. Submit `https://roroche.github.io/sitemap-index.xml`. Inspect the homepage and About page in Search Console, confirm the selected canonical URLs and request indexing if needed.
+5. Link public professional profiles to the canonical homepage. Monitor impressions, clicks and average position for the query `Romain Rochegude` in the Performance report.

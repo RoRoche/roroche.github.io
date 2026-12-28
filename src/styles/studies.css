@@ -8,9 +8,6 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--accent);
-  background: var(--panel);
   padding: clamp(1.3rem, 3vw, 2.7rem);
 }
 .study-card h2 {

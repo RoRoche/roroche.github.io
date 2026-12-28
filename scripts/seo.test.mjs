@@ -139,3 +139,19 @@ test('audit reports metadata, broken links, duplicate and unreachable pages toge
   ])
     assert.ok(errors.includes(problem), errors);
 });
+
+test('external HTTP links must open separately while local anchors and mail links stay unrestricted', (t) => {
+  const { dir, write, html } = fixture(t);
+  const render = (attributes) =>
+    write(
+      'index.html',
+      html.replace(
+        '</body>',
+        `<a href="mailto:test@example.org">Mail</a><a href="//other.example/" ${attributes}>Other</a></body>`,
+      ),
+    );
+  render('');
+  assert.match(audit(dir, root).errors.join(), /Unsafe external link/);
+  render('target="_blank" rel="noopener noreferrer"');
+  assert.deepEqual(audit(dir, root).errors, []);
+});

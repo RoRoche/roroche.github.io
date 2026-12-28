@@ -26,6 +26,17 @@ test('Speaking works without scripts or Sessionize', async ({
       await expect(item.locator('p:visible').first()).toHaveText(
         deck[lang].abstract[0],
       );
+      if (deck.id === 'elegant-objects') {
+        const abstract = item.locator('.abstract:visible');
+        await expect(abstract.locator('em')).toHaveText(
+          Array(3).fill('Elegant Objects'),
+        );
+        await expect(abstract.locator('em').first()).toHaveCSS(
+          'font-style',
+          'italic',
+        );
+        await expect(abstract).not.toContainText('_Elegant Objects_');
+      }
       await expect(item.locator('.abstract a:visible')).toHaveAttribute(
         'href',
         base + '/contact/#speaking',

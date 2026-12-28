@@ -1,3 +1,4 @@
+import { abstractText } from './talk-abstract';
 import { getCollection } from 'astro:content';
 import { books, bookPath } from '../data/books';
 import { projects } from '../data/projects';
@@ -88,9 +89,9 @@ export async function catalog() {
       'Talks',
       'talks/#' + id,
       en.title,
-      en.abstract[0],
+      abstractText(en.abstract[0]),
       fr.title,
-      [...en.abstract.slice(1), ...fr.abstract].join(' '),
+      [...en.abstract.slice(1), ...fr.abstract].map(abstractText).join(' '),
     );
   for (const book of books) {
     items.push({

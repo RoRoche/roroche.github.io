@@ -12,7 +12,12 @@ test('case studies navigation, contents and diagrams work without scripts', asyn
   await expect(
     page.locator('header nav a[href$="/open-source/"] + a'),
   ).toHaveText('Case Studies');
-  await expect(page.locator('.study-card')).toHaveCount(ids.length);
+  await expect(page.locator('.study-card')).toHaveCount(ids.length + 1);
+  await page.getByRole('link', { name: 'Engineering This Website' }).click();
+  await expect(page.locator('.engineering .page-intro')).toContainText(
+    'Case study',
+  );
+  await page.getByText('← All case studies').click();
   for (const id of ids) {
     await page.locator('.study-card a[href="' + root + id + '/"]').click();
     await expect(page.locator('header nav [aria-current]')).toHaveText(

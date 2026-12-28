@@ -1,4 +1,5 @@
 ---
+import { abstractText } from '../lib/talk-abstract';
 import { catalog, metadata } from '../lib/content-catalog';
 import Speaking from '../components/Speaking.astro';
 import decks from '../data/decks.json';
@@ -101,7 +102,7 @@ const { find } = await catalog();
       ...metadata(find('talks/#' + deck.id), Astro.site!),
       alternateName: deck.fr.title,
       inLanguage: 'fr',
-      description: deck.en.abstract[0],
+      description: abstractText(deck.en.abstract[0]),
       url: url + '#' + deck.id,
     })),
     ...talks.map((talk) => ({
@@ -548,6 +549,25 @@ const { find } = await catalog();
   </section>
 </Layout>
 
+<script>
+  import { externalLinks } from '../lib/external-links';
+  const canonical = new URL(
+    document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href,
+  );
+  const embed = document.querySelector('.speaker-profile-embed');
+  if (embed) {
+    const refresh = () =>
+      externalLinks(embed, new URL(location.href), canonical);
+    const observer = new MutationObserver(refresh);
+    observer.observe(embed, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['href'],
+    });
+    refresh();
+  }
+</script>
 <script is:inline>
   for (const container of document.querySelectorAll('[data-talks-timeline]')) {
     const tabs = Array.from(
@@ -1366,14 +1386,10 @@ const { find } = await catalog();
     display: grid;
     gap: 1rem;
     padding: clamp(1rem, 2vw, 1.4rem);
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    background: linear-gradient(
-      140deg,
-      color-mix(in srgb, var(--panel) 95%, transparent),
-      color-mix(in srgb, var(--panel) 82%, var(--accent) 18%)
-    );
-    box-shadow: 0 16px 30px color-mix(in srgb, var(--bg) 75%, transparent);
+  }
+  .speaker-profile-card > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .speaker-profile-head {
     display: flex;
@@ -1391,10 +1407,9 @@ const { find } = await catalog();
     max-width: 62ch;
   }
   .speaker-profile-embed {
-    border-radius: 16px;
-    border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+    border: 1px solid var(--line);
     overflow: hidden;
-    background: color-mix(in srgb, var(--panel) 90%, transparent);
+    background: var(--bg);
   }
   .speaker-profile-theme-light {
     display: none;
@@ -1470,9 +1485,10 @@ const { find } = await catalog();
   }
   .talk-timeline-item {
     position: relative;
-    border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--panel) 89%, transparent);
+    border: 1px solid var(--line);
+    background: var(--panel);
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: var(--text);
     font: inherit;
     text-align: left;
@@ -1509,14 +1525,8 @@ const { find } = await catalog();
   }
   .talk-timeline-item[aria-selected='true'] {
     border-color: var(--accent);
-    background: linear-gradient(
-      140deg,
-      color-mix(in srgb, var(--panel) 80%, transparent),
-      color-mix(in srgb, var(--panel) 70%, var(--accent) 30%)
-    );
-    box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent),
-      0 10px 24px color-mix(in srgb, var(--bg) 70%, transparent);
+    background: color-mix(in srgb, var(--panel) 90%, var(--accent));
+    box-shadow: inset 3px 0 var(--accent);
   }
   .talk-timeline-item[aria-selected='true'] .talk-timeline-dot {
     border-color: color-mix(in srgb, var(--accent) 80%, transparent);
@@ -1546,14 +1556,7 @@ const { find } = await catalog();
     display: grid;
     gap: 1.3rem;
     padding: clamp(1.05rem, 2vw, 1.45rem);
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    background: linear-gradient(
-      140deg,
-      color-mix(in srgb, var(--panel) 95%, transparent),
-      color-mix(in srgb, var(--panel) 84%, var(--accent) 16%)
-    );
-    box-shadow: 0 18px 34px color-mix(in srgb, var(--bg) 72%, transparent);
+
     scroll-margin-top: 0.85rem;
   }
   .talk-detail-overview {
@@ -1612,10 +1615,9 @@ const { find } = await catalog();
   }
   .talk-media-card {
     margin: 0;
-    border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
-    border-radius: 16px;
+    border: 1px solid var(--line);
     padding: 0.9rem;
-    background: color-mix(in srgb, var(--panel) 90%, transparent);
+    background: var(--bg);
     overflow: hidden;
   }
   .talk-media-card h3 {
@@ -1628,7 +1630,6 @@ const { find } = await catalog();
   }
   .slides-embed {
     margin-top: 0;
-    border-radius: 16px;
     overflow: hidden;
   }
   .slides-embed iframe {
@@ -1643,7 +1644,6 @@ const { find } = await catalog();
   }
   .media-frame {
     position: relative;
-    border-radius: 12px;
     overflow: hidden;
   }
   .media-fullscreen-btn {
@@ -1704,8 +1704,7 @@ const { find } = await catalog();
   }
   .talk-video-embed {
     overflow: hidden;
-    border-radius: 12px;
-    border: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+    border: 1px solid var(--line);
     aspect-ratio: 16 / 9;
     background: color-mix(in srgb, var(--bg) 84%, #000 16%);
   }
@@ -1718,7 +1717,6 @@ const { find } = await catalog();
   .talk-video-placeholder {
     margin: 0;
     width: 100%;
-    border-radius: 12px;
     border: 1px dashed color-mix(in srgb, var(--line) 80%, transparent);
     aspect-ratio: 16 / 9;
     display: grid;
@@ -2162,7 +2160,6 @@ const { find } = await catalog();
       top: 0.86rem;
     }
     .talk-detail-panel {
-      border-radius: 18px;
       gap: 1rem;
     }
     .talk-detail-back {

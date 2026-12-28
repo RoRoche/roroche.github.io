@@ -17,6 +17,14 @@ export const values = {
 } as const;
 
 export const reading: Record<string, [string, string?]> = {
+  cleanArchitecture: [
+    'Clean Architecture — Robert C. Martin',
+    'https://www.informit.com/store/clean-architecture-a-craftsmans-guide-to-software-structure-9780134494272',
+  ],
+  flow: [
+    'Architecture for Flow: Adaptive Systems with Domain-Driven Design, Wardley Mapping, and Team Topologies — Susanne Kaiser',
+    'https://www.informit.com/store/architecture-for-flow-adaptive-systems-with-domain-9780137392810',
+  ],
   brooks: ['No Silver Bullet — Frederick P. Brooks Jr.'],
   elegant: [
     'Elegant Objects — Yegor Bugayenko',

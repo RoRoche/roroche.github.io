@@ -19,7 +19,7 @@ export const talks = [
       'Your Java tests deserve better than assertEquals() — talk recording',
   },
   {
-    title: 'Your tests are lying to you.',
+    title: 'Your tests are lying to you 🧬',
     organizer: 'Clermont’ech',
     event: 'API Hour #72',
     date: '2026-06-16',
@@ -32,10 +32,8 @@ export const talks = [
     officialLang: 'fr',
     slidesUrl: 'https://noti.st/romain-rochegude/P4T8gB',
     embedUrl: 'https://noti.st/romain-rochegude/P4T8gB/embed',
-    embedTitle:
-      'Your tests are lying to you: A practical introduction to mutation testing — slides',
+    embedTitle: 'Your tests are lying to you 🧬 — slides',
     videoUrl: null,
-    videoTitle:
-      'Your tests are lying to you: A practical introduction to mutation testing — talk recording',
+    videoTitle: 'Your tests are lying to you 🧬 — talk recording',
   },
 ].sort((a, b) => b.date.localeCompare(a.date));

@@ -96,6 +96,8 @@ jobs:
         env:
           LINK_RUN: ${{ steps.audit.outcome == 'success' && steps.links.outputs.run || '' }}
           LINK_DATE: ${{ steps.links.outputs.date }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+          BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION }}
           QUALITY_COMMIT: ${{ github.sha }}
           QUALITY_RUN: ${{ steps.summary.outcome == 'success' && steps.validation.outputs.run || '' }}
           RAINDROP_ACCESS_TOKEN: ${{ secrets.RAINDROP_ACCESS_TOKEN }}

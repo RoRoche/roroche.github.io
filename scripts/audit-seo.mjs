@@ -47,8 +47,24 @@ export function audit(dir, root) {
         }
       }
     }
-    for (const el of doc.querySelectorAll('a[href]'))
-      checkLink(el.getAttribute('href'), true);
+    for (const el of doc.querySelectorAll('a[href]')) {
+      const value = el.getAttribute('href');
+      checkLink(value, true);
+      const target = URL.parse(value, url);
+      if (
+        target &&
+        ['https:', 'http:'].includes(target.protocol) &&
+        target.origin !== root.origin
+      ) {
+        const rel = el.getAttribute('rel')?.split(/\s+/);
+        if (
+          el.getAttribute('target') !== '_blank' ||
+          !rel?.includes('noopener') ||
+          !rel.includes('noreferrer')
+        )
+          error('Unsafe external link ' + value);
+      }
+    }
     for (const el of doc.querySelectorAll(
       'img[src],script[src],link[rel="stylesheet"]',
     ))

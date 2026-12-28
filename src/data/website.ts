@@ -5,7 +5,7 @@ export const website = {
   title: 'Engineering This Website',
   path: 'about-this-website/',
   description:
-    'How I build and publish this site with Astro, review AI-assisted changes and test the decisions behind each release.',
+    'A case study by Romain Rochegude on building an Astro site, reviewing AI-assisted changes and measuring quality before each release.',
   topics: [
     'architecture',
     'quality',

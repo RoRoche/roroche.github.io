@@ -47,8 +47,16 @@ export function readDecks(root) {
       )
         title += ' 🚀';
       if (id === 'why-quality-makes-you-faster') {
-        title = title.replace(/\s*[🚀⚡]\uFE0F?$/u, '') + ' ⚡';
+        title =
+          title
+            .replace(
+              /^why quality makes you faster/i,
+              'Why quality makes you faster',
+            )
+            .replace(/\s*[🚀⚡]\uFE0F?$/u, '') + ' ⚡';
       }
+      if (id === 'mutation-testing' && lang === 'en')
+        title = 'Your tests are lying to you 🧬';
       return {
         title,
         abstract: paragraphs.map(plain),

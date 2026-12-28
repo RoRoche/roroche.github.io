@@ -55,6 +55,11 @@ const decisions = [
       '@type': 'WebPage',
       '@id': url,
       name: website.title,
+      genre: 'Case study',
+      isPartOf: {
+        '@type': 'CollectionPage',
+        url: new URL(href('case-studies/'), url).href,
+      },
       description: website.description,
       url,
       image,
@@ -76,15 +81,18 @@ const decisions = [
 >
   <article class="container engineering">
     <header class="page-intro">
-      <p class="eyebrow">Behind the scenes</p>
+      <p class="eyebrow">Case study / Web engineering</p>
       <h1>
         {website.title}
         <span class="accent">.</span>
       </h1>
       <p>
-        A personal website built with the same engineering principles I advocate
-        in production.
+        How I use automated tests, accessibility checks and performance budgets
+        to decide when this site is ready to publish.
       </p>
+      <a class="text-link" href={href('case-studies/')}>
+        ← All case studies
+      </a>
       <nav aria-label="On this page">
         <a href="#architecture">Architecture ↓</a>
         <a href="#delivery">Delivery ↓</a>
