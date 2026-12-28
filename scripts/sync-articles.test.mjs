@@ -41,6 +41,43 @@ test('publication requires a date', () => {
   assert.throws(act, /valid published_at/);
 });
 
+test('omits the update timestamp when it is missing or null', () => {
+  for (const metadata of [
+    publishedMetadata,
+    { ...publishedMetadata, updated_at: null },
+  ]) {
+    const post = normalize(metadata, 'example');
+    assert.equal(Object.hasOwn(post, 'updated'), false);
+  }
+});
+
+test('accepts an update at publication and converts later updates to UTC', () => {
+  const atPublication = new Date(publishedMetadata.published_at);
+  for (const [updated_at, expected] of [
+    [atPublication, atPublication.toISOString()],
+    ['2026-10-28T02:30:00+02:00', '2026-10-28T00:30:00.000Z'],
+  ]) {
+    const post = normalize({ ...publishedMetadata, updated_at }, 'example');
+    assert.equal(post.updated, expected);
+  }
+});
+
+test('rejects invalid update dates, numeric timestamps and updates before publication', () => {
+  const publication = Date.parse(publishedMetadata.published_at);
+  for (const updated_at of [
+    'invalid',
+    new Date(NaN),
+    publication + 1,
+    new Date(publication - 1),
+  ]) {
+    assert.throws(
+      () => normalize({ ...publishedMetadata, updated_at }, 'example'),
+      /example: invalid updated_at/,
+      String(updated_at),
+    );
+  }
+});
+
 test('publication requires a permanent slug', () => {
   // Arrange
   const metadata = publishedMetadata;
