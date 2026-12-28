@@ -45,5 +45,7 @@ export default defineConfig({
     sitePdfs,
     searchFiles,
   ],
-  markdown: { shikiConfig: { theme: 'github-dark', wrap: true } },
+  markdown: {
+    shikiConfig: { theme: 'github-dark-high-contrast', wrap: true },
+  },
 });

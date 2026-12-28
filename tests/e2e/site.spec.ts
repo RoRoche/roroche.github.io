@@ -1,3 +1,4 @@
+import { globSync } from 'node:fs';
 import { isolateTalkEmbeds } from './talk-embeds';
 import { projects } from '../../src/data/projects';
 import AxeBuilder from '@axe-core/playwright';
@@ -201,6 +202,9 @@ const studyPaths = [
   '/case-studies/ci-cd-for-python-data-products/',
 ];
 const accessibilityPaths = [
+  ...globSync('articles/*/index.html', { cwd: 'dist' })
+    .sort()
+    .map((file) => '/' + file.replace(/index\.html$/, '')),
   '/topics/',
   '/topics/automation/',
   '/topics/ai/',
