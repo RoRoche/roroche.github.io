@@ -20,7 +20,7 @@ practice:
     'Combine engineering metrics with regular developer feedback.',
   ]
 work: ['config', 'rules', 'matchers', 'diagram', 'quality']
-reading: ['angry', 'devex']
+reading: ['angry']
 questions:
   [
     'How long does it take a new engineer to build, test and contribute to the project?',
@@ -37,7 +37,7 @@ Every engineering decision shapes the daily experience of the people who build, 
 
 I believe developers deserve the same consideration we give to the users of the products we build.
 
-The **Developer Experience (DevEx)** framework identifies three fundamental dimensions of engineering effectiveness: feedback loops, cognitive load and flow state. Together, they influence our ability to understand problems, make decisions and deliver meaningful changes.
+Developers need quick feedback, a manageable cognitive load and uninterrupted time to focus. These conditions help us understand problems, make decisions and deliver meaningful changes.
 
 Onboarding is one of the most revealing indicators of a project’s engineering health. The experience of a developer joining a team often exposes problems that experienced team members have gradually learned to tolerate.
 

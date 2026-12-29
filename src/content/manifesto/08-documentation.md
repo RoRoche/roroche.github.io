@@ -17,7 +17,7 @@ practice:
     'Include documentation updates in the Definition of Done.',
   ]
 work: ['diagram', 'hex']
-reading: ['living', 'markup', 'diagrams', 'api', 'adr', 'model', 'slides']
+reading: ['markup', 'diagrams', 'api', 'adr', 'model', 'slides']
 questions: []
 ---
 

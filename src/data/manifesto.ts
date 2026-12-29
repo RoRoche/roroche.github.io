@@ -25,12 +25,10 @@ export const reading: Record<string, [string, string?]> = {
     'Architecture for Flow: Adaptive Systems with Domain-Driven Design, Wardley Mapping, and Team Topologies — Susanne Kaiser',
     'https://www.informit.com/store/architecture-for-flow-adaptive-systems-with-domain-9780137392810',
   ],
-  brooks: ['No Silver Bullet — Frederick P. Brooks Jr.'],
   elegant: [
     'Elegant Objects — Yegor Bugayenko',
     'https://www.yegor256.com/books.html',
   ],
-  design: ['A Philosophy of Software Design — John Ousterhout'],
   teams: [
     'Team Topologies — Matthew Skelton & Manuel Pais',
     'https://teamtopologies.com/',
@@ -48,14 +46,6 @@ export const reading: Record<string, [string, string?]> = {
   jqwik: ['jqwik', 'https://jqwik.net/'],
   assertj: ['AssertJ', 'https://assertj.github.io/doc/'],
   hamcrest: ['Hamcrest', 'https://hamcrest.org/'],
-  cunningham: [
-    'The WyCash Portfolio Management System — Ward Cunningham',
-    'https://c2.com/doc/oopsla92.html',
-  ],
-  fowler: [
-    'Technical Debt Quadrant — Martin Fowler',
-    'https://martinfowler.com/bliki/TechnicalDebtQuadrant.html',
-  ],
   toil: [
     'Eliminating Toil — Google SRE',
     'https://sre.google/sre-book/eliminating-toil/',
@@ -63,9 +53,6 @@ export const reading: Record<string, [string, string?]> = {
   automation: [
     'The Evolution of Automation at Google',
     'https://sre.google/sre-book/automation-at-google/',
-  ],
-  living: [
-    'Living Documentation: Continuous Knowledge Sharing by Design — Cyrille Martraire',
   ],
   markup: ['Markdown and AsciiDoc'],
   diagrams: ['PlantUML and Mermaid'],
@@ -80,10 +67,6 @@ export const reading: Record<string, [string, string?]> = {
   culture: [
     'Culture Code — OCTO Technology',
     'https://publication.octo.com/fr/telechargement-livre-blanc-culture-code',
-  ],
-  devex: [
-    'DevEx: What Actually Drives Productivity — Abi Noda, Margaret-Anne Storey, Nicole Forsgren & Michaela Greiler',
-    'https://getdx.com/report/devex-productivity/',
   ],
 };
 export const work = {

@@ -15,13 +15,13 @@ practice:
     'Recognize code deletion as a valuable engineering contribution.',
   ]
 work: ['hex', 'config', 'rules']
-reading: ['brooks', 'elegant', 'design', 'cleanArchitecture', 'teams']
+reading: ['elegant', 'cleanArchitecture', 'teams']
 questions: []
 ---
 
 Every abstraction, dependency, framework and architectural layer introduces a cost. Someone will eventually have to understand it, maintain it and explain it to others.
 
-As Fred Brooks described in _No Silver Bullet_, software engineering involves both essential and accidental complexity. I believe our responsibility as engineers is to understand the former and relentlessly reduce the latter.
+I believe our responsibility as engineers is to understand the complexity inherent in the problem and reduce the complexity we introduce through our design choices.
 
 Simplicity starts with thoughtful design. Encapsulation, immutability, composition and cohesive objects help us build systems that are easier to reason about. Approaches such as **Elegant Objects** have influenced the way I explore these ideas.
 

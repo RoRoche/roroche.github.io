@@ -16,13 +16,11 @@ practice:
     'Communicate technical risks in terms of business consequences.',
   ]
 work: ['quality', 'rules', 'diagram', 'book']
-reading: ['cunningham', 'fowler']
+reading: []
 questions: []
 ---
 
 Software engineering involves trade-offs. Delivery deadlines, incomplete knowledge and changing requirements sometimes lead us to accept solutions that we know will require further improvement.
-
-Ward Cunningham’s original metaphor of technical debt reminds us that borrowing can accelerate progress, provided we understand the cost of repayment. Martin Fowler’s **Technical Debt Quadrant** further distinguishes deliberate and inadvertent debt, as well as prudent and reckless decisions.
 
 I believe that accepting technical debt can be a legitimate engineering decision, provided its consequences are understood, communicated and regularly reassessed.
 
