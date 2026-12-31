@@ -1,3 +1,4 @@
+import { isolateComments } from './comments';
 import { globSync } from 'node:fs';
 import { isolateTalkEmbeds } from './talk-embeds';
 import { projects } from '../../src/data/projects';
@@ -236,6 +237,7 @@ for (const path of accessibilityPaths) {
     test(`${theme} theme has no axe WCAG A/AA violations on ${path}`, async ({
       page,
     }) => {
+      await isolateComments(page);
       if (theme === 'light')
         await page.addInitScript(() =>
           localStorage.setItem('site-theme', 'light'),

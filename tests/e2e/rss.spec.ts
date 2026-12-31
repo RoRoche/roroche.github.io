@@ -1,3 +1,4 @@
+import { isolateComments } from './comments';
 import { expect, test } from '@playwright/test';
 
 const base = (process.env.BASE_PATH ?? '/').replace(/\/+$/, '');
@@ -21,6 +22,7 @@ test('RSS links work without JavaScript', async ({ browser }) => {
 });
 
 test('RSS buttons copy the absolute feed URL and reset', async ({ page }) => {
+  await isolateComments(page);
   await page.addInitScript(() => {
     let copied = '';
     Object.defineProperty(navigator, 'clipboard', {
@@ -65,6 +67,7 @@ test('RSS URL remains selectable when clipboard access fails', async ({
 
 for (const width of [390, 1280]) {
   test('RSS visual ' + width, async ({ page }) => {
+    await isolateComments(page);
     await page.setViewportSize({ width, height: 900 });
     for (const [name, path] of [
       ['index', articles],

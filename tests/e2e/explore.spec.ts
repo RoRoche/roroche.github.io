@@ -1,3 +1,4 @@
+import { isolateComments } from './comments';
 import { test, expect } from '@playwright/test';
 import { isolateTalkEmbeds } from './talk-embeds';
 const base = (process.env.BASE_PATH ?? '/').replace(/\/+$/, '');
@@ -105,6 +106,7 @@ for (const width of [390, 1280]) {
 test('case studies and articles do not recommend resources already cited', async ({
   page,
 }) => {
+  await isolateComments(page);
   await page.goto(base + '/articles/');
   const articles = await page
     .locator('.article-card a.article-image')
