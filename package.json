@@ -86,22 +86,14 @@
   },
   "overrides": {
     "semver": "7.8.6",
-    "@stryker-mutator/core": {
-      "minimatch": "11.0.10"
-    },
     "typed-rest-client": {
       "qs": "6.17.1"
-    },
-    "textlint": {
-      "glob": "14.0.6"
     },
     "svgo": {
       "css-what": "8.1.0"
     },
     "chrome-launcher@0.13.4": "0.14.2",
-    "minimatch@11.0.9": "11.0.10",
-    "eslint-plugin-jsx-a11y-x": {
-      "minimatch": "11.0.10"
-    }
+    "glob": "15.0.20",
+    "minimatch": "11.0.31"
   }
 }
